@@ -887,6 +887,78 @@ section { padding: 140px 0; }
   .asm-pin { position: static; height: auto; }
   .asm-stage { height: 520px; }
 }
+
+/* ============================================================
+   2026-12 구성 개편: 제품을 앞으로, 긴 구간은 모바일에서 가로로 넘기기
+   ============================================================ */
+.buy-inline { margin-top: 18px; }
+.asm-cta { margin-top: 56px; text-align: center; }
+.asm-cta p { font-family: var(--font-title); font-size: clamp(19px, 2.2vw, 24px); margin-bottom: 16px; }
+.asm-now { margin-top: 26px; }
+.asm-range { display: none; width: 100%; margin-top: 30px; accent-color: var(--ink); }
+
+/* 개발 프로세스: 화면 세 장을 쓰던 겹치는 판을 한 줄 세 칸으로 */
+.stack { display: grid; grid-template-columns: repeat(3, 1fr); }
+.panel { position: static; min-height: 0; padding: clamp(56px, 7vw, 96px) 0; align-items: flex-start; border-top: 0; }
+.panel .wrap { grid-template-columns: 1fr; gap: 18px; padding-left: clamp(24px, 3vw, 44px); padding-right: clamp(24px, 3vw, 44px); }
+.step-kr { font-size: clamp(34px, 4vw, 56px); }
+.step-body { font-size: 16px; }
+@media (max-width: 820px) {
+  .stack { grid-template-columns: 1fr; }
+  .panel { min-height: 0; padding: 40px 0 44px; }
+  .panel .wrap { gap: 10px; }
+  .step-kr { font-size: 34px; }
+}
+
+/* 팀: 사진이 오기 전까지 빈 칸은 숨기고 이름·역할만 또렷하게 */
+.member .photo-slot { display: none; }
+.member { border-top: 2px solid var(--ink); padding-top: 18px; }
+.member h3 { margin-top: 0; }
+@media (min-width: 861px) { .member:nth-child(2) { margin-top: 0; } }
+@media (max-width: 460px) { .team-grid { gap: 26px; } }
+
+/* 지원사업: 휴대폰에서 한 줄 하나씩이면 6화면을 잡아먹어 두 줄로 */
+@media (max-width: 560px) {
+  .grants ul { grid-template-columns: 1fr 1fr; gap: 22px 16px; }
+  .grant-mark { width: 100%; height: 72px; padding: 10px; margin-bottom: 10px; }
+  .grants li { font-size: 14px; line-height: 1.5; }
+}
+
+/* 행사·문창살: 휴대폰에서는 옆으로 넘기기 */
+@media (max-width: 720px) {
+  .events { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; background: none; border: 0;
+    margin-right: calc(-1 * var(--pad)); padding-right: var(--pad); padding-bottom: 6px; }
+  .events li { flex: 0 0 84%; scroll-snap-align: start; border: 1px solid var(--line); }
+  .lattice { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 14px; padding-bottom: 6px; }
+  .lat { flex: 0 0 42%; scroll-snap-align: start; }
+}
+.swipe-hint { display: none; font-size: 12px; color: var(--ink-soft); margin-top: 10px; }
+@media (max-width: 720px) { .swipe-hint { display: block; } }
+
+/* 연혁: 최근 넷만 펼쳐 두기 */
+.log-more summary { cursor: pointer; padding: 16px 0; font-size: 15px; font-weight: 600; color: var(--ink); list-style: none; border-top: 1px solid var(--line); }
+.log-more summary::-webkit-details-marker { display: none; }
+.log-more summary::after { content: " +"; }
+.log-more[open] summary::after { content: " −"; }
+
+/* 모바일 하단 구매 바 */
+.buybar { display: none; }
+@media (max-width: 820px) {
+  .buybar { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 80;
+    padding: 10px var(--pad) calc(10px + env(safe-area-inset-bottom));
+    background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(10px);
+    border-top: 1px solid var(--line); transform: translateY(110%); transition: transform .35s; }
+  .buybar.show { transform: none; }
+  .buybar span { font-size: 13px; color: var(--ink-soft); line-height: 1.4; }
+  .buybar span b { display: block; font-size: 15px; color: var(--ink); }
+  .buybar .btn { padding: 11px 16px; font-size: 14px; flex-shrink: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .asm-range { display: block; } .buybar { transition: none; } }
+
+/* 벤토 칸 안의 가로 넘김 목록이 칸을 밀어내지 않게 (grid 칸 기본 최소폭은 내용 폭입니다) */
+.bento > *, .cell { min-width: 0; }
+@media (prefers-reduced-motion: reduce) { .asm-now { margin-top: 64px; } }
 </style>
 </head>
 
@@ -922,11 +994,11 @@ section { padding: 140px 0; }
       <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-menu" id="navIcon"/></svg>
     </button>
     <nav class="nav" id="nav">
+      <a href="#product">제품</a>
       <a href="#brand">브랜드</a>
+      <a href="#heritage">국가유산</a>
       <a href="#trust">팀·연혁</a>
       <a href="#record">수상·행사</a>
-      <a href="#heritage">국가유산</a>
-      <a href="#product">제품</a>
       <a href="#journal">기록</a>
       <a href="#faq">FAQ</a>
       <a href="#buy">구매</a>
@@ -955,17 +1027,131 @@ section { padding: 140px 0; }
       <p class="hero-en">From heritage you look at, to heritage you live with.</p>
       <p class="sub">유리 너머로만 보던 것을 손으로 짓고, 켜고, 곁에 두는 물건으로 옮깁니다.</p>
       <div class="acts">
-        <a href="#product" class="btn btn-fill">제품 보기</a>
+        <a href="#product" class="btn btn-fill">볕채 보기</a>
+        <a href="https://smartstore.naver.com/hanok_hanchae/products/13751114099" class="btn btn-line" target="_blank" rel="noopener">스토어</a>
         <a href="#trust" class="btn btn-line">만드는 사람들</a>
       </div>
     </div>
 
     <!-- [학습] 바로 아래에 있는 내용을 버튼으로 만들면 '눌러도 그 자리'처럼 느껴집니다.
          화면 아래에 방향을 알려주는 표시로 두는 편이 정직합니다. -->
-    <a href="#brand" class="hero-cue">
-      <span>브랜드 이야기</span>
+    <a href="#product" class="hero-cue">
+      <span>볕채 보기</span>
       <svg class="ico arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-down"/></svg>
     </a>
+  </section>
+
+  <!-- ================= 7. 볕채 ================= -->
+  <section id="product">
+    <div class="wrap">
+      <h2 class="title">볕채
+        <span class="en">Byeotchae. A hanok you assemble, then light.</span>
+      </h2>
+      <p class="lead">한옥의 칸과 결구를 그대로 옮긴 조립식 한옥 조명입니다.</p>
+    </div>
+
+    <div class="bleed lightswitch" id="lightswitch">
+      <img src="images/byeotchae-hankan-off-ai.jpg" width="1600" height="893" loading="lazy" decoding="async"
+           alt="어두운 방 나무 책상 위, 불을 끈 볕채 한칸. 기와지붕과 완자살 문이 희미하게 보인다">
+      <img class="lit" src="images/byeotchae-hankan-on-ai.jpg" width="1600" height="893" loading="lazy" decoding="async" alt=""
+           aria-hidden="true">
+      <div class="ls-bar">
+        <button type="button" class="ls-btn" id="lsBtn" aria-pressed="false"><span class="dot"></span><span class="ls-label">불 켜기</span></button>
+        <p class="ls-note">AI 연출 이미지<span class="ls-more"> · 실제 제품 사진을 바탕으로 만들었습니다</span></p>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="readout">
+        <div>
+          <p>한옥은 못을 쓰지 않습니다. 기둥과 보가 서로를 붙잡는 결구, 곧 짜맞춤으로 섭니다.
+             볕채는 초석 위에 기둥을 세우고 창방과 보, 도리를 얹는 실제 한옥의
+             부재 구성을 그대로 씁니다. 이음은 주먹장, 나무가 서로를 물어 빠지지 않는 방식입니다.</p>
+          <p>부재는 꾸러미 셋과 큰 부재 둘로 나뉘어 담기고,
+             기초와 골조를 세운 뒤 벽과 창을 끼우고 마지막에 지붕을 얹습니다.
+             지붕은 자석으로 물려 있어 언제든 들어 열 수 있습니다.</p>
+          <p>부재를 순서대로 끼우면 구조가 스스로 섭니다. 외형을 흉내 낸 것이 아니라
+             한옥이 세워지는 순서를 그대로 겪게 만든 것입니다.
+             마지막에 불을 켜면 문창살 그림자가 벽에 깔립니다.</p>
+          <p>무늬는 완자, 귀갑, 아자, 꽃, 숫대 다섯 가지 중에서 고릅니다. 만복, 장수, 존경, 사랑, 학업.
+             받는 사람에게 건넬 말을 무늬로 고르는 셈입니다.</p>
+        </div>
+        <div>
+          <dl class="chunk">
+            <dt>구조</dt>
+            <dd>한칸 조명 맞배지붕<br>세칸 조명 팔작지붕<br>초석, 기둥, 창방, 보, 도리<br>주먹장 결구, 못과 접착제 없음</dd>
+          </dl>
+          <dl class="chunk">
+            <dt>제원</dt>
+            <dd>한칸 125 × 100 × 132 mm<br>세칸 214 × 109 × 140 mm<br>PLA, 조립 및 출력 특성상 ±2mm<br>만 14세 이상</dd>
+          </dl>
+          <dl class="chunk">
+            <dt>사용</dt>
+            <dd>조립 약 15분(한칸), 공구 불필요<br><b>한칸 USB 전원</b> (2026.12 리뉴얼)<br><b>세칸 AA 건전지 3개 (미포함)</b><br>문창살 다섯 무늬 중 택 1</dd>
+          </dl>
+          <!-- [학습] 가격은 브랜드 페이지에서 크게 외치지 않습니다.
+               찾는 사람에게는 보이고, 톤은 흐트러지지 않는 크기로 둡니다. -->
+          <p class="price">자세한 사양과 가격, 배송은 네이버 스마트스토어에서 안내합니다.</p>
+          <div class="acts buy-inline">
+            <a class="btn btn-fill" href="https://smartstore.naver.com/hanok_hanchae/products/13751114099" target="_blank" rel="noopener">볕채 한칸 스토어에서 보기</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="renewal" id="renewal">
+        <figure>
+          <img src="images/byeotchae-renewal-onoff.jpg" width="760" height="496" loading="lazy" decoding="async"
+               alt="리뉴얼한 볕채 한칸 완자살. 왼쪽은 불을 끈 모습, 오른쪽은 불을 켜 창살과 기단 아래로 빛이 번지는 모습">
+          <figcaption>볕채 한칸 완자살. 점등 전과 후.</figcaption>
+        </figure>
+        <div>
+          <p class="r-when">RENEWAL · 2026.12.01</p>
+          <h3>볕채 한칸을 다시 지었습니다</h3>
+          <ol>
+            <li><span><b>USB 전원</b>건전지 대신 USB로 켭니다. 조명은 기단 안에 들어 있습니다.</span></li>
+            <li><span><b>기단에 새긴 줄눈</b>기단 옆면에 돌을 쌓은 듯한 줄눈을 더했습니다.</span></li>
+            <li><span><b>종도리와 장여</b>지붕 아래 부재까지 옮겨, 한 칸의 구조가 더 온전해졌습니다.</span></li>
+            <li><span><b>QR로 보는 설명서</b>상자 속 카드의 QR로 조립 설명서와 영상을 바로 봅니다.</span></li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- 분해도: 프레임 0 = 조립 완료, 47 = 완전히 벌어진 상태. 스크롤을 내리면 47 → 0 (조립) -->
+      <div class="asm-scroll" id="assembly">
+        <div class="asm-pin">
+          <div class="asm-stage">
+            <canvas id="asmCanvas" width="480" height="975" role="img"
+                    aria-label="스크롤하면 벌어져 있던 볕채 한칸의 부재가 기단부터 지붕까지 차례로 맞물려 조립되는 분해도"></canvas>
+            <div class="asm-bar" aria-hidden="true"><i id="asmBar"></i></div>
+            <input class="asm-range" type="range" id="asmRange" min="0" max="47" value="47" aria-label="조립 정도 (왼쪽 조립 완료, 오른쪽 분해)">
+          </div>
+          <p class="asm-now" id="asmNow" aria-live="polite">스크롤하면 조립됩니다<small>부재 32개 · 못과 본드 없이</small></p>
+          <div class="asm-copy">
+            <p class="a-when">32 PARTS · NO NAILS, NO GLUE</p>
+            <h3>부재 서른두 개가 한 칸이 됩니다</h3>
+            <p class="a-lead">스크롤을 내리면 기단부터 지붕까지, 층마다 부재가 맞물리는 모습을 볼 수 있습니다.</p>
+            <ol class="asm-layers" id="asmLayers">
+              <li data-g="8"><span>맞배지붕</span><span>1</span></li>
+              <li data-g="7"><span>종장여 · 종도리</span><span>2</span></li>
+              <li data-g="6"><span>대공</span><span>2</span></li>
+              <li data-g="5"><span>보 · 도리</span><span>4</span></li>
+              <li data-g="4"><span>창방 · 창방 뺄목</span><span>6</span></li>
+              <li data-g="3"><span>벽체 · 문창살</span><span>4</span></li>
+              <li data-g="2"><span>기둥 · 하인방 · 문얼굴</span><span>8</span></li>
+              <li data-g="1"><span>초석</span><span>4</span></li>
+              <li data-g="0"><span>기단 조명</span><span>1</span></li>
+            </ol>
+            <p class="a-note">층별 구성을 보여주는 그림입니다. 실제 조립 순서는 상자 속 설명서를 따라 주세요.</p>
+          </div>
+        </div>
+      </div>
+      <p class="a-note asm-after" style="font-size:13px;color:var(--ink-soft)">층별 구성을 보여주는 그림입니다. 실제 조립 순서는 상자 속 설명서를 따라 주세요.</p>
+      <div class="asm-cta">
+        <p>직접 지어 보고 싶다면</p>
+        <a class="btn btn-fill" href="https://smartstore.naver.com/hanok_hanchae/products/13751114099" target="_blank" rel="noopener">볕채 한칸 구매하기</a>
+      </div>
+      </div>
+    </div>
   </section>
 
   <!-- ================= 2. 브랜드 선언 ================= -->
@@ -1018,190 +1204,6 @@ section { padding: 140px 0; }
       </div>
     </article>
   </div>
-
-  <!-- ================= 4. 팀 ================= -->
-  <section id="trust">
-    <div class="wrap">
-      <h2 class="title">만드는 사람과 해온 일
-        <span class="en">The team and the record.</span>
-      </h2>
-      <p class="lead">전북대학교 건축공학과 세 사람이 기획, 브랜딩, 설계를 나눠 맡습니다.
-        국가유산 현장 경험을 바탕으로 설계부터 3D 모델링, 시제품 제작까지 직접 수행합니다.</p>
-
-      <h3 class="sub-head first">만드는 사람</h3>
-
-      <!-- 사진이 준비되면 .photo-slot 한 줄을 아래로 바꾸면 됩니다. 자리와 비율은 그대로입니다.
-           <img class="member-photo" src="images/team-김성민.jpg" alt="김성민" loading="lazy"> -->
-      <div class="team-grid">
-        <div class="member">
-          <div class="photo-slot" role="img" aria-label="김성민 사진 준비 중"><span>사진 준비 중</span></div>
-          <h3>김성민</h3>
-          <p class="role">대표 · 기획 및 운영</p>
-          <p class="what">답사와 문헌 조사로 제품의 근거를 만들고, 사업 전반을 이끕니다.</p>
-        </div>
-        <div class="member">
-          <div class="photo-slot" role="img" aria-label="고성수 사진 준비 중"><span>사진 준비 중</span></div>
-          <h3>고성수</h3>
-          <p class="role">마케팅 · 브랜딩 총괄</p>
-          <p class="what">브랜드 서사와 판매 채널을 맡고 있습니다.</p>
-        </div>
-        <div class="member">
-          <div class="photo-slot" role="img" aria-label="김효섭 사진 준비 중"><span>사진 준비 중</span></div>
-          <h3>김효섭</h3>
-          <p class="role">하드웨어 · 설계 총괄</p>
-          <p class="what">결구 구조를 설계하고 3D프린팅 생산을 총괄합니다.</p>
-        </div>
-      </div>
-
-      <div class="grants">
-        <h3>창업 지원사업 여섯 곳에 선정됐습니다</h3>
-        <ul>
-          <li>
-            <span class="grant-mark"><img src="images/grant-moe.png" alt="" loading="lazy" decoding="async"></span>
-            <b>교육부</b>학생창업유망팀 300+
-          </li>
-          <li>
-            <span class="grant-mark"><img src="images/grant-modu.png" alt="" loading="lazy" decoding="async"></span>
-            <b>중소벤처기업부</b>모두의 창업
-          </li>
-          <li>
-            <span class="grant-mark"><img src="images/grant-jeonju-ccc.png" alt="" loading="lazy" decoding="async"></span>
-            <b>전주시소통협력센터</b>전주살LAB
-          </li>
-          <li>
-            <span class="grant-mark"><img src="images/grant-camtic.png" alt="" loading="lazy" decoding="async"></span>
-            <b>캠틱종합기술원</b>창창한 창업스쿨
-          </li>
-          <li>
-            <span class="grant-mark"><img src="images/grant-jbnu.png" alt="" loading="lazy" decoding="async"></span>
-            <b>전북대학교 창업교육센터</b>학생창업동아리 및 창업기업 지원사업
-          </li>
-          <li>
-            <!-- 로고 파일(grant-sodam.png)이 생기면 span 안을 <img src="images/grant-sodam.png" alt="" loading="lazy" decoding="async">로 바꾸고 txt를 빼세요 -->
-            <span class="grant-mark txt">소담스퀘어<br>전주</span>
-            <b>전주정보문화산업진흥원</b>맞춤형 숏폼 콘텐츠 제작 지원사업
-          </li>
-        </ul>
-      </div>
-
-      <h3 class="sub-head" id="record">수상과 인증</h3>
-      <ul class="honors">
-        <li>
-          <p class="h-when">2026.10</p>
-          <p class="h-name">2026 NEXT WAVE-UP 아이디어 리그 로컬 트랙 장려상</p>
-          <p class="h-by">주최 전북특별자치도 · 교육부 · 중소벤처기업부 · 주관 캠틱종합기술원 외</p>
-        </li>
-        <li>
-          <p class="h-when">2026.10</p>
-          <p class="h-name">2026 NEXT WAVE-UP 아이디어 리그 일반·기술 트랙 장려상</p>
-          <p class="h-by">주최 전북특별자치도 · 교육부 · 중소벤처기업부 · 주관 캠틱종합기술원 외</p>
-        </li>
-        <li>
-          <p class="h-when">2026.09</p>
-          <p class="h-name">2026 전주 로컬브랜딩 아이디어 해커톤 우수상</p>
-          <p class="h-by">전주시 · 전주소통협력센터</p>
-        </li>
-        <li>
-          <p class="h-when">2026.08</p>
-          <p class="h-name">학생창업유망팀300+ 교육부 장관 인증</p>
-          <p class="h-by">교육부</p>
-        </li>
-      </ul>
-
-      <h3 class="sub-head">행사와 부스</h3>
-      <ul class="events">
-        <li>
-          <img class="e-photo" src="images/event-jbnu-startup-fest-261130.jpg" alt="해가 진 뒤 전북대 창업 페스티벌 한채 부스. 불을 켠 볕채 한칸 두 채 사이로 문창살 의미 안내판과 현장 가격표, 신정문 클릭커와 문창살 책갈피가 놓여 있다" loading="lazy" width="1600" height="1000">
-          <p class="e-when">2026.11.30</p>
-          <h4>2026 전북대 창업 페스티벌 부스</h4>
-          <p>학생타운과 사범대 과학관 사이 야외 부스에서 볕채 조립 체험을 열고, 이날에 맞춰 전북대 신정문 클릭커를 제작해 판매했습니다.</p>
-          <a class="e-link" href="https://www.instagram.com/p/DgWxUi_j8JC/" target="_blank" rel="noopener">인스타그램에서 보기 →</a>
-        </li>
-        <li>
-          <img class="e-photo" src="images/event-jeonju-ccc-sharing-261127.jpg" alt="2026년 전주소통협력센터 로컬분야 성과공유회에서 한채 팀이 외국인 유학생 체험, 만인의 동네, 마켓소소 활동을 발표하는 모습" loading="lazy" width="590" height="368">
-          <p class="e-when">2026.11.27</p>
-          <h4>전주소통협력센터 로컬분야 성과공유회 발표</h4>
-          <p>전주살LAB 한 해 활동을 발표했습니다. 외국인 유학생 볕채 조립 체험, 서노송예술제 ‘만인의 동네’, 마켓소소 팝업에서 만난 반응을 나눴습니다.</p>
-        </li>
-        <li>
-          <img class="e-photo" src="images/event-marketsoso-261013.jpg" alt="마켓소소 팝업 부스에 놓인 볕채 한칸·세칸 조명과 문창살 의미 안내판" loading="lazy" width="1600" height="1000">
-          <p class="e-when">2026.10.13 – 10.30</p>
-          <h4>마켓소소 팝업</h4>
-          <p>전주소통협력센터 본관 1층 팝업홍보존. 볕채 부재 조립 체험과 함께 하마비, 문창살 책갈피, 이곳에서 처음 선보인 풍남문 책갈피를 소개했습니다.</p>
-          <a class="e-link" href="https://www.instagram.com/reel/Ded0y2PPSu1/" target="_blank" rel="noopener">인스타그램에서 보기 →</a>
-        </li>
-        <li>
-          <img class="e-photo" src="images/event-seonosong-261003.jpg" alt="서노송예술제 한채 부스. ‘국가유산을 일상으로 한채’ 현수막을 건 테이블 위 볕채 조명과 안내판" loading="lazy" width="1600" height="1000">
-          <p class="e-when">2026.10.02 – 10.03</p>
-          <h4>제5회 서노송예술제 ‘만인의 동네’ 부스</h4>
-          <p>전주소통협력센터 2026 전주 브랜딩 클럽과 함께 서노송예술촌에서 볕채 조립 체험과 현장 판매를 열었습니다.</p>
-          <a class="e-link" href="https://www.instagram.com/p/DegKXCoj5fL/" target="_blank" rel="noopener">인스타그램에서 보기 →</a>
-        </li>
-        <li>
-          <img class="e-photo" src="images/event-intl-students-260912.jpg" alt="볕채 한칸 조명과 ‘보는 국가유산에서 경험하는 국가유산으로’ 현수막을 함께 든 전북대 유학생과 한채 팀 단체사진" loading="lazy" width="1440" height="900">
-          <p class="e-when">2026.09.12</p>
-          <h4>전북대 유학생과 함께한 첫 볕채 조립 체험</h4>
-          <p>전북대학교 국제센터에서 인도, 네팔, 말레이시아, 베트남 등 여러 나라 유학생이 한옥을 한 칸씩 직접 지었습니다.</p>
-          <a class="e-link" href="https://www.instagram.com/p/DdiceWJD4Bk/" target="_blank" rel="noopener">인스타그램에서 보기 →</a>
-        </li>
-        <li>
-          <img class="e-photo" src="images/event-graduation-260706.jpg" alt="전북대학교 졸업전시 한채 부스에서 팀원이 안내판 옆에서 관람객에게 볕채와 문창살 책갈피를 설명하는 모습" loading="lazy" width="1600" height="1000">
-          <p class="e-when">2026.07.06 – 07.08</p>
-          <h4>전북대학교 졸업전시 볕채 시리즈 전시</h4>
-          <p>볕채 시리즈를 전시하고 부스를 운영하며 책갈피 반응을 모아 개선에 반영했습니다.</p>
-        </li>
-      </ul>
-
-      <h3 class="sub-head">연혁</h3>
-
-      <div class="log">
-        <div class="log-row">
-          <span class="when now">진행 중</span>
-          <p>2026 국가유산 정기조사 참여. 목조와 석조 유산을 현장에서 직접 살핍니다.</p>
-        </div>
-        <div class="log-row">
-          <span class="when now">진행 중</span>
-          <p>전주시소통협력센터 전주살LAB. 전주 국가유산 기반 제품 개발과 지역 연계.</p>
-        </div>
-        <div class="log-row">
-          <span class="when now">준비 중</span>
-          <p>두 번째 텀블벅 프로젝트.</p>
-        </div>
-        <div class="log-row">
-          <span class="when">2026.12</span>
-          <p>볕채 한칸 리뉴얼 출시. USB 전원, 기단 줄눈, 종도리와 장여, QR 조립 설명서.</p>
-        </div>
-        <div class="log-row">
-          <span class="when">2026.11</span>
-          <p>전주소통협력센터 로컬분야 성과공유회 발표. 전북대 창업 페스티벌 부스에서 신정문 클릭커 제작·판매. 볕채 한칸 수능 응원 이벤트. 문창살 책갈피 각인 주문 시작. 소담스퀘어 전주 숏폼 콘텐츠 제작 지원사업 선정.</p>
-        </div>
-        <div class="log-row">
-          <span class="when">2026.10</span>
-          <p>교육지원청에 문창살 책갈피 납품. 서노송예술제 부스, 마켓소소 팝업 참가.</p>
-        </div>
-        <div class="log-row">
-          <span class="when">2026.09</span>
-          <p>네이버 스마트스토어 오픈. 볕채 한칸집 정규 판매 시작.</p>
-        </div>
-        <div class="log-row">
-          <span class="when">2026.08</span>
-          <p>펀딩 리워드를 자체 설비에서 전량 생산해 발송.</p>
-        </div>
-        <div class="log-row">
-          <span class="when">2026.07</span>
-          <p>첫 텀블벅 펀딩 <span class="pct">542%</span> 달성. 후원자 85명. 한채 로고 상표 출원.</p>
-        </div>
-        <div class="log-row">
-          <span class="when">2026.06</span>
-          <p>볕채 시리즈 텀블벅 오픈. 학생창업유망팀300+, 모두의 창업 선정.</p>
-        </div>
-        <div class="log-row">
-          <span class="when">2026.05</span>
-          <p>한채 사업자 등록. 전주살LAB 최종 선정.</p>
-        </div>
-      </div>
-    </div>
-  </section>
 
   <!-- ================= 5. 현장조사 (자동 슬라이드) ================= -->
   <section class="field">
@@ -1358,111 +1360,6 @@ section { padding: 140px 0; }
     </div>
   </section>
 
-  <!-- ================= 7. 볕채 ================= -->
-  <section id="product">
-    <div class="wrap">
-      <h2 class="title">볕채
-        <span class="en">Byeotchae. A hanok you assemble, then light.</span>
-      </h2>
-      <p class="lead">한옥의 칸과 결구를 그대로 옮긴 조립식 한옥 조명입니다.</p>
-    </div>
-
-    <div class="bleed lightswitch" id="lightswitch">
-      <img src="images/byeotchae-hankan-off-ai.jpg" width="1600" height="893" loading="lazy" decoding="async"
-           alt="어두운 방 나무 책상 위, 불을 끈 볕채 한칸. 기와지붕과 완자살 문이 희미하게 보인다">
-      <img class="lit" src="images/byeotchae-hankan-on-ai.jpg" width="1600" height="893" loading="lazy" decoding="async" alt=""
-           aria-hidden="true">
-      <div class="ls-bar">
-        <button type="button" class="ls-btn" id="lsBtn" aria-pressed="false"><span class="dot"></span><span class="ls-label">불 켜기</span></button>
-        <p class="ls-note">AI 연출 이미지<span class="ls-more"> · 실제 제품 사진을 바탕으로 만들었습니다</span></p>
-      </div>
-    </div>
-
-    <div class="wrap">
-      <div class="readout">
-        <div>
-          <p>한옥은 못을 쓰지 않습니다. 기둥과 보가 서로를 붙잡는 결구, 곧 짜맞춤으로 섭니다.
-             볕채는 초석 위에 기둥을 세우고 창방과 보, 도리를 얹는 실제 한옥의
-             부재 구성을 그대로 씁니다. 이음은 주먹장, 나무가 서로를 물어 빠지지 않는 방식입니다.</p>
-          <p>부재는 꾸러미 셋과 큰 부재 둘로 나뉘어 담기고,
-             기초와 골조를 세운 뒤 벽과 창을 끼우고 마지막에 지붕을 얹습니다.
-             지붕은 자석으로 물려 있어 언제든 들어 열 수 있습니다.</p>
-          <p>부재를 순서대로 끼우면 구조가 스스로 섭니다. 외형을 흉내 낸 것이 아니라
-             한옥이 세워지는 순서를 그대로 겪게 만든 것입니다.
-             마지막에 불을 켜면 문창살 그림자가 벽에 깔립니다.</p>
-          <p>무늬는 완자, 귀갑, 아자, 꽃, 숫대 다섯 가지 중에서 고릅니다. 만복, 장수, 존경, 사랑, 학업.
-             받는 사람에게 건넬 말을 무늬로 고르는 셈입니다.</p>
-        </div>
-        <div>
-          <dl class="chunk">
-            <dt>구조</dt>
-            <dd>한칸 조명 맞배지붕<br>세칸 조명 팔작지붕<br>초석, 기둥, 창방, 보, 도리<br>주먹장 결구, 못과 접착제 없음</dd>
-          </dl>
-          <dl class="chunk">
-            <dt>제원</dt>
-            <dd>한칸 125 × 100 × 132 mm<br>세칸 214 × 109 × 140 mm<br>PLA, 조립 및 출력 특성상 ±2mm<br>만 14세 이상</dd>
-          </dl>
-          <dl class="chunk">
-            <dt>사용</dt>
-            <dd>조립 약 15분(한칸), 공구 불필요<br><b>한칸 USB 전원</b> (2026.12 리뉴얼)<br><b>세칸 AA 건전지 3개 (미포함)</b><br>문창살 다섯 무늬 중 택 1</dd>
-          </dl>
-          <!-- [학습] 가격은 브랜드 페이지에서 크게 외치지 않습니다.
-               찾는 사람에게는 보이고, 톤은 흐트러지지 않는 크기로 둡니다. -->
-          <p class="price">자세한 사양과 가격, 배송은 네이버 스마트스토어에서 안내합니다.</p>
-        </div>
-      </div>
-
-      <div class="renewal" id="renewal">
-        <figure>
-          <img src="images/byeotchae-renewal-onoff.jpg" width="760" height="496" loading="lazy" decoding="async"
-               alt="리뉴얼한 볕채 한칸 완자살. 왼쪽은 불을 끈 모습, 오른쪽은 불을 켜 창살과 기단 아래로 빛이 번지는 모습">
-          <figcaption>볕채 한칸 완자살. 점등 전과 후.</figcaption>
-        </figure>
-        <div>
-          <p class="r-when">RENEWAL · 2026.12.01</p>
-          <h3>볕채 한칸을 다시 지었습니다</h3>
-          <ol>
-            <li><span><b>USB 전원</b>건전지 대신 USB로 켭니다. 조명은 기단 안에 들어 있습니다.</span></li>
-            <li><span><b>기단에 새긴 줄눈</b>기단 옆면에 돌을 쌓은 듯한 줄눈을 더했습니다.</span></li>
-            <li><span><b>종도리와 장여</b>지붕 아래 부재까지 옮겨, 한 칸의 구조가 더 온전해졌습니다.</span></li>
-            <li><span><b>QR로 보는 설명서</b>상자 속 카드의 QR로 조립 설명서와 영상을 바로 봅니다.</span></li>
-          </ol>
-        </div>
-      </div>
-
-      <!-- 분해도: 프레임 0 = 조립 완료, 47 = 완전히 벌어진 상태. 스크롤을 내리면 47 → 0 (조립) -->
-      <div class="asm-scroll" id="assembly">
-        <div class="asm-pin">
-          <div class="asm-stage">
-            <canvas id="asmCanvas" width="480" height="975" role="img"
-                    aria-label="스크롤하면 벌어져 있던 볕채 한칸의 부재가 기단부터 지붕까지 차례로 맞물려 조립되는 분해도"></canvas>
-            <div class="asm-bar" aria-hidden="true"><i id="asmBar"></i></div>
-          </div>
-          <p class="asm-now" id="asmNow" aria-live="polite">스크롤하면 조립됩니다<small>부재 32개 · 못과 본드 없이</small></p>
-          <div class="asm-copy">
-            <p class="a-when">32 PARTS · NO NAILS, NO GLUE</p>
-            <h3>부재 서른두 개가 한 칸이 됩니다</h3>
-            <p class="a-lead">스크롤을 내리면 기단부터 지붕까지, 층마다 부재가 맞물리는 모습을 볼 수 있습니다.</p>
-            <ol class="asm-layers" id="asmLayers">
-              <li data-g="8"><span>맞배지붕</span><span>1</span></li>
-              <li data-g="7"><span>종장여 · 종도리</span><span>2</span></li>
-              <li data-g="6"><span>대공</span><span>2</span></li>
-              <li data-g="5"><span>보 · 도리</span><span>4</span></li>
-              <li data-g="4"><span>창방 · 창방 뺄목</span><span>6</span></li>
-              <li data-g="3"><span>벽체 · 문창살</span><span>4</span></li>
-              <li data-g="2"><span>기둥 · 하인방 · 문얼굴</span><span>8</span></li>
-              <li data-g="1"><span>초석</span><span>4</span></li>
-              <li data-g="0"><span>기단 조명</span><span>1</span></li>
-            </ol>
-            <p class="a-note">층별 구성을 보여주는 그림입니다. 실제 조립 순서는 상자 속 설명서를 따라 주세요.</p>
-          </div>
-        </div>
-      </div>
-      <p class="a-note asm-after" style="font-size:13px;color:var(--ink-soft)">층별 구성을 보여주는 그림입니다. 실제 조립 순서는 상자 속 설명서를 따라 주세요.</p>
-      </div>
-    </div>
-  </section>
-
   <!-- ================= 8. 하마비 ================= -->
   <section class="next-series" id="series">
     <div class="wrap">
@@ -1501,6 +1398,195 @@ section { padding: 140px 0; }
         </li>
       </ul>
       <p class="more-coming">볕채와 하마비 다음으로, 전주의 다른 공간유산도 차례로 옮기고 있습니다.</p>
+    </div>
+  </section>
+
+  <!-- ================= 4. 팀 ================= -->
+  <section id="trust">
+    <div class="wrap">
+      <h2 class="title">만드는 사람과 해온 일
+        <span class="en">The team and the record.</span>
+      </h2>
+      <p class="lead">전북대학교 건축공학과 세 사람이 기획, 브랜딩, 설계를 나눠 맡습니다.
+        국가유산 현장 경험을 바탕으로 설계부터 3D 모델링, 시제품 제작까지 직접 수행합니다.</p>
+
+      <h3 class="sub-head first">만드는 사람</h3>
+
+      <!-- 사진이 준비되면 .photo-slot 한 줄을 아래로 바꾸면 됩니다. 자리와 비율은 그대로입니다.
+           <img class="member-photo" src="images/team-김성민.jpg" alt="김성민" loading="lazy"> -->
+      <div class="team-grid">
+        <div class="member">
+          <div class="photo-slot" role="img" aria-label="김성민 사진 준비 중"><span>사진 준비 중</span></div>
+          <h3>김성민</h3>
+          <p class="role">대표 · 기획 및 운영</p>
+          <p class="what">답사와 문헌 조사로 제품의 근거를 만들고, 사업 전반을 이끕니다.</p>
+        </div>
+        <div class="member">
+          <div class="photo-slot" role="img" aria-label="고성수 사진 준비 중"><span>사진 준비 중</span></div>
+          <h3>고성수</h3>
+          <p class="role">마케팅 · 브랜딩 총괄</p>
+          <p class="what">브랜드 서사와 판매 채널을 맡고 있습니다.</p>
+        </div>
+        <div class="member">
+          <div class="photo-slot" role="img" aria-label="김효섭 사진 준비 중"><span>사진 준비 중</span></div>
+          <h3>김효섭</h3>
+          <p class="role">하드웨어 · 설계 총괄</p>
+          <p class="what">결구 구조를 설계하고 3D프린팅 생산을 총괄합니다.</p>
+        </div>
+      </div>
+
+      <div class="grants">
+        <h3>창업 지원사업 여섯 곳에 선정됐습니다</h3>
+        <ul>
+          <li>
+            <span class="grant-mark"><img src="images/grant-moe.png" alt="" loading="lazy" decoding="async"></span>
+            <b>교육부</b>학생창업유망팀 300+
+          </li>
+          <li>
+            <span class="grant-mark"><img src="images/grant-modu.png" alt="" loading="lazy" decoding="async"></span>
+            <b>중소벤처기업부</b>모두의 창업
+          </li>
+          <li>
+            <span class="grant-mark"><img src="images/grant-jeonju-ccc.png" alt="" loading="lazy" decoding="async"></span>
+            <b>전주시소통협력센터</b>전주살LAB
+          </li>
+          <li>
+            <span class="grant-mark"><img src="images/grant-camtic.png" alt="" loading="lazy" decoding="async"></span>
+            <b>캠틱종합기술원</b>창창한 창업스쿨
+          </li>
+          <li>
+            <span class="grant-mark"><img src="images/grant-jbnu.png" alt="" loading="lazy" decoding="async"></span>
+            <b>전북대학교 창업교육센터</b>학생창업동아리 및 창업기업 지원사업
+          </li>
+          <li>
+            <!-- 로고 파일(grant-sodam.png)이 생기면 span 안을 <img src="images/grant-sodam.png" alt="" loading="lazy" decoding="async">로 바꾸고 txt를 빼세요 -->
+            <span class="grant-mark txt">소담스퀘어<br>전주</span>
+            <b>전주정보문화산업진흥원</b>맞춤형 숏폼 콘텐츠 제작 지원사업
+          </li>
+        </ul>
+      </div>
+
+      <h3 class="sub-head" id="record">수상과 인증</h3>
+      <ul class="honors">
+        <li>
+          <p class="h-when">2026.10</p>
+          <p class="h-name">2026 NEXT WAVE-UP 아이디어 리그 로컬 트랙 장려상</p>
+          <p class="h-by">주최 전북특별자치도 · 교육부 · 중소벤처기업부 · 주관 캠틱종합기술원 외</p>
+        </li>
+        <li>
+          <p class="h-when">2026.10</p>
+          <p class="h-name">2026 NEXT WAVE-UP 아이디어 리그 일반·기술 트랙 장려상</p>
+          <p class="h-by">주최 전북특별자치도 · 교육부 · 중소벤처기업부 · 주관 캠틱종합기술원 외</p>
+        </li>
+        <li>
+          <p class="h-when">2026.09</p>
+          <p class="h-name">2026 전주 로컬브랜딩 아이디어 해커톤 우수상</p>
+          <p class="h-by">전주시 · 전주소통협력센터</p>
+        </li>
+        <li>
+          <p class="h-when">2026.08</p>
+          <p class="h-name">학생창업유망팀300+ 교육부 장관 인증</p>
+          <p class="h-by">교육부</p>
+        </li>
+      </ul>
+
+      <h3 class="sub-head">행사와 부스</h3>
+      <p class="swipe-hint">옆으로 넘겨 보세요 →</p>
+      <ul class="events">
+        <li>
+          <img class="e-photo" src="images/event-jbnu-startup-fest-261130.jpg" alt="해가 진 뒤 전북대 창업 페스티벌 한채 부스. 불을 켠 볕채 한칸 두 채 사이로 문창살 의미 안내판과 현장 가격표, 신정문 클릭커와 문창살 책갈피가 놓여 있다" loading="lazy" width="1600" height="1000">
+          <p class="e-when">2026.11.30</p>
+          <h4>2026 전북대 창업 페스티벌 부스</h4>
+          <p>학생타운과 사범대 과학관 사이 야외 부스에서 볕채 조립 체험을 열고, 이날에 맞춰 전북대 신정문 클릭커를 제작해 판매했습니다.</p>
+          <a class="e-link" href="https://www.instagram.com/p/DgWxUi_j8JC/" target="_blank" rel="noopener">인스타그램에서 보기 →</a>
+        </li>
+        <li>
+          <img class="e-photo" src="images/event-jeonju-ccc-sharing-261127.jpg" alt="2026년 전주소통협력센터 로컬분야 성과공유회에서 한채 팀이 외국인 유학생 체험, 만인의 동네, 마켓소소 활동을 발표하는 모습" loading="lazy" width="590" height="368">
+          <p class="e-when">2026.11.27</p>
+          <h4>전주소통협력센터 로컬분야 성과공유회 발표</h4>
+          <p>전주살LAB 한 해 활동을 발표했습니다. 외국인 유학생 볕채 조립 체험, 서노송예술제 ‘만인의 동네’, 마켓소소 팝업에서 만난 반응을 나눴습니다.</p>
+        </li>
+        <li>
+          <img class="e-photo" src="images/event-marketsoso-261013.jpg" alt="마켓소소 팝업 부스에 놓인 볕채 한칸·세칸 조명과 문창살 의미 안내판" loading="lazy" width="1600" height="1000">
+          <p class="e-when">2026.10.13 – 10.30</p>
+          <h4>마켓소소 팝업</h4>
+          <p>전주소통협력센터 본관 1층 팝업홍보존. 볕채 부재 조립 체험과 함께 하마비, 문창살 책갈피, 이곳에서 처음 선보인 풍남문 책갈피를 소개했습니다.</p>
+          <a class="e-link" href="https://www.instagram.com/reel/Ded0y2PPSu1/" target="_blank" rel="noopener">인스타그램에서 보기 →</a>
+        </li>
+        <li>
+          <img class="e-photo" src="images/event-seonosong-261003.jpg" alt="서노송예술제 한채 부스. ‘국가유산을 일상으로 한채’ 현수막을 건 테이블 위 볕채 조명과 안내판" loading="lazy" width="1600" height="1000">
+          <p class="e-when">2026.10.02 – 10.03</p>
+          <h4>제5회 서노송예술제 ‘만인의 동네’ 부스</h4>
+          <p>전주소통협력센터 2026 전주 브랜딩 클럽과 함께 서노송예술촌에서 볕채 조립 체험과 현장 판매를 열었습니다.</p>
+          <a class="e-link" href="https://www.instagram.com/p/DegKXCoj5fL/" target="_blank" rel="noopener">인스타그램에서 보기 →</a>
+        </li>
+        <li>
+          <img class="e-photo" src="images/event-intl-students-260912.jpg" alt="볕채 한칸 조명과 ‘보는 국가유산에서 경험하는 국가유산으로’ 현수막을 함께 든 전북대 유학생과 한채 팀 단체사진" loading="lazy" width="1440" height="900">
+          <p class="e-when">2026.09.12</p>
+          <h4>전북대 유학생과 함께한 첫 볕채 조립 체험</h4>
+          <p>전북대학교 국제센터에서 인도, 네팔, 말레이시아, 베트남 등 여러 나라 유학생이 한옥을 한 칸씩 직접 지었습니다.</p>
+          <a class="e-link" href="https://www.instagram.com/p/DdiceWJD4Bk/" target="_blank" rel="noopener">인스타그램에서 보기 →</a>
+        </li>
+        <li>
+          <img class="e-photo" src="images/event-graduation-260706.jpg" alt="전북대학교 졸업전시 한채 부스에서 팀원이 안내판 옆에서 관람객에게 볕채와 문창살 책갈피를 설명하는 모습" loading="lazy" width="1600" height="1000">
+          <p class="e-when">2026.07.06 – 07.08</p>
+          <h4>전북대학교 졸업전시 볕채 시리즈 전시</h4>
+          <p>볕채 시리즈를 전시하고 부스를 운영하며 책갈피 반응을 모아 개선에 반영했습니다.</p>
+        </li>
+      </ul>
+
+      <h3 class="sub-head">연혁</h3>
+
+      <div class="log">
+        <div class="log-row">
+          <span class="when now">진행 중</span>
+          <p>2026 국가유산 정기조사 참여. 목조와 석조 유산을 현장에서 직접 살핍니다.</p>
+        </div>
+        <div class="log-row">
+          <span class="when now">진행 중</span>
+          <p>전주시소통협력센터 전주살LAB. 전주 국가유산 기반 제품 개발과 지역 연계.</p>
+        </div>
+        <div class="log-row">
+          <span class="when now">준비 중</span>
+          <p>두 번째 텀블벅 프로젝트.</p>
+        </div>
+        <div class="log-row">
+          <span class="when">2026.12</span>
+          <p>볕채 한칸 리뉴얼 출시. USB 전원, 기단 줄눈, 종도리와 장여, QR 조립 설명서.</p>
+        </div>
+        <details class="log-more">
+          <summary>지난 연혁 모두 보기</summary>
+        <div class="log-row">
+          <span class="when">2026.11</span>
+          <p>전주소통협력센터 로컬분야 성과공유회 발표. 전북대 창업 페스티벌 부스에서 신정문 클릭커 제작·판매. 볕채 한칸 수능 응원 이벤트. 문창살 책갈피 각인 주문 시작. 소담스퀘어 전주 숏폼 콘텐츠 제작 지원사업 선정.</p>
+        </div>
+        <div class="log-row">
+          <span class="when">2026.10</span>
+          <p>교육지원청에 문창살 책갈피 납품. 서노송예술제 부스, 마켓소소 팝업 참가.</p>
+        </div>
+        <div class="log-row">
+          <span class="when">2026.09</span>
+          <p>네이버 스마트스토어 오픈. 볕채 한칸집 정규 판매 시작.</p>
+        </div>
+        <div class="log-row">
+          <span class="when">2026.08</span>
+          <p>펀딩 리워드를 자체 설비에서 전량 생산해 발송.</p>
+        </div>
+        <div class="log-row">
+          <span class="when">2026.07</span>
+          <p>첫 텀블벅 펀딩 <span class="pct">542%</span> 달성. 후원자 85명. 한채 로고 상표 출원.</p>
+        </div>
+        <div class="log-row">
+          <span class="when">2026.06</span>
+          <p>볕채 시리즈 텀블벅 오픈. 학생창업유망팀300+, 모두의 창업 선정.</p>
+        </div>
+        <div class="log-row">
+          <span class="when">2026.05</span>
+          <p>한채 사업자 등록. 전주살LAB 최종 선정.</p>
+        </div>
+        </details>
+      
+      </div>
     </div>
   </section>
 
@@ -1613,6 +1699,11 @@ section { padding: 140px 0; }
     </div>
   </section>
 
+  <!-- 모바일 하단 고정 구매 바: 히어로를 지나면 나타나고, 구매 섹션·푸터가 보이면 숨습니다 -->
+  <div class="buybar" id="buybar" aria-hidden="true">
+    <span><b>볕채 한칸</b> 손으로 짓는 한옥 조명</span>
+    <a class="btn btn-fill" href="https://smartstore.naver.com/hanok_hanchae/products/13751114099" target="_blank" rel="noopener" tabindex="-1">스토어에서 보기</a>
+  </div>
 </main>
 
 <footer class="footer">
@@ -1788,10 +1879,16 @@ if (ls && lsBtn) {
   const ctx = cv.getContext('2d');
   const bar = document.getElementById('asmBar');
   const now = document.getElementById('asmNow');
+  const range = document.getElementById('asmRange');
+  if (reduce && range) range.addEventListener('input', () => { want = +range.value; draw(); });
   const items = [...document.querySelectorAll('#asmLayers li')];
   const NAME = {}; items.forEach(li => NAME[li.dataset.g] = [li.children[0].textContent, li.children[1].textContent]);
   const N = 48, frames = new Array(N);
-  let started = false, cur = -1, want = reduce ? 0 : N - 1, ticking = false;
+  // 넓은 화면의 고해상도(레티나) 모니터에만 2배 프레임(약 2.4MB), 그 밖에는 가벼운 1배(약 1.4MB)
+  const HI = window.matchMedia('(min-width: 821px)').matches && (window.devicePixelRatio || 1) >= 1.5;
+  const DIR = HI ? '2x' : '1x';
+  if (HI) { cv.width = 800; cv.height = 1625; }
+  let started = false, cur = -1, want = N - 1, ticking = false;
   // 렌더 때 층별로 움직인 구간(분해 기준). 조립은 이 구간을 거꾸로 지나갑니다.
   const winOf = (g) => { const d = (8 - g) / 8 * 0.45; return [d, d + 0.55]; };
   const ready = (i) => frames[i] && frames[i].complete && frames[i].naturalWidth;
@@ -1814,7 +1911,7 @@ if (ls && lsBtn) {
     if (now) {
       if (active >= 0) now.innerHTML = NAME[active][0] + '<small>부재 ' + NAME[active][1] + '개</small>';
       else if (i === 0) now.innerHTML = '한 칸 완성<small>부재 32개 · 못과 본드 없이</small>';
-      else now.innerHTML = '스크롤하면 조립됩니다<small>부재 32개 · 못과 본드 없이</small>';
+      else now.innerHTML = (reduce ? '막대를 밀면 조립됩니다' : '스크롤하면 조립됩니다') + '<small>부재 32개 · 못과 본드 없이</small>';
     }
   };
   const load = () => {
@@ -1822,14 +1919,14 @@ if (ls && lsBtn) {
     // 지금 보여줄 프레임부터, 그다음 양 끝에서 안쪽으로 받습니다
     const order = [want, ...Array.from({ length: N }, (_, k) => k).filter(k => k !== want)];
     order.forEach(i => { const im = new Image(); im.decoding = 'async'; im.onload = draw;
-      im.src = 'images/assembly/assembly-' + String(i).padStart(2, '0') + '.webp'; frames[i] = im; });
+      im.src = 'images/assembly/' + DIR + '/assembly-' + String(i).padStart(2, '0') + '.webp'; frames[i] = im; });
   };
   const update = () => {
     ticking = false;
-    if (reduce) { want = 0; draw(); return; }
+    if (reduce) { want = +range.value; draw(); return; }
     const r = box.getBoundingClientRect();
-    const range = box.offsetHeight - (window.innerHeight - 72);
-    const p = Math.max(0, Math.min(1, -r.top / Math.max(1, range)));
+    const span = box.offsetHeight - (window.innerHeight - 72);
+    const p = Math.max(0, Math.min(1, -r.top / Math.max(1, span)));
     const q = Math.max(0, Math.min(1, (p - 0.12) / 0.76));
     want = Math.round((1 - q) * (N - 1));
     if (bar) bar.style.width = (q * 100).toFixed(1) + '%';
@@ -1841,6 +1938,21 @@ if (ls && lsBtn) {
   } else { load(); }
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll);
+})();
+
+/* --- 7. 모바일 하단 구매 바 ---------------------------------
+   히어로가 화면에서 사라지면 나타나고, 구매 섹션이나 푸터가 보이면 숨습니다. */
+(() => {
+  const bar = document.getElementById('buybar');
+  const hero = document.querySelector('.hero');
+  const ends = [document.getElementById('buy'), document.querySelector('footer')].filter(Boolean);
+  if (!bar || !hero || !('IntersectionObserver' in window)) return;
+  let heroIn = true; const endIn = new Set();
+  const sync = () => { const on = !heroIn && endIn.size === 0; bar.classList.toggle('show', on); bar.setAttribute('aria-hidden', !on);
+    bar.querySelector('a').tabIndex = on ? 0 : -1; };
+  new IntersectionObserver(es => { heroIn = es[0].isIntersecting; sync(); }).observe(hero);
+  const io = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? endIn.add(e.target) : endIn.delete(e.target)); sync(); });
+  ends.forEach(el => io.observe(el));
 })();
 </script>
 
