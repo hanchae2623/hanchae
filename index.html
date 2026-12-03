@@ -979,6 +979,8 @@ section { padding: 140px 0; }
   .proof ul:not(.orgs) li:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
   .proof li span .long { display: none; }
 }
+/* 이미지 저장 방지: 길게 눌러 저장(iOS)·끌어 놓기 막기 */
+img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: none; -webkit-user-select: none; user-select: none; }
 </style>
 </head>
 
@@ -2014,5 +2016,15 @@ if (ls && lsBtn) {
   - 스토어 주소 (STORE_URL 상수)
   - 펀딩 실적 숫자 (실제 데이터 확인 전까지 넣지 않았습니다)
 -->
+<script>
+/* 이미지 저장 방지: 우클릭·길게 누르기 메뉴(안드로이드)·드래그 막기 */
+(function () {
+  var sel = 'img, canvas, picture, .hero-bg, figure';
+  function block(e) { if (e.target.closest && e.target.closest(sel)) e.preventDefault(); }
+  document.addEventListener('contextmenu', block);
+  document.addEventListener('dragstart', block);
+  document.querySelectorAll('img').forEach(function (im) { im.setAttribute('draggable', 'false'); });
+})();
+</script>
 </body>
 </html>
