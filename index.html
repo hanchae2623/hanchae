@@ -854,7 +854,7 @@ section { padding: 140px 0; }
    [학습] 바깥 상자(.asm-scroll)를 화면보다 길게 만들고 안쪽(.asm-pin)을 sticky로 고정하면,
    그 길이만큼 스크롤하는 동안 그림이 멈춰 있고 스크롤 양이 곧 '조립 진행률'이 됩니다.
    길이를 너무 늘리면 페이지가 막힌 느낌이라 화면 1.6배만 씁니다. */
-.asm-scroll { position: relative; height: 260vh; margin-top: 72px; }
+.asm-scroll { position: relative; height: 420vh; margin-top: 72px; }
 .asm-pin { position: sticky; top: var(--header-h); height: calc(100vh - var(--header-h)); height: calc(100dvh - var(--header-h));
   display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(28px, 5vw, 80px); align-items: center; }
 .asm-stage { position: relative; height: calc(100vh - var(--header-h) - 64px); height: calc(100dvh - var(--header-h) - 64px); max-height: 820px; aspect-ratio: 480 / 975; }
@@ -872,7 +872,7 @@ section { padding: 140px 0; }
 .asm-copy .a-note { margin-top: 14px; font-size: 13px; color: var(--ink-soft); }
 .asm-now { display: none; }
 @media (max-width: 820px) {
-  .asm-scroll { height: 230vh; }
+  .asm-scroll { height: 360vh; }
   .asm-pin { grid-template-columns: 1fr; grid-template-rows: 1fr auto; justify-items: center; gap: 10px; padding-bottom: 18px; }
   .asm-stage { height: calc(100dvh - var(--header-h) - 120px); max-height: none; }
   .asm-copy { display: none; }
@@ -1147,11 +1147,11 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
             <div class="asm-bar" aria-hidden="true"><i id="asmBar"></i></div>
             <input class="asm-range" type="range" id="asmRange" min="0" max="47" value="47" aria-label="조립 정도 (왼쪽 조립 완료, 오른쪽 분해)">
           </div>
-          <p class="asm-now" id="asmNow" aria-live="polite">스크롤하면 조립됩니다<small>부재 32개 · 못과 본드 없이</small></p>
+          <p class="asm-now" id="asmNow" aria-live="polite">스크롤하면 분해됩니다<small>부재 32개 · 못과 본드 없이</small></p>
           <div class="asm-copy">
             <p class="a-when">32 PARTS · NO NAILS, NO GLUE</p>
             <h3>부재 서른두 개가 한 칸이 됩니다</h3>
-            <p class="a-lead">스크롤을 내리면 기단부터 지붕까지, 층마다 부재가 맞물리는 모습을 볼 수 있습니다.</p>
+            <p class="a-lead">스크롤을 내리면 완성된 한 칸이 지붕부터 층층이 벌어졌다가, 다시 기단부터 차례로 맞물립니다.</p>
             <ol class="asm-layers" id="asmLayers">
               <li data-g="8"><span>맞배지붕</span><span>1</span></li>
               <li data-g="7"><span>종장여 · 종도리</span><span>2</span></li>
@@ -1912,7 +1912,7 @@ if (ls && lsBtn) {
 
 /* --- 6. 분해도: 스크롤로 조립 ------------------------------------
    .asm-scroll 안에서 스크롤한 비율(0~1)을 프레임 번호로 바꿔 캔버스에 그립니다.
-   처음 12%는 벌어진 채, 마지막 12%는 완성된 채로 잠시 머뭅니다. */
+   완성 → 분해 → 다시 조립 순서입니다. 처음·가운데(완전 분해)·끝에서 잠시 머뭅니다. */
 (() => {
   const box = document.getElementById('assembly');
   const cv = document.getElementById('asmCanvas');
@@ -1929,7 +1929,7 @@ if (ls && lsBtn) {
   const HI = window.matchMedia('(min-width: 821px)').matches && (window.devicePixelRatio || 1) >= 1.5;
   const DIR = HI ? '2x' : '1x';
   if (HI) { cv.width = 800; cv.height = 1625; }
-  let started = false, cur = -1, want = N - 1, ticking = false;
+  let started = false, cur = -1, want = 0, ticking = false, phase = 0; // phase 0 시작 전, 1 분해 중, 2 조립 중, 3 완성
   // 렌더 때 층별로 움직인 구간(분해 기준). 조립은 이 구간을 거꾸로 지나갑니다.
   const winOf = (g) => { const d = (8 - g) / 8 * 0.45; return [d, d + 0.55]; };
   const ready = (i) => frames[i] && frames[i].complete && frames[i].naturalWidth;
@@ -1951,8 +1951,9 @@ if (ls && lsBtn) {
     items.forEach(li => li.classList.toggle('on', +li.dataset.g === active));
     if (now) {
       if (active >= 0) now.innerHTML = NAME[active][0] + '<small>부재 ' + NAME[active][1] + '개</small>';
-      else if (i === 0) now.innerHTML = '한 칸 완성<small>부재 32개 · 못과 본드 없이</small>';
-      else now.innerHTML = (reduce ? '막대를 밀면 조립됩니다' : '스크롤하면 조립됩니다') + '<small>부재 32개 · 못과 본드 없이</small>';
+      else if (i === N - 1) now.innerHTML = '부재 32개로 나뉜 한 칸<small>계속 내리면 다시 조립됩니다</small>';
+      else if (i === 0 && phase === 3) now.innerHTML = '한 칸 완성<small>부재 32개 · 못과 본드 없이</small>';
+      else now.innerHTML = (reduce ? '막대를 밀면 조립됩니다' : '스크롤하면 분해됩니다') + '<small>부재 32개 · 못과 본드 없이</small>';
     }
   };
   const load = () => {
@@ -1968,9 +1969,15 @@ if (ls && lsBtn) {
     const r = box.getBoundingClientRect();
     const span = box.offsetHeight - (window.innerHeight - 72);
     const p = Math.max(0, Math.min(1, -r.top / Math.max(1, span)));
-    const q = Math.max(0, Math.min(1, (p - 0.12) / 0.76));
-    want = Math.round((1 - q) * (N - 1));
-    if (bar) bar.style.width = (q * 100).toFixed(1) + '%';
+    // 0~0.08 완성 유지 → 0.08~0.42 분해 → 0.42~0.58 분해 유지 → 0.58~0.92 조립 → 0.92~1 완성 유지
+    const c = (x) => Math.max(0, Math.min(1, x));
+    let q;
+    if (p < 0.42) { q = c((p - 0.08) / 0.34); phase = q > 0 ? 1 : 0; }
+    else if (p < 0.58) { q = 1; phase = 1; }
+    else { q = 1 - c((p - 0.58) / 0.34); phase = q < 1 ? (q > 0 ? 2 : 3) : 1; }
+    want = Math.round(q * (N - 1));
+    cur = -1;
+    if (bar) bar.style.width = (c((p - 0.08) / 0.84) * 100).toFixed(1) + '%';
     draw();
   };
   const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
