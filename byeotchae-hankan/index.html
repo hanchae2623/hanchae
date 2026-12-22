@@ -246,6 +246,8 @@ section { padding: 110px 0; }
   .qa { gap: 30px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+/* 이미지 저장 방지: 길게 눌러 저장(iOS)·끌어 놓기 막기 */
+img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: none; -webkit-user-select: none; user-select: none; }
 </style>
 </head>
 <body>
@@ -265,7 +267,7 @@ section { padding: 110px 0; }
     <nav class="nav" id="nav">
       <a href="#patterns">무늬</a>
       <a href="#build">조립</a>
-      <a href="#spec">제원</a>
+      <a href="#spec">제품 정보</a>
       <a href="#faq">FAQ</a>
       <a href="/#brand">브랜드</a>
       <a href="/">한채 홈</a>
@@ -352,7 +354,7 @@ section { padding: 110px 0; }
 
   <section class="tone" id="spec">
     <div class="wrap">
-      <h2 class="title">제원</h2>
+      <h2 class="title">제품 정보</h2>
       <table class="spec">
         <tr><th scope="row">크기</th><td>125 × 100 × 132 mm (조립 및 출력 특성상 ±2mm)</td></tr>
         <tr><th scope="row">지붕</th><td>맞배지붕</td></tr>
@@ -452,6 +454,16 @@ if (Date.now() >= Date.parse('2027-01-01T00:00:00+09:00')) {
   document.getElementById('event').hidden = true;
   document.getElementById('regular').classList.add('now');
 }
+</script>
+<script>
+/* 이미지 저장 방지: 우클릭·길게 누르기 메뉴(안드로이드)·드래그 막기 */
+(function () {
+  var sel = 'img, canvas, picture, .hero-bg, figure';
+  function block(e) { if (e.target.closest && e.target.closest(sel)) e.preventDefault(); }
+  document.addEventListener('contextmenu', block);
+  document.addEventListener('dragstart', block);
+  document.querySelectorAll('img').forEach(function (im) { im.setAttribute('draggable', 'false'); });
+})();
 </script>
 </body>
 </html>
