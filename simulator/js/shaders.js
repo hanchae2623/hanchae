@@ -156,6 +156,7 @@ void main() {
   float nv = max(dot(nW, V), .001), a2 = rough * rough; a2 *= a2; vec3 H = normalize(V + uSun); float nh = max(dot(nW, H), 0.), vh = max(dot(V, H), 0.);
   float D = a2 / (3.1416 * pow(nh * nh * (a2 - 1.) + 1., 2.)), F = .04 + .96 * pow(1. - vh, 5.); vec3 spec = uSunCol * sh * nl * D * F * .25 / max(mix(nl, 1., .4) * mix(nv, 1., .4), .05);
   vec3 r = reflect(-V, nW); spec += mix(uBounce * .6, uSky * 1.25, smoothstep(-.25, .6, r.z)) * (.035 + (1. - rough) * .30 * pow(1. - nv, 5.)) * ao * ao; spec *= sheen;
+  if (m == 5) { float up = max(dot(nW, vec3(.44, .10, .89)), 0.); spec += vec3(.0245, .0250, .0261) * (1. - uDay) * up * up * ao; }      // 밤에도 기왓골이 보이게, 위에서 내리는 옅은 빛
   // ── 밤: 기단의 3500K 불빛 ─────────────────────────────
   vec3 L = uLedPos - vW; float d2 = dot(L, L); vec3 far_ = WARM * 2.1 * 1600. / (d2 + 900.) * max(dot(nW, L / sqrt(d2)) * .86 + .14, 0.) * smoothstep(-4., 10., vW.z - 14.);
   vec3 lamp = mix(far_, l3, seat) * uLamp;
