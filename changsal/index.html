@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>오늘의 창살 운세</title>
+<meta name="claude:search" content="하루에 한 번 한옥 창에 손을 대면 불이 번지고 창이 열리며 그날의 운세가 나오는 한국어 페이지. 창살 열두 가지와 볕 다섯 가지를 짝지은 예순 편, 창살의 뜻과 출처, 불을 켠 날 달력, 만난 창살 모음, 그림으로 간직하기가 있다. 어두운 한옥 방과 등불, 창 너머 풍경. 오늘의 운세, 포춘쿠키와 비슷하다.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="불 꺼진 창에 손을 대면 불이 번지고 창이 열립니다. 한옥 창살 열두 가지로 보는 하루 한 번의 운세.">
+<link rel="canonical" href="https://hanchae.site/changsal/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="오늘의 창살 운세">
+<meta property="og:description" content="불 꺼진 창에 손을 대면 불이 번지고, 창이 열리며 오늘의 운세가 나옵니다.">
+<meta property="og:image" content="https://hanchae.site/changsal/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="어두운 한옥 방에 불이 켜진 꽃살 창">
+<meta property="og:url" content="https://hanchae.site/changsal/">
+<meta property="og:site_name" content="한채 HANCHAE">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0908">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="js/main.js">
+<script type="module" src="js/main.js"></script>
+</head>
+<body data-scene="load">
+
+<canvas id="scene" aria-hidden="true"></canvas>
+
+<section id="room" aria-label="불 꺼진 한옥 방">
+  <div id="wall">
+    <h1 id="title">오늘의 창살 운세</h1>
+    <p id="today"></p>
+  </div>
+  <div id="caption" aria-hidden="true"><b></b><span></span></div>
+  <p id="ask">창에 손을 대 보세요</p>
+  <button id="touch" aria-label="창에 불을 켜고 오늘의 운세 보기"></button>
+</section>
+
+<main id="reading">
+  <header id="sky">
+    <p id="date"></p>
+    <h2 id="head" tabindex="-1"></h2>
+  </header>
+
+  <article id="sheet">
+    <div class="name">
+      <h3 id="name"></h3>
+      <p id="line"></p>
+    </div>
+    <p id="say"></p>
+    <div class="todo">
+      <h4>오늘 해 볼 일</h4>
+      <p id="todo"></p>
+    </div>
+    <dl class="luck">
+      <div><dt>좋은 때</dt><dd id="when"></dd></div>
+      <div><dt>좋은 쪽</dt><dd id="side"></dd></div>
+      <div><dt>좋은 빛깔</dt><dd id="color"></dd></div>
+    </dl>
+    <div class="actions" id="mine">
+      <button class="btn main" id="keep">그림으로 간직하기</button>
+      <button class="btn" id="send">나누기</button>
+    </div>
+    <div class="actions" id="theirs" hidden>
+      <button class="btn main" id="own">내 창 열어 보기</button>
+    </div>
+
+    <section aria-labelledby="meaning">
+      <h3 id="meaning"></h3>
+      <div id="close" aria-hidden="true"></div>
+      <p id="mean"></p>
+      <a class="ref" id="ref" target="_blank" rel="noopener"></a>
+    </section>
+
+    <section aria-labelledby="diary">
+      <h3 id="diary"></h3>
+      <p id="days"></p>
+      <ol id="calendar"></ol>
+    </section>
+
+    <section aria-labelledby="dozen">
+      <h3 id="dozen">창살 열두 가지</h3>
+      <p id="count"></p>
+      <ul id="kinds"></ul>
+      <p id="about" role="status"></p>
+    </section>
+
+    <section>
+      <a id="shop" target="_blank" rel="noopener">
+        <img id="shopImg" width="466" height="624" alt="" loading="lazy">
+        <span>
+          <b id="shopHead"></b>
+          <span id="shopText"></span>
+          <u>볕채 한칸 보기</u>
+        </span>
+      </a>
+    </section>
+
+    <footer>
+      <p>내일은 다른 창이 열립니다. 운세 글은 한채가 새로 지었습니다.</p>
+      <p><button class="text" id="again">불 켜는 모습 다시 보기</button></p>
+      <form id="sample" hidden>
+        <p>미리보기에서만 보이는 칸입니다. 창살과 볕을 골라 열어 볼 수 있습니다.</p>
+        <select id="sampleKind" aria-label="창살"></select>
+        <select id="sampleLight" aria-label="볕"></select>
+        <button>열어 보기</button>
+      </form>
+    </footer>
+  </article>
+</main>
+
+<dialog id="card" aria-label="운세 그림">
+  <img id="cardImg" alt="">
+  <p id="cardText"></p>
+  <div class="actions">
+    <button class="btn main" id="cardSend" hidden>그림 보내기</button>
+    <button class="btn" id="cardClose">닫기</button>
+  </div>
+</dialog>
+<p id="toast" role="status" hidden></p>
+<noscript>이 페이지는 자바스크립트를 켜야 볼 수 있습니다.</noscript>
+</body>
+</html>
