@@ -41,7 +41,7 @@ b { font-weight: 600; }
 .tabs button::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 2px; background: var(--ink); transform: scaleX(0); transition: transform .3s cubic-bezier(.3, 0, .1, 1); }
 .tabs button[aria-selected=true] { color: var(--ink); font-weight: 600; }
 .tabs button[aria-selected=true]::after { transform: none; }
-.tabs small { margin-left: 6px; font-size: 12px; font-weight: 400; color: var(--soft); }
+.tabs small { margin-left: 6px; font-size: 13px; font-weight: 400; color: var(--soft); }
 .nav { display: none; }
 
 /* ── 모형 (휴대폰에서는 위에 붙어 있고 글이 아래로 지나간다) ── */
@@ -79,7 +79,7 @@ button.lab { pointer-events: auto; padding: 3px 0; }
 .lab.under { font-size: 13px; }
 
 .tools { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-around; padding: 0 6px; }
-.tools button { flex: 1; max-width: 96px; height: 62px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; line-height: 1.3; color: var(--soft); white-space: nowrap; transition: color .2s; }
+.tools button { flex: 1; max-width: 96px; height: 62px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 13px; line-height: 1.3; color: var(--soft); white-space: nowrap; transition: color .2s; }
 .tools .ico { box-sizing: content-box; padding: 5px 9px; transition: background .2s, color .2s; }
 .tools button[aria-pressed=true] { color: var(--ink); font-weight: 600; }
 .tools button[aria-pressed=true] .ico { background: var(--ink); color: var(--paper); }
@@ -180,6 +180,9 @@ h1 + .text { margin-top: 18px; color: var(--soft); font-size: 17px; }
   button.lab:hover { text-decoration: underline; text-underline-offset: 4px; }
 }
 
+/* 불이 켜지고 꺼지는 동안에는 글자색이 바탕보다 늦게 따라오지 않게 한다 */
+.turning :is(.tabs button, .tools button, .ico, .keys button, .names button, .btn, .nm, .uses button, .subs li) { transition: none; }
+
 /* ── 태블릿 세로 ── */
 @media (min-width: 640px) {
   :root { --pad: 32px; }
@@ -257,8 +260,8 @@ h1 + .text { margin-top: 18px; color: var(--soft); font-size: 17px; }
   .page > .acts { order: 1; } .page > .note, .page > .cap, .page > .uses, .page > .link { order: 2; align-self: flex-start; }      /* 낮은 화면에서는 단추가 설명보다 먼저 보이게 */
   .text, h1 + .text, .note { font-size: 14px; line-height: 1.6; margin-top: 8px; }
   .acts { margin-top: 12px; } .btn { min-height: 44px; padding: 8px 16px; font-size: 14px; }
-  .lattice { padding-top: 8px; } .lattice legend, .mean { display: none; } .doors { padding: 0 0 8px; } .door { max-width: 24px; } .nm { font-size: 12px; }
-  .tools { top: calc(50% - 32px); right: 4px; } .tools button { width: 64px; height: 48px; font-size: 12px; gap: 0; } .tools .ico { padding: 2px 6px; }
+  .lattice { padding-top: 8px; } .lattice legend, .mean { display: none; } .doors { padding: 0 0 8px; } .door { max-width: 24px; } .nm { font-size: 13px; }
+  .tools { top: calc(50% - 32px); right: 4px; } .tools button { width: 64px; height: 48px; font-size: 13px; gap: 0; } .tools .ico { padding: 2px 6px; }
   .dock { height: 54px; padding: 0; } .names { display: none; } .line { height: 44px; } .keys .main { width: 44px; height: 44px; margin: 0; }
   .tell { bottom: 56px; right: 80px; font-size: 13px; }
 }

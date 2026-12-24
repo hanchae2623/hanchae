@@ -138,7 +138,7 @@ let goalNow = { az: 0, el: 0 }, listed = '';
 function name() {
   const out = [], side = (k, n = k.count) => { if (!out.some((o) => o.kind === k.id)) out.push({ key: `s.${k.id}`, type: 'side', text: k.name, count: n > 1 ? `${n}개` : '', kind: k.id, at: spot(nearest(k), k.anchor) }); };
   const by = director.byId, K = Object.fromEntries(kit.kinds.map((k) => [k.id, k])), shown = (k) => k.ids.some((id) => by[id].alpha > 0.6), near = roomy();
-  if (S.tab !== 'hankan' || S.glide || S.opening) { /* 옮겨 가는 동안은 비운다 */ } else if (S.look === 'explode') { if (V.ex.v > 0.3) kit.kinds.forEach((k) => side(k)); } else if (S.look === 'open') { if (V.open.v > 0.6) for (const [text, id, a] of kit.open.labels) out.push({ key: `o.${text}`, type: 'side', text, kind: kindOf[id], at: spot(id, a) }); } else if (S.mode === 'build' && near) {
+  if (S.tab !== 'hankan' || S.glide || S.opening) { /* 옮겨 가는 동안은 비운다 */ } else if (S.look === 'explode') { if (V.ex.v > 0.3) kit.kinds.forEach((k) => side(k)); } else if (S.look === 'open') { if (V.open.v > 0.6) for (const [text, id, a, s] of kit.open.labels) out.push({ key: `o.${text}`, type: 'side', text, kind: kindOf[id], side: s, at: spot(id, a) }); } else if (S.mode === 'build' && near) {
     const n = stepAt(S.t), s = kit.steps[n], cut = s.parts?.[partAt(s, S.t)];
     if (n === 0) { if (S.t > 0.02) for (const k of kit.kinds) if (shown(k)) out.push({ key: `u.${k.id}`, type: 'under', text: k.name, count: `${k.count}개`, kind: k.id, box: () => screenBox(k.ids) }); } else if (n === kit.steps.length - 1) { if (S.t < s.then[0]) for (const [text, id, a] of kit.plugLabels) out.push({ key: `p.${text}`, type: 'side', text, at: spot(id, a) }); } else {
       if (n === 1 && S.t > 5.6) kit.kinds.find((k) => k.id === 'post').ids.forEach((id, i) => out.push({ key: `n.${id}`, type: 'top', text: '①②③④'[i], box: () => { const q = stage.project(mat.point(by[id].m, [by[id].center[0], by[id].center[1], model.parts[id].max[2]])); return [q[0], q[1], q[0], q[1]]; } }));
@@ -178,7 +178,7 @@ const shotKey = () => { const s = shot(); return `${s.step}.${s.part}.${s.ended}
 
 function tone(n) {
   const k = smooth((n - 0.45) / 0.1); for (const [name, [a, b]] of Object.entries(TONE)) root.style.setProperty(`--${name}`, `rgb(${mix(a, b, name === 'paper' || name === 'tint' || name === 'line' ? n : k).map((v) => v.toFixed(1)).join(' ')})`);
-  root.style.colorScheme = n > 0.5 ? 'dark' : 'light'; root.dataset.lamp = n > 0.5 ? 'on' : 'off';
+  root.style.colorScheme = n > 0.5 ? 'dark' : 'light'; root.dataset.lamp = n > 0.5 ? 'on' : 'off'; root.classList.toggle('turning', n > 0 && n < 1);
 }
 let toned = -1;
 function frame() {

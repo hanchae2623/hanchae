@@ -12,7 +12,7 @@ export class Labels {
     this.svg = svg('svg', { 'aria-hidden': 'true' }); root.append(this.svg);
   }
 
-  /** @param {{key:string, type:string, text:string, count?:string, kind?:string, at?:()=>number[], box?:()=>number[]}[]} list */
+  /** @param {{key:string, type:string, text:string, count?:string, kind?:string, side?:number, at?:()=>number[], box?:()=>number[]}[]} list */
   show(list) {
     const keep = new Set(list.map((l) => l.key));
     for (const [k, i] of this.items) if (!keep.has(k)) { i.el.remove(); i.line?.remove(); i.dot?.remove(); this.items.delete(k); }
@@ -49,7 +49,8 @@ export class Labels {
 
     for (const i of side) {
       [i.ax, i.ay] = project(i.def.at());
-      if (!i.side) i.side = i.ax < cx ? -1 : 1; else if (i.side < 0 ? i.ax > cx + 16 : i.ax < cx - 16) i.side *= -1;
+      const hold = i.def.side ? 90 : 16;                 // 자리를 정해 둔 이름표는 웬만해서는 반대쪽으로 넘기지 않는다
+      if (!i.side) i.side = i.def.side ?? (i.ax < cx ? -1 : 1); else if (i.side < 0 ? i.ax > cx + hold : i.ax < cx - hold) i.side *= -1;
     }
     const left = side.filter((i) => i.side < 0), right = side.filter((i) => i.side > 0);
     for (const [a, b] of [[left, right], [right, left]]) while (a.length - b.length > 2) {       // 한쪽으로 몰리면 가운데에 가까운 것부터 옮긴다
