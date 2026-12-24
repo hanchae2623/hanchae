@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>볕채 한칸 조립 시뮬레이터 | 한채</title>
+<meta name="claude:search" content="볕채 한칸 3D 조립 시뮬레이터: 32부재 조립 순서, 분해도, 문창살 5종, 지붕 열기, 점등">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="볕채 한칸을 화면에서 먼저 지어 보세요. 부재 32개를 조립 순서대로 끼우고, 문창살 다섯 무늬를 바꿔 보고, 지붕을 열고 불을 켜 볼 수 있습니다.">
+<!-- 검수용 초안이라 검색에 나오지 않게 둡니다. 공개할 때 아래 한 줄을 지웁니다. -->
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://hanchae.site/simulator/">
+<meta name="theme-color" content="#F0EDE6">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="볕채 한칸 조립 시뮬레이터">
+<meta property="og:description" content="부재 32개로 한옥 한 채를 지어 보세요.">
+<meta property="og:url" content="https://hanchae.site/simulator/">
+<meta property="og:image" content="https://hanchae.site/simulator/img/og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="preload" href="fonts/title.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/body.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="js/app.js">
+<link rel="modulepreload" href="models/hankan/kit.js">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-mode="intro">
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M17.5 6l-7 6 7 6M6.5 6v12"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M6.5 6l7 6-7 6M17.5 6v12"/></symbol>
+  <symbol id="i-explode" viewBox="0 0 24 24"><path d="M3.5 7.5L12 2.8l8.5 4.7M5.5 11.4h13M7 15.2v-1M17 15.2v-1M5 18.2h14v3H5z"/></symbol>
+  <symbol id="i-roof" viewBox="0 0 24 24"><path d="M3 10.2L9.4 3l9.8 2.6M5 13.4h13v7.8H5zM9.5 13.4v7.8M13.5 13.4v7.8"/></symbol>
+  <symbol id="i-lamp" viewBox="0 0 24 24"><path d="M7.2 9.2h9.6v9.3H7.2zM12 9.2v9.3M7.2 13.8h9.6M5 21.2h14M12 2.6v3M4.9 5l2 2M19.1 5l-2 2"/></symbol>
+  <symbol id="i-ink" viewBox="0 0 24 24"><path d="M4 3.6v16.8h16.8zM8 13.2v3.2h3.2zM4 8h1.8M4 12h1.8"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M5.2 13.2a7 7 0 1 0 1.7-5.6L4.6 10M4.6 5v5h5"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24"><path d="M3.5 5.5h17v13h-17zM10 9.2v5.6l4.8-2.8z"/></symbol>
+</defs></svg>
+
+<a class="skip" href="#panel">본문 바로가기</a>
+<p id="say" class="unseen" aria-live="polite"></p>
+
+<header class="head">
+  <a href="https://hanchae.site/" class="brandmark" aria-label="한채 홈으로">
+    <img src="img/logo.png" alt="" width="28" height="24">
+    <span class="kr">한채</span>
+    <span class="en">HANCHAE</span>
+  </a>
+  <div class="tabs" role="tablist" aria-label="집 고르기">
+    <button type="button" role="tab" data-tab="hankan" aria-selected="true" aria-controls="panel">한칸</button>
+    <button type="button" role="tab" data-tab="sekan" aria-selected="false" aria-controls="panel">세칸<small>준비 중</small></button>
+  </div>
+  <nav class="nav" aria-label="바로가기">
+    <a href="https://hanchae.site/byeotchae-hankan/">제품 보기</a>
+    <a href="https://youtu.be/lzuncHKbXwE" target="_blank" rel="noopener">조립 영상</a>
+  </nav>
+</header>
+
+<main class="app">
+  <div class="stage" id="stage">
+    <canvas id="view" tabindex="0" role="img" aria-label="볕채 한칸 3D 모형. 방향키로 돌리고 더하기와 빼기 키로 확대할 수 있어요."></canvas>
+    <img class="still" id="still" src="img/still.webp" alt="다 지은 볕채 한칸" width="1200" height="900" loading="lazy">
+    <figure class="soon"><img src="img/sekan.webp" alt="팔작지붕을 얹은 볕채 세칸" width="822" height="820" loading="lazy"></figure>
+    <div class="labels" id="labels"></div>
+    <div class="load" aria-hidden="true"><span>모형을 가져오는 중</span><i><b id="bar"></b></i></div>
+    <p class="tell" id="tell"></p>
+    <div class="tools" id="tools" role="group" aria-label="보기 바꾸기">
+      <button type="button" data-tool="explode" aria-pressed="false" aria-keyshortcuts="E"><svg class="ico" aria-hidden="true"><use href="#i-explode"/></svg><span>분해도</span></button>
+      <button type="button" data-tool="roof" aria-pressed="false" aria-keyshortcuts="R"><svg class="ico" aria-hidden="true"><use href="#i-roof"/></svg><span>지붕 열기</span></button>
+      <button type="button" data-tool="lamp" aria-pressed="false" aria-keyshortcuts="L"><svg class="ico" aria-hidden="true"><use href="#i-lamp"/></svg><span>불 켜기</span></button>
+      <button type="button" data-tool="ink" aria-pressed="false" aria-keyshortcuts="D"><svg class="ico" aria-hidden="true"><use href="#i-ink"/></svg><span>도면 보기</span></button>
+      <button type="button" data-tool="home" disabled aria-keyshortcuts="0"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg><span>처음 시점</span></button>
+    </div>
+  </div>
+
+  <div class="dock" id="dock">
+    <div class="keys" role="group" aria-label="재생">
+      <button type="button" id="prev" data-act="prev" aria-label="이전 단계"><svg class="ico" aria-hidden="true"><use href="#i-prev"/></svg></button>
+      <button type="button" id="play" data-act="toggle" class="main" aria-label="이어서 재생" aria-keyshortcuts="Space"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg></button>
+      <button type="button" id="next" data-act="next" aria-label="다음 단계"><svg class="ico" aria-hidden="true"><use href="#i-next"/></svg></button>
+    </div>
+    <div class="line">
+      <div class="track" id="track"><span class="fill"></span><span class="marks" id="marks"></span></div>
+      <input type="range" id="range" min="0" max="1000" step="1" value="0" aria-label="조립 단계">
+      <span class="thumb" aria-hidden="true"></span>
+      <div class="names" id="names"></div>
+    </div>
+  </div>
+
+  <section class="panel" id="panel" role="tabpanel" aria-label="조립 설명">
+    <div class="page" id="page">
+      <h1>볕채 한칸 <br>지어 보기</h1>
+      <p class="text">못과 접착제 없이 약 15분이면 완성하는 한옥 무드등 조립 키트예요. 부재 32개를 순서대로 끼워 한 채를 지어 보고, 문창살을 바꿔 불도 켜 보세요.</p>
+      <div class="acts">
+        <button type="button" class="btn btn-fill" data-act="start">처음부터 지어 보기</button>
+        <button type="button" class="btn btn-line" data-act="explode">분해도 보기</button>
+      </div>
+    </div>
+    <fieldset class="lattice">
+      <legend>문창살 고르기</legend>
+      <div class="doors" id="doors"></div>
+      <p class="mean" id="mean"></p>
+    </fieldset>
+    <footer class="foot"><a href="https://hanchae.site/">한채 홈</a><a href="https://hanchae.site/byeotchae-hankan/">볕채 한칸</a><a href="https://instagram.com/hanok_hanchae" target="_blank" rel="noopener">Instagram</a></footer>
+  </section>
+</main>
+
+<noscript>
+  <style>.stage canvas,.load,.tools,.dock,.lattice,.acts,.stage::before{display:none!important}.still{display:block!important}</style>
+</noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
