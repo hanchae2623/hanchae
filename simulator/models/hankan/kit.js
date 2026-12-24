@@ -16,9 +16,11 @@ export default {
   id: 'hankan',
   title: '볕채 한칸',
   total: 32,
-  anchor: 'base',
+  anchor: 'base',                                        // 다른 부재를 받치는 부재. 불도 여기에 들어 있다
   video: VIDEO,
-  files: { model: 'model.bin', ao: 'ao.webp', led0: 'led0.webp', led1: 'led1.webp', ground: 'ground.webp', lattice: 'lattice.webp', grain: 'grain.webp' },
+  shop: 'https://hanchae.site/byeotchae-hankan/',
+  pictures: 'img/',                                      // 3D를 열 수 없는 기기에서 보여 줄 단계 그림이 있는 곳
+  files: { model: 'model.json', ao: 'ao.webp', led0: 'led0.webp', led1: 'led1.webp', ground: 'ground.webp', lattice: 'lattice.webp', grain: 'grain.webp' },
   led: [0, 0, 19],
   twoSided: 'roof',                                      // 뒷면까지 그릴 부재
   body: {                                                // 화면에 담을 크기. 전선은 빼고, 지붕은 박공 모양대로 잰다
@@ -26,9 +28,9 @@ export default {
     roof: { points: [-1, 1].flatMap((x) => [[62.5, -51.2, 82], [62.5, 51.2, 82], [62.5, -40, 91], [62.5, 40, 91], [60, -3, 119], [60, 3, 119]].map((p) => [p[0] * x, p[1], p[2]])) },
   },
 
-  // ── 부재 사전: 눌렀을 때 보이는 설명 ─────────────────────────────
+  // ── 부재 사전: 눌렀을 때 보이는 설명. anchor: 선으로 짚을 자리, named: 늘어놓았을 때 이름을 적을 자리(없으면 부재 아래) ──
   kinds: [
-    { id: 'base', name: '기단 조명', ids: ['base', 'switch'], anchor: [0, -51.5, 9], count: 1, step: 3, about: '집을 받치는 단이에요. 가운데에 USB로 켜는 따뜻한 3500K 조명이 들어 있어요.' },
+    { id: 'base', name: '기단 조명', ids: ['base', 'switch'], anchor: [0, -51.5, 9], named: [0, -25, 21.4], count: 1, step: 3, about: '집을 받치는 단이에요. 가운데에 USB로 켜는 따뜻한 3500K 조명이 들어 있어요.' },
     { id: 'stone', name: '초석', ids: Object.keys(stone), count: 4, step: 2, about: '기둥 밑을 받치는 돌이에요. 기단 위 돌기에 맞물려요.' },
     { id: 'post', name: '기둥', ids: Object.keys(post), count: 4, step: 1, about: '지붕의 무게를 초석으로 내려 주는 부재예요. 머리에 ①~④ 번호가 새겨져 있어요.' },
     { id: 'sill', name: '하인방', ids: ['sill_l', 'sill_r'], count: 2, step: 1, about: '기둥 아래쪽을 좌우에서 가로로 이어 줘요. 위쪽 홈에 벽체가 들어가요.' },
@@ -96,6 +98,7 @@ export default {
   done: 59,                                             // 다 지은 시각 (불 켜기 전)
   lampAt: 61.6,                                         // 스위치가 눌리는 시각
   press: { part: 'switch', depth: 1.1 },
+  marks: { step: 1, from: 5.6, kind: 'post', text: '①②③④' },      // 부재 머리에 붙일 번호
   plugLabels: [['스위치', 'switch', [88, 16, 11]], ['USB', 'base', [137, -51, 6]]],
 
   hero: { az: -33, el: 14, at: [59] },
@@ -139,15 +142,15 @@ export default {
     // 0. 늘어놓기 ─ [x, y, 돌려 눕힌 방향]
     // 줄마다 아래쪽을 맞춰, 묶음 이름이 한 줄로 놓일 자리를 남긴다.
     const table = {
-      base: [-117, 113], roof: [118, 110],
+      base: [-117, 106], roof: [118, 104],
       jamb_f: [-146, 4, lay], jamb_b: [-71, 4, quat.mul(lay, quat.axis(Z, 180))],
       wall_l: [-6, 3, quat.mul(lay, quat.axis(Z, 90))], wall_r: [46, 3, quat.mul(lay, quat.axis(Z, -90))],
       window_f: [104, 3, lay], window_b: [156, 3, quat.mul(lay, quat.axis(Z, 180))],
-      post1: [-130, -72, lay], post2: [-145, -72, lay], post3: [-160, -72, lay], post4: [-175, -72, lay],
-      sill_l: [-98, -78], sill_r: [-86, -78], beam_l: [-56, -78], beam_r: [-42, -78], strut_l: [-14, -96], strut_r: [-1, -96],
-      lintel_f: [53, -87], lintel_b: [53, -99], nose_fl: [106, -87], nose_bl: [126, -87], nose_br: [106, -99], nose_fr: [126, -99],
-      stone_fl: [152, -77], stone_bl: [172, -77], stone_br: [152, -95], stone_fr: [172, -95],
-      purlin_f: [-124, -131], purlin_b: [-124, -143], under: [1, -142], ridge: [126, -142],
+      post1: [-130, -78, lay], post2: [-145, -78, lay], post3: [-160, -78, lay], post4: [-175, -78, lay],
+      sill_l: [-98, -84], sill_r: [-86, -84], beam_l: [-56, -84], beam_r: [-42, -84], strut_l: [-14, -102], strut_r: [-1, -102],
+      lintel_f: [51, -93], lintel_b: [51, -105], nose_fl: [103, -93], nose_bl: [123, -93], nose_br: [103, -105], nose_fr: [123, -105],
+      stone_fl: [155, -83], stone_bl: [175, -83], stone_br: [155, -101], stone_fr: [175, -101],
+      purlin_f: [-124, -138], purlin_b: [-124, -150], under: [1, -149], ridge: [126, -149],
     };
     d.layout = table;
     const pose = {};

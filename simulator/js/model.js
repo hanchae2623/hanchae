@@ -1,12 +1,11 @@
-// 모델 파일 읽기. 형식은 README의 '모델 파일' 참고.
+// 모델 파일 읽기.
+// model.json = { note, gzip: base64(gzip([u32 머리말 길이][머리말 JSON][정렬][흐름들])) }. 흐름의 자리와 형은 머리말의 streams에 적혀 있다.
 
 const TYPES = { i16: Int16Array, u16: Uint16Array, i8: Int8Array, u8: Uint8Array };
 
 async function unzip(res) {
-  const raw = await res.arrayBuffer();
-  const head = new Uint8Array(raw, 0, 2);
-  if (head[0] !== 0x1f || head[1] !== 0x8b) return raw;      // 서버나 브라우저가 이미 풀어 준 경우
-  if (typeof DecompressionStream === 'undefined') return (await import('./inflate.js')).gunzip(new Uint8Array(raw)).buffer;
+  const text = atob((await res.json()).gzip), raw = new Uint8Array(text.length); for (let i = 0; i < raw.length; i++) raw[i] = text.charCodeAt(i);
+  if (typeof DecompressionStream === 'undefined') return (await import('./inflate.js')).gunzip(raw).buffer;      // 옛 브라우저
   return new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 }
 

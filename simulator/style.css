@@ -120,7 +120,7 @@ h1 + .text { margin-top: 18px; color: var(--soft); font-size: 17px; }
 .note b { display: block; color: var(--ink); font-size: 14px; }
 .cap { margin-top: 22px; font-size: 14px; font-weight: 600; }
 .uses { display: flex; flex-wrap: wrap; gap: 0 18px; margin-top: 2px; }
-.uses button { min-height: 40px; padding: 4px 0; font-size: 16px; text-decoration: underline; text-decoration-color: var(--line); text-decoration-thickness: 1px; text-underline-offset: 6px; transition: text-decoration-color .2s; }
+.uses button { min-width: 40px; min-height: 40px; padding: 4px 0; text-align: left; font-size: 16px; text-decoration: underline; text-decoration-color: var(--line); text-decoration-thickness: 1px; text-underline-offset: 6px; transition: text-decoration-color .2s; }
 .uses button[aria-pressed=true] { font-weight: 600; text-decoration-color: currentColor; text-decoration-thickness: 2px; }
 .uses small { display: inline-block; margin-left: 4px; font-size: 13px; font-weight: 400; color: var(--soft); }
 .subs { margin-top: 14px; }
@@ -251,6 +251,18 @@ h1 + .text { margin-top: 18px; color: var(--soft); font-size: 17px; }
   .text, .note { line-height: 1.65; }
   .acts { margin-top: 18px; }
   .btn { min-height: 48px; }
+}
+@media (min-width: 1000px) and (max-height: 680px) {
+  :root { --head: 60px; }
+  h1 { font-size: 34px; } h2 { font-size: 27px; }
+  .page { padding-top: 16px; }
+  .text, h1 + .text, .note { font-size: 15px; line-height: 1.6; margin-top: 10px; }
+  .acts { margin-top: 14px; } .btn { min-height: 44px; padding: 8px 20px; }
+  .lattice { padding-top: 10px; } .door { max-width: 28px; } .doors label { gap: 5px; } .mean { margin-top: 6px; height: 4.6em; line-height: 1.5; }
+  .dock { height: 92px; padding-bottom: 8px; } .tell { bottom: 98px; }
+  .tools button { height: 60px; }
+  .subs { margin-top: 8px; } .subs li { padding: 5px 0; } .subs p { font-size: 14px; line-height: 1.55; } .subs .num { line-height: 1.5; }
+  .lab.under { font-size: 12.5px; line-height: 15px; padding: 0; margin-top: -2px; } .lab.under small { font-size: 12px; }
 }
 @media (min-width: 640px) and (max-width: 999px) and (max-height: 540px) and (orientation: landscape) {
   :root { --head: 48px; --pad: 18px; --side: 280px; }

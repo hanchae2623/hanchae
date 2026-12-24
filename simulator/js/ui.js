@@ -15,7 +15,8 @@ const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 export class UI {
   constructor(kit, act) {
     this.kit = kit; this.act = act; this.key = ''; this.kind = Object.fromEntries(kit.kinds.map((k) => [k.id, k]));
-    this.page = $('page'); this.intro = [...this.page.childNodes];
+    this.page = $('page'); if (kit.intro) { this.page.querySelector('h1').textContent = `${kit.title} 지어 보기`; this.page.querySelector('.text').textContent = kit.intro; }      // index.html에 적힌 글은 한칸 것이다
+    this.intro = [...this.page.childNodes];
     this.spans(); this.transport(); this.lattices(); this.tools(); this.tabs();
     for (const b of document.querySelectorAll('[data-act]')) b.addEventListener('click', () => act[b.dataset.act]());
   }
@@ -84,7 +85,7 @@ export class UI {
       kinds.length > 0 && [h('p.cap', null, n ? '이번에 쓰는 부재' : `모두 ${kit.total}개`), this.chips(kinds, this.sel)],
       last && ended && h('p.text.fin', null, '한 채가 다 지어졌어요. 문창살을 바꿔 보거나 지붕을 열어 안쪽도 살펴보세요.'),
       h('div.acts', null,
-        next ? h('button.btn.btn-fill', { type: 'button', onclick: () => act.move(1) }, n ? '다음 단계' : '짓기 시작', h('span.to', null, next.title)) : [h('a.btn.btn-fill', { href: 'https://hanchae.site/byeotchae-hankan/' }, '볕채 한칸 보기'), h('button.btn.btn-line', { type: 'button', onclick: () => act.start() }, '처음부터 다시')],
+        next ? h('button.btn.btn-fill', { type: 'button', onclick: () => act.move(1) }, n ? '다음 단계' : '짓기 시작', h('span.to', null, next.title)) : [h('a.btn.btn-fill', { href: kit.shop }, `${kit.title} 보기`), h('button.btn.btn-line', { type: 'button', onclick: () => act.start() }, '처음부터 다시')],
       ),
       this.video(s.parts ? s.parts[part].video : s.video),
     ];
@@ -104,7 +105,7 @@ export class UI {
     return [h('p.count', null, '집 안쪽'), h('h2', null, o.title), h('p.text', null, o.text), h('p.note', null, h('b', null, '확인할 점'), o.note), h('div.acts', null, h('button.btn.btn-line', { type: 'button', onclick: () => this.act.roof() }, '지붕 닫기'))];
   }
   soonPage(k) {
-    return [h('p.count', null, '준비 중'), h('h2.big', null, `볕채 ${k.name}`), h('p.text', null, k.soon), h('div.acts', null, h('button.btn.btn-fill', { type: 'button', onclick: () => this.act.tab('hankan') }, '한칸 지어 보기'))];
+    return [h('p.count', null, '준비 중'), h('h2.big', null, `볕채 ${k.name}`), h('p.text', null, k.soon), h('div.acts', null, h('button.btn.btn-fill', { type: 'button', onclick: () => this.act.tab(this.kit.id) }, `${this.kit.title} 지어 보기`))];
   }
 
   /** 상태가 바뀔 때마다 부른다 */

@@ -23,7 +23,7 @@ const TONE = {
 };
 
 const S = {
-  tab: 'hankan', mode: 'intro', look: null, back: null, t: 0, play: false, until: 0, glide: null, scrub: null, lampBy: null, ink: false, sel: null, hover: null, spread: 1, touched: false,
+  tab: kits[0].id, mode: 'intro', look: null, back: null, t: 0, play: false, until: 0, glide: null, scrub: null, lampBy: null, ink: false, sel: null, hover: null, spread: 1, touched: false,
   lat: { id: 'wanja', from: 'wanja', to: 'wanja', show: 'wanja', mix: 1, grow: 1, u: 1 }, pulse: 1, opening: null,
 };
 const V = { ex: new Spring(0, 0.5), open: new Spring(0, 0.62), lamp: new Spring(0, 0.5), ink: new Spring(0, 0.4), ghost: new Spring(1, 0.3) };
@@ -37,7 +37,7 @@ const aim = () => S.glide?.to ?? S.scrub ?? S.t;
 const stepAt = (t) => { const i = kit.steps.findIndex((s) => t < s.at[1]); return i < 0 ? kit.steps.length - 1 : i; };
 const partAt = (s, t) => { if (!s.parts) return 0; const i = s.parts.findIndex((p) => t < p.at[1]); return i < 0 ? s.parts.length - 1 : i; };
 const lampOn = () => S.lampBy ?? (S.mode === 'build' && S.t >= kit.lampAt);
-const shot = () => { const t = aim(), n = stepAt(t); return { tab: S.tab, soon: S.tab === 'hankan' ? null : kits.find((k) => k.id === S.tab), mode: S.mode, look: S.look, step: n, part: partAt(kit.steps[n], t), ended: t >= end() - 0.02, playing: S.play || !!S.glide?.then, lamp: lampOn(), ink: S.ink, moved: !S.opening && (orbit?.moved ?? false), sel: S.sel, hover: S.hover, lattice: S.lat.id, spread: S.spread, touched: S.touched, t: S.t, dragging: S.scrub !== null }; };
+const shot = () => { const t = aim(), n = stepAt(t); return { tab: S.tab, soon: S.tab === kit.id ? null : kits.find((k) => k.id === S.tab), mode: S.mode, look: S.look, step: n, part: partAt(kit.steps[n], t), ended: t >= end() - 0.02, playing: S.play || !!S.glide?.then, lamp: lampOn(), ink: S.ink, moved: !S.opening && (orbit?.moved ?? false), sel: S.sel, hover: S.hover, lattice: S.lat.id, spread: S.spread, touched: S.touched, t: S.t, dragging: S.scrub !== null }; };
 
 // ── 할 수 있는 일 ─────────────────────────────────────────────────
 function glideTo(to, then = null, time = null) {
@@ -48,7 +48,7 @@ function leave() { S.look = null; S.back = null; S.sel = null; S.scrub = null; S
 const act = {
   /** n단계를 처음부터 보여 주고 끝에서 멈춘다 */
   step(n) {
-    if (n < 0 || n >= kit.steps.length) return; if (S.tab !== 'hankan') act.tab('hankan');
+    if (n < 0 || n >= kit.steps.length) return; if (S.tab !== kit.id) act.tab(kit.id);
     const [a, b] = kit.steps[n].at, stop = n === kit.steps.length - 1 ? b : b - 0.01; S.mode = 'build'; leave(); S.lampBy = null; S.play = false;
     if (calm.matches) { S.t = stop; S.glide = null; } else glideTo(a + 0.001, () => { S.play = true; S.until = stop; });
     changed();
@@ -66,7 +66,7 @@ const act = {
   scrub(t) { if (plain) return act.step(stepAt(t)); S.mode = 'build'; if (S.look) leave(); S.glide = null; S.play = false; S.lampBy = null; S.opening = null; S.free = false; S.scrub = Math.min(t, end()); changed(); },
   release() { S.free = true; wake(); },
   look(name) {
-    if (S.tab !== 'hankan') act.tab('hankan'); S.opening = null; S.play = false; S.scrub = null;
+    if (S.tab !== kit.id) act.tab(kit.id); S.opening = null; S.play = false; S.scrub = null;
     if (S.look === name || !name) { const b = S.back; S.look = null; S.back = null; S.sel = null; S.glide = null; if (b && b.t < kit.done) glideTo(b.t); } else { if (!S.look) { S.back = { t: aim() }; } S.glide = null; S.look = name; S.sel = null; if (S.t < kit.done) glideTo(kit.done); }
     orbit?.home(); changed();
   },
@@ -74,7 +74,7 @@ const act = {
   roof() { act.look('open'); },
   spread(v) { S.spread = v; changed(); },
   lamp() {
-    if (S.mode === 'build' && !S.look && stepAt(aim()) < 3) return act.step(kit.steps.length - 1);   // 아직 기단이 없으면 점등 단계로
+    if (S.mode === 'build' && !S.look && stepAt(aim()) < kit.kinds.find((k) => k.ids.includes(kit.anchor)).step) return act.step(kit.steps.length - 1);   // 아직 기단이 없으면 점등 단계로
     S.lampBy = !lampOn(); S.pulse = 0; S.opening = null; changed(); $('say').textContent = S.lampBy ? '불을 켰어요' : '불을 껐어요';
   },
   ink() { S.ink = !S.ink; S.opening = null; changed(); },
@@ -85,12 +85,15 @@ const act = {
     changed(); const l = kit.lattices.find((x) => x.id === id); $('say').textContent = `${l.name}, ${l.theme}`;
   },
   select(kind) { S.sel = S.sel === kind ? null : kind; changed(); },
-  tab(id) { S.tab = id; if (id !== 'hankan') { S.play = false; S.glide = null; S.sel = null; } changed(); },
+  tab(id) {
+    if (id !== kit.id && kits.find((k) => k.id === id).load) { location.hash = `kit=${id}`; return location.reload(); }      // 다른 집은 새로 불러온다
+    S.tab = id; if (id !== kit.id) { S.play = false; S.glide = null; S.sel = null; } changed();
+  },
 };
 function changed() { ui.update(shot()); if (plain) picture(); wake(); }
 function picture() {
-  const s = shot(), lit = s.lamp && !s.look, src = `img/${s.look ?? (s.mode === 'intro' ? 'still' : lit ? 'lit' : s.step)}.webp`, img = $('still');
-  if (img.getAttribute('src') !== src) { img.src = src; img.alt = s.look || s.mode === 'intro' ? '볕채 한칸' : `${kit.steps[s.step].title}까지 마친 모습`; } tone(lit ? 1 : 0); ui.time(s);
+  const s = shot(), lit = s.lamp && !s.look, src = `${kit.pictures}${s.look ?? (s.mode === 'intro' ? 'still' : lit ? 'lit' : s.step)}.webp`, img = $('still');
+  if (img.getAttribute('src') !== src) { img.src = src; img.alt = s.look || s.mode === 'intro' ? kit.title : `${kit.steps[s.step].title}까지 마친 모습`; } tone(lit ? 1 : 0); ui.time(s);
 }
 
 // ── 화면 크기와 빈 자리 ─────────────────────────────────────────────
@@ -127,6 +130,8 @@ function goal() {
 
 // ── 이름표 ─────────────────────────────────────────────────────
 const spot = (id, a) => () => { const p = director.byId[id]; return mat.point(p.m, a ?? p.center); };
+/** 부재 위의 한 점이 화면에서 놓이는 자리 (너비 없는 상자) */
+const dotBox = (id, a) => () => { const [x, y] = stage.project(spot(id, a)()); return [x, y, x, y]; };
 /** 부재들이 화면에서 차지하는 상자 */
 function screenBox(ids, cable = false) {
   const b = [1e9, 1e9, -1e9, -1e9];
@@ -138,14 +143,14 @@ let goalNow = { az: 0, el: 0 }, listed = '';
 function name() {
   const out = [], side = (k, n = k.count) => { if (!out.some((o) => o.kind === k.id)) out.push({ key: `s.${k.id}`, type: 'side', text: k.name, count: n > 1 ? `${n}개` : '', kind: k.id, at: spot(nearest(k), k.anchor) }); };
   const by = director.byId, K = Object.fromEntries(kit.kinds.map((k) => [k.id, k])), shown = (k) => k.ids.some((id) => by[id].alpha > 0.6), near = roomy();
-  if (S.tab !== 'hankan' || S.glide || S.opening) { /* 옮겨 가는 동안은 비운다 */ } else if (S.look === 'explode') { if (V.ex.v > 0.3) kit.kinds.forEach((k) => side(k)); } else if (S.look === 'open') { if (V.open.v > 0.6) for (const [text, id, a, s] of kit.open.labels) out.push({ key: `o.${text}`, type: 'side', text, kind: kindOf[id], side: s, at: spot(id, a) }); } else if (S.mode === 'build' && near) {
+  if (S.tab !== kit.id || S.glide || S.opening) { /* 옮겨 가는 동안은 비운다 */ } else if (S.look === 'explode') { if (V.ex.v > 0.3) kit.kinds.forEach((k) => side(k)); } else if (S.look === 'open') { if (V.open.v > 0.6) for (const [text, id, a, s] of kit.open.labels) out.push({ key: `o.${text}`, type: 'side', text, kind: kindOf[id], side: s, at: spot(id, a) }); } else if (S.mode === 'build' && near) {
     const n = stepAt(S.t), s = kit.steps[n], cut = s.parts?.[partAt(s, S.t)];
-    if (n === 0) { if (S.t > 0.02) for (const k of kit.kinds) if (shown(k)) out.push({ key: `u.${k.id}`, type: 'under', text: k.name, count: `${k.count}개`, kind: k.id, box: () => screenBox(k.ids) }); } else if (n === kit.steps.length - 1) { if (S.t < s.then[0]) for (const [text, id, a] of kit.plugLabels) out.push({ key: `p.${text}`, type: 'side', text, at: spot(id, a) }); } else {
-      if (n === 1 && S.t > 5.6) kit.kinds.find((k) => k.id === 'post').ids.forEach((id, i) => out.push({ key: `n.${id}`, type: 'top', text: '①②③④'[i], box: () => { const q = stage.project(mat.point(by[id].m, [by[id].center[0], by[id].center[1], model.parts[id].max[2]])); return [q[0], q[1], q[0], q[1]]; } }));
+    if (n === 0) { if (S.t > 0.02) for (const k of kit.kinds) if (shown(k)) out.push({ key: `u.${k.id}`, type: 'under', text: k.name, count: `${k.count}개`, kind: k.id, box: k.named ? dotBox(k.ids[0], k.named) : () => screenBox(k.ids) }); } else if (n === kit.steps.length - 1) { if (S.t < s.then[0]) for (const [text, id, a] of kit.plugLabels) out.push({ key: `p.${text}`, type: 'side', text, at: spot(id, a) }); } else {
+      if (n === kit.marks.step && S.t > kit.marks.from) K[kit.marks.kind].ids.forEach((id, i) => out.push({ key: `n.${id}`, type: 'top', text: kit.marks.text[i], box: dotBox(id, [by[id].center[0], by[id].center[1], model.parts[id].max[2]]) }));
       for (const [id, c] of s.uses) if (shown(K[id]) && (!cut || cut.uses.includes(id))) side(K[id], c);
     }
   }
-  if (S.sel && S.tab === 'hankan' && !S.glide && !out.some((o) => o.kind === S.sel) && shown(K[S.sel])) side(K[S.sel]);
+  if (S.sel && S.tab === kit.id && !S.glide && !out.some((o) => o.kind === S.sel) && shown(K[S.sel])) side(K[S.sel]);
   const key = out.map((o) => o.key).join(); if (key !== listed) { listed = key; labels.show(out); } labels.mark(S.sel ?? S.hover);
 }
 
@@ -161,7 +166,7 @@ function advance(dt) {
     V.ex.snap(0.72 * (1 - ease.inOut(a))); V.ink.snap(1 - smooth(b)); if (!orbit.held) orbit.az = -46 * (1 - ease.out(clamp(o.u / 3))); on = true;
     if (o.u > 3.05) { S.opening = null; orbit.az = 0; dirty = true; }
   } else { V.ex.to = S.look === 'explode' ? S.spread : 0; V.ink.to = S.ink ? 1 : 0; }
-  V.open.to = S.look === 'open' ? 1 : 0; V.lamp.to = lampOn() && S.tab === 'hankan' ? 1 : 0; V.ghost.to = S.tab === 'hankan' ? 1 : 0;
+  V.open.to = S.look === 'open' ? 1 : 0; V.lamp.to = lampOn() && S.tab === kit.id ? 1 : 0; V.ghost.to = S.tab === kit.id ? 1 : 0;
   for (const s of Object.values(V)) { if (calm.matches && s.v !== s.to) { s.snap(); on = true; } if (s.step(dt)) on = true; }
 
   const L = S.lat;
@@ -216,8 +221,8 @@ function wake() { dirty = true; if (!raf && stage) { if (performance.now() - las
 function hands() {
   orbit = new Orbit($('view'), {
     change: wake, grab: () => { S.opening = null; if (!S.touched) { S.touched = true; } ui.update(shot()); wake(); },
-    tap: (x, y) => { if (S.tab !== 'hankan') return; const id = stage.pick(x, y, director.parts), k = id ? kindOf[id] : null; S.sel = k === S.sel ? null : k; if (matchMedia('(hover: none)').matches) S.hover = null; changed(); },
-    hover: (x, y) => { hoverAt = [S.tab === 'hankan' ? x : null, y]; if (!raf) raf = requestAnimationFrame(tick); },
+    tap: (x, y) => { if (S.tab !== kit.id) return; const id = stage.pick(x, y, director.parts), k = id ? kindOf[id] : null; S.sel = k === S.sel ? null : k; if (matchMedia('(hover: none)').matches) S.hover = null; changed(); },
+    hover: (x, y) => { hoverAt = [S.tab === kit.id ? x : null, y]; if (!raf) raf = requestAnimationFrame(tick); },
   });
   $('view').addEventListener('keydown', (e) => {
     const d = { ArrowLeft: [9, 0], ArrowRight: [-9, 0], ArrowUp: [0, 6], ArrowDown: [0, -6] }[e.key]; if (d) { e.preventDefault(); e.stopPropagation(); orbit.nudge(...d); }
@@ -238,7 +243,8 @@ function fromHash() {
   return n !== null || !!look || q.has('lamp') || q.has('ink') || q.has('still');
 }
 async function boot() {
-  kit = (await kits[0].load()).default; for (const k of kit.kinds) for (const id of k.ids) kindOf[id] = k.id; S.t = kit.done; let wanted = null;
+  const asked = new URLSearchParams(location.hash.slice(1)).get('kit'), entry = kits.find((k) => k.load && k.id === asked) ?? kits[0];
+  kit = (await entry.load()).default; S.tab = kit.id; for (const k of kit.kinds) for (const id of k.ids) kindOf[id] = k.id; S.t = kit.done; let wanted = null;
   const queue = new Proxy(act, { get: (o, k) => (...a) => { if (stage || plain) return o[k](...a); if (typeof o[k] === 'function') { wanted = () => o[k](...a); if (k === 'step' || k === 'start') { S.mode = 'build'; S.t = kit.steps[k === 'start' ? 0 : a[0]].at[1] - 0.01; } else if (k === 'lattice') S.lat.id = a[0]; ui.update(shot()); } } });   // 모형이 오기 전에 누른 것은 기억해 두었다가 한다
   ui = new UI(kit, queue); ui.update(shot());
   const dir = `models/${kit.id}/`, names = Object.keys(kit.files).filter((n) => n !== 'model'); let done = 0; const step = (v) => { ui.loading(++done, names.length + 1); return v; };
