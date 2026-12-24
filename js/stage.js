@@ -334,8 +334,8 @@ void main(){
       const lit = go('lit', this.litGoal, this.litGoal > this.lit ? .16 : .34); if (lit) this.root.style.setProperty('--lit', clamp(this.lit, 0, 1).toFixed(3));
       const P = this.pat; if (P.next !== P.now) { P.k = Math.min(1, P.k + dt / .5); move = true; if (P.k >= 1) { P.now = P.next; P.k = 0; } }
       if (this.gl && (move || lit || this.dirty)) this.draw();
-      // 느린 기기에서는 그리는 화소를 줄인다
-      if (this.gl && move && raw > 30) { if (++this.slow > 24 && this.cut > .5) { this.cut *= .75; this.slow = 0; this.size(); } } else if (this.slow) this.slow--;
+      // 느린 기기에서는 그리는 화소를 줄인다. 절전 모드의 초당 30장(33ms)은 느린 것으로 치지 않는다
+      if (this.gl && move && !this.filling && raw > 45) { if (++this.slow > 24 && this.cut > .5) { this.cut *= .75; this.slow = 0; this.size(); } } else if (this.slow) this.slow--;
       if (move || lit || this.busy) this.raf = requestAnimationFrame(n => this.tick(n)); else this.t = 0;
     }
 

@@ -7,10 +7,11 @@
   const $ = id => document.getElementById(id);
   const calm = still.matches;
 
-  /* 손가락으로 쓰는 중인지. 마우스가 움직이면 곧바로 마우스로 본다 */
+  /* 손가락으로 쓰는 중인지. 마우스가 움직이면 곧바로 마우스로 보고, 안내 글도 맞춰 바꾼다 */
   let finger = matchMedia('(hover: none)').matches;
-  addEventListener('pointerdown', e => { finger = e.pointerType === 'touch'; }, { passive: true });
-  addEventListener('pointermove', e => { if (e.pointerType !== 'touch') finger = false; }, { passive: true });
+  const hint = $('lightHint'), tell = () => { hint.firstChild.data = finger ? '누르면' : '가까이 가면'; }, hands = f => { if (finger !== f) { finger = f; tell(); } }; tell();
+  addEventListener('pointerdown', e => hands(e.pointerType === 'touch'), { passive: true });
+  addEventListener('pointermove', e => { if (e.pointerType !== 'touch') hands(false); }, { passive: true });
 
   /* 가로로 끌면 돌아간다. 세로로 밀면 그냥 스크롤된다(CSS touch-action) */
   function turnable(root, onTurn, onTap) {
@@ -50,10 +51,9 @@
      마우스가 집 가까이 오면 켜지고 멀어지면 꺼집니다. 무늬를 고르는 동안에는 보이도록 켜 둡니다.
      휴대폰에서는 화면 가운데에 오면 켜지고, 누르면 꺼졌다 켜집니다. */
   {
-    const box = $('light'), panel = $('pick'), hint = $('lightHint'), mean = $('pickMean');
+    const box = $('light'), panel = $('pick'), mean = $('pickMean');
     const light = new Stage($('lightStage')); let picking = false, hold = 0, tapped = null, hand = 0;
     turnable(light.root, d => { hand = clamp(hand - d * 24, -8, 8); light.wake(); }, () => { tapped = !(light.litGoal > .5); light.wake(); });
-    if (finger) hint.innerHTML = '누르면<br>불이 켜집니다';
     light.aim = (s, t) => {
       const r = s.root.getBoundingClientRect(), v = s.view(), middle = (r.top + r.height / 2) / innerHeight - .5;
       let want;
