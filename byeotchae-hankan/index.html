@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="format-detection" content="telephone=no">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
   <title>볕채 한칸 | 한옥 무드등 조립 키트 - 한채 HANCHAE</title>
   <meta name="description" content="못과 접착제 없이 약 15분이면 완성하는 한옥 무드등 조립 키트, 볕채 한칸. 뜻이 담긴 문창살 다섯 무늬 중 하나를 고르고 USB로 불을 켭니다.">
   <link rel="canonical" href="https://hanchae.site/byeotchae-hankan/">
@@ -18,18 +19,14 @@
   <meta property="og:site_name" content="한채 HANCHAE">
   <meta property="og:locale" content="ko_KR">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://hangeul.pstatic.net" crossorigin>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500&display=swap">
-  <link rel="icon" href="/images/favicon-32.png" sizes="32x32">
-  <link rel="icon" href="/images/favicon-512.png" sizes="512x512">
-  <link rel="apple-touch-icon" href="/images/favicon-180.png">
+  <link rel="preload" as="font" type="font/woff2" href="../fonts/title-600.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="../fonts/body-400.woff2" crossorigin>
+  <link rel="icon" href="../images/favicon-32.png" sizes="32x32">
+  <link rel="icon" href="../images/favicon-512.png" sizes="512x512">
+  <link rel="apple-touch-icon" href="../images/favicon-180.png">
   <meta name="theme-color" content="#141412">
 
-  <!-- 가격이 바뀌면 세 곳을 함께 고칩니다: 아래 offers, 본문 .prices, 맨 아래 스크립트.
-       연말 행사가 끝나는 2027-01-01에는 price를 39000으로 바꾸고 priceValidUntil을 지웁니다. -->
+  <!-- 가격과 행사 날짜는 js/common.js 맨 위 SHOP에서 고칩니다. 화면과 아래 offers가 함께 바뀝니다. -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -42,13 +39,13 @@
         "url": "https://hanchae.site/byeotchae-hankan/",
         "image": [
           "https://hanchae.site/images/byeotchae-hankan/hero-wanja-lit.jpg",
-          "https://hanchae.site/images/byeotchae-renewal-onoff.jpg"
+          "https://hanchae.site/images/byeotchae-hankan/onoff-guigap.jpg"
         ],
         "brand": { "@type": "Brand", "name": "한채" },
         "material": "PLA",
-        "width": { "@type": "QuantitativeValue", "value": 125, "unitCode": "MMT" },
-        "depth": { "@type": "QuantitativeValue", "value": 100, "unitCode": "MMT" },
-        "height": { "@type": "QuantitativeValue", "value": 132, "unitCode": "MMT" },
+        "width": { "@type": "QuantitativeValue", "value": 126, "unitCode": "MMT" },
+        "depth": { "@type": "QuantitativeValue", "value": 103, "unitCode": "MMT" },
+        "height": { "@type": "QuantitativeValue", "value": 120, "unitCode": "MMT" },
         "offers": {
           "@type": "Offer",
           "url": "https://smartstore.naver.com/hanok_hanchae/products/13751114099",
@@ -73,23 +70,26 @@
 
 <style>
 /* 토큰·헤더·버튼·푸터는 홈(index.html)과 같은 값입니다. 홈에서 바꾸면 여기도 함께 바꿉니다. */
-@font-face {
-  font-family: 'MaruBuri Web'; font-weight: 400; font-display: swap;
-  src: url(https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Regular.woff2) format('woff2');
-}
-@font-face {
-  font-family: 'MaruBuri Web'; font-weight: 600; font-display: swap;
-  src: url(https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-SemiBold.woff2) format('woff2');
-}
+/* 글꼴은 fonts/README.md 참고 */
+@font-face { font-family: 'Hanchae Title'; font-weight: 400; font-display: swap; src: url(../fonts/title-400-rest.woff2) format('woff2'); unicode-range: U+AC00-D7A3; }
+@font-face { font-family: 'Hanchae Title'; font-weight: 400; font-display: swap; src: url(../fonts/title-400.woff2) format('woff2'); }
+@font-face { font-family: 'Hanchae Title'; font-weight: 600 700; font-display: swap; src: url(../fonts/title-600-rest.woff2) format('woff2'); unicode-range: U+AC00-D7A3; }
+@font-face { font-family: 'Hanchae Title'; font-weight: 600 700; font-display: swap; src: url(../fonts/title-600.woff2) format('woff2'); }
+@font-face { font-family: 'Hanchae Body'; font-weight: 300 500; font-display: swap; src: url(../fonts/body-400-rest.woff2) format('woff2'); unicode-range: U+AC00-D7A3; }
+@font-face { font-family: 'Hanchae Body'; font-weight: 300 500; font-display: swap; src: url(../fonts/body-400.woff2) format('woff2'); }
+@font-face { font-family: 'Hanchae Body'; font-weight: 600 700; font-display: swap; src: url(../fonts/body-600-rest.woff2) format('woff2'); unicode-range: U+AC00-D7A3; }
+@font-face { font-family: 'Hanchae Body'; font-weight: 600 700; font-display: swap; src: url(../fonts/body-600.woff2) format('woff2'); }
+@font-face { font-family: 'Hanchae Latin'; font-weight: 300 600; font-display: swap; src: url(../fonts/latin.woff2) format('woff2'); }
+@font-face { font-family: 'Hanchae Title'; font-weight: 400; font-display: swap; src: url(../fonts/title-hanja.woff2) format('woff2'); unicode-range: U+4E0B,U+6B64,U+7686,U+81F3,U+99AC; }
 :root {
   --paper:      #F0EDE6;     --paper-2:    #E5E0D5;     --ink:        #141412;     --ink-soft:   #66625A;     --line:       #D6D0C3;
     --accent:     var(--ink);       --accent-lit: var(--d-text);    --on-accent:  var(--paper);   
     --d-bg:       #141412;
   --d-text:     #F0EDE6;
   --d-dim:      #CFC9BE;     --d-soft:     #A8A399;   
-  --font-title: 'MaruBuri Web', 'Nanum Myeongjo', serif;
-  --font-body:  'Pretendard Variable', Pretendard, -apple-system, sans-serif;
-  --font-latin: 'Outfit', var(--font-body);
+  --font-title: 'Hanchae Title', 'Nanum Myeongjo', 'AppleMyungjo', serif;
+  --font-body:  'Hanchae Body', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --font-latin: 'Hanchae Latin', var(--font-body);
     --header-h: 72px;
   --max: 1240px;
   --pad: 24px;
@@ -143,6 +143,7 @@ section { padding: 140px 0; }
   border-bottom: 1px solid var(--line);
 }
 .header .wrap { display: flex; align-items: center; justify-content: space-between; height: 100%; }
+
 .brandmark { display: flex; align-items: center; gap: 11px; }
 .brandmark img { height: 24px; width: auto; }
 .brandmark .kr {
@@ -150,20 +151,23 @@ section { padding: 140px 0; }
   letter-spacing: .06em; line-height: 1;
 }
 .brandmark .en {
-  font-family: var(--font-latin); font-size: 10px; font-weight: 500;
+  font-family: var(--font-latin); font-size: 11px; font-weight: 500;
   letter-spacing: .28em; color: var(--ink-soft);
   padding-left: 11px; border-left: 1px solid var(--line); line-height: 1;
 }
 @media (prefers-color-scheme: dark) { .brandmark img { filter: invert(1) brightness(1.6); } }
 @media (max-width: 480px) { .brandmark .en { display: none; } }
-.nav { display: flex; gap: 34px; font-size: 15px; }
-.nav a { color: var(--ink-soft); transition: color .2s; }
+
+.nav { display: flex; align-items: center; gap: clamp(14px, 2.1vw, 30px); font-size: 15px; }
+.nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-soft); white-space: nowrap; transition: color .2s; }
 .nav a:hover { color: var(--accent); }
 .navbtn { display: none; background: none; border: 0; font-size: 20px; cursor: pointer; color: var(--ink); line-height: 1; }
+
 @media (max-width: 820px) {
   .navbtn { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-right: -11px; }
-    .nav {
-    position: absolute; top: var(--header-h); left: 0; right: 0; flex-direction: column; gap: 0;
+
+  .nav {
+    position: absolute; top: var(--header-h); left: 0; right: 0; flex-direction: column; gap: 0; align-items: stretch;
     background: var(--paper); border-bottom: 1px solid var(--line);
     opacity: 0; visibility: hidden; transform: translateY(-10px);
     transition: opacity .22s ease, transform .22s ease, visibility 0s .22s;
@@ -174,9 +178,16 @@ section { padding: 140px 0; }
   }
   .nav a { padding: 15px var(--pad); border-top: 1px solid var(--line); }
 }
+.nav a.nav-buy { background: var(--accent); color: var(--on-accent); padding: 0 16px; font-weight: 600; }
+.nav a.nav-buy:hover { background: color-mix(in srgb, var(--accent) 86%, var(--paper)); color: var(--on-accent); }
+@media (max-width: 820px) { .nav a.nav-buy { padding: 15px var(--pad); } }
+a.brandmark { min-height: 44px; }
+.footer-links a { display: inline-flex; align-items: center; min-height: 44px; }
+.biz a { display: inline-block; padding: 9px 0; margin: -9px 0; }
+
 .btn {
   display: inline-flex; align-items: center; justify-content: center;
-  padding: 15px 30px; border: 1px solid transparent; border-radius: 0;
+  padding: 15px 30px; border: 1px solid transparent; border-radius: 0; background: none; color: inherit;
   font-family: var(--font-body); font-size: 15px; font-weight: 600;
   white-space: nowrap;                      cursor: pointer; transition: background .2s, color .2s, transform .12s;
 }
@@ -192,15 +203,16 @@ section { padding: 140px 0; }
 .on-dark .btn-line:hover { background: var(--d-text); color: var(--d-bg); }
 .footer { padding: 60px 0 80px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-soft); }
 .footer-top { display: flex; justify-content: space-between; gap: 26px; flex-wrap: wrap; margin-bottom: 34px; }
-.footer-links { display: flex; gap: 22px; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+.footer-links a { white-space: nowrap; }
 .footer-links a:hover { color: var(--accent); }
 .biz { line-height: 2.1; }
-.biz .todo { text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
 
 /* 볕채 한칸 페이지 */
 section { padding: 110px 0; }
 @media (max-width: 768px) { section { padding: 68px 0; } }
-.crumb { font-size: 13px; color: var(--ink-soft); }
+.crumb { font-size: 14px; color: var(--ink-soft); }
+.crumb a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
 .crumb a:hover { color: var(--ink); }
 .intro { padding: 40px 0 110px; }
 .intro-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(28px, 5vw, 72px); align-items: center; margin-top: 26px; }
@@ -213,9 +225,10 @@ section { padding: 110px 0; }
 .prices div[hidden] { display: none; }
 .prices dt { color: var(--ink-soft); }
 .prices dd { font-variant-numeric: tabular-nums; }
-.prices .now dt, .prices .now dd { color: var(--ink); font-weight: 600; }
-.prices .now dd { font-size: 19px; }
+.prices .now :is(dt, dd), .no-event .prices .regular :is(dt, dd) { color: var(--ink); font-weight: 600; }
+.prices .now dd, .no-event .prices .regular dd { font-size: 19px; }
 .acts { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+.fine { margin-top: 16px; font-size: 14px; color: var(--ink-soft); }
 .tone { background: var(--paper-2); }
 .pats { list-style: none; margin-top: 48px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 34px 20px; }
 @media (max-width: 1000px) { .pats { grid-template-columns: repeat(3, 1fr); } }
@@ -224,12 +237,12 @@ section { padding: 110px 0; }
   .pats li:last-child img { grid-row: 1 / 4; } }
 .pats img { width: 100%; height: auto; }
 .pats h3 { font-size: 20px; margin-top: 16px; }
-.pats p { font-size: 14px; color: var(--ink-soft); line-height: 1.7; margin-top: 6px; }
+.pats p { font-size: 15px; color: var(--ink-soft); line-height: 1.7; margin-top: 6px; }
 .pats .mean { color: var(--ink); font-weight: 600; margin-top: 2px; }
 .two { display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(28px, 5vw, 64px); align-items: center; }
 .two img { width: 100%; height: auto; }
 .two p { color: var(--ink-soft); margin-top: 18px; }
-.two figcaption { font-size: 13px; color: var(--ink-soft); margin-top: 10px; }
+.two figcaption { font-size: 14px; color: var(--ink-soft); margin-top: 10px; }
 .spec { width: 100%; border-collapse: collapse; margin-top: 44px; border-top: 2px solid var(--ink); }
 .spec th, .spec td { text-align: left; vertical-align: top; padding: 15px 0; border-bottom: 1px solid var(--line); font-size: 16px; }
 .spec th { width: 32%; max-width: 220px; font-weight: 600; padding-right: 16px; }
@@ -238,6 +251,8 @@ section { padding: 110px 0; }
 .qa h3 { font-family: var(--font-body); font-size: 17px; line-height: 1.5; }
 .qa p { color: var(--ink-soft); font-size: 16px; margin-top: 8px; }
 .close { text-align: center; }
+.close-price { margin-top: 20px; color: var(--ink-soft); font-size: 15px; }
+.close-price b { font-size: 24px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; margin-right: 10px; }
 .close .acts { justify-content: center; }
 .close .lead { margin-left: auto; margin-right: auto; }
 @media (max-width: 820px) {
@@ -256,8 +271,8 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
 
 <header class="header">
   <div class="wrap">
-    <a href="/" class="brandmark" aria-label="한채 홈으로">
-      <img src="/images/logo-hanchae.png" alt="">
+    <a href="../" class="brandmark" aria-label="한채 홈으로">
+      <img src="../images/logo-hanchae.png" alt="">
       <span class="kr">한채</span>
       <span class="en">HANCHAE</span>
     </a>
@@ -269,8 +284,9 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
       <a href="#build">조립</a>
       <a href="#spec">제품 정보</a>
       <a href="#faq">FAQ</a>
-      <a href="/#brand">브랜드</a>
-      <a href="/">한채 홈</a>
+      <a href="../changsal/">창살 운세</a>
+      <a href="../">한채 홈</a>
+      <a href="#buy" class="nav-buy">구매</a>
     </nav>
   </div>
 </header>
@@ -278,21 +294,22 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
 <main id="top">
   <section class="intro">
     <div class="wrap">
-      <nav class="crumb" aria-label="현재 위치"><a href="/">한채</a> / 볕채 한칸</nav>
+      <nav class="crumb" aria-label="현재 위치"><a href="../">한채</a> / 볕채 한칸</nav>
       <div class="intro-grid">
-        <img src="/images/byeotchae-hankan/hero-wanja-lit.jpg" width="1000" height="1000" fetchpriority="high" alt="불을 켠 볕채 한칸 한옥 무드등, 완자살 무늬. 문창살과 받침 아래로 노란 빛이 번진다">
+        <img src="../images/byeotchae-hankan/hero-wanja-lit.jpg" width="1400" height="1400" fetchpriority="high" alt="불을 켠 볕채 한칸 한옥 무드등, 완자살 무늬. 문창살과 받침 아래로 노란 빛이 번진다">
         <div>
           <h1>볕채 한칸<small>손으로 짓는 한옥 무드등</small></h1>
           <p class="lead">볕채 한칸은 못과 접착제 없이 약 15분이면 완성하는 한옥 무드등 조립 키트입니다. 주춧돌 위에 기둥을 세우고 지붕을 얹은 뒤, USB로 불을 켭니다.</p>
           <dl class="prices">
             <div><dt>정가</dt><dd><s>49,000원</s></dd></div>
-            <div id="regular"><dt>상시 할인가</dt><dd>39,000원</dd></div>
-            <div class="now" id="event"><dt>연말 행사가 (12월 31일까지)</dt><dd>34,000원</dd></div>
+            <div class="regular"><dt>상시 할인가</dt><dd data-price="regular">39,000원</dd></div>
+            <div class="now" data-event-only><dt data-price="eventName">연말 행사가 (12월 31일까지)</dt><dd data-price="event">34,000원</dd></div>
           </dl>
           <div class="acts">
             <a class="btn btn-fill" href="https://smartstore.naver.com/hanok_hanchae/products/13751114099" target="_blank" rel="noopener">스마트스토어에서 구매</a>
             <a class="btn btn-line" href="#patterns">다섯 무늬 보기</a>
           </div>
+          <p class="fine">재고가 있으면 바로 출고하고, 5만원 이상이면 배송비가 없습니다.</p>
         </div>
       </div>
     </div>
@@ -304,31 +321,31 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
       <p class="lead">받는 사람에게 하고 싶은 말을 무늬로 고릅니다. 무늬는 스마트스토어에서 주문할 때 하나를 선택합니다.</p>
       <ul class="pats">
         <li>
-          <img src="/images/byeotchae-hankan/wanja-lit.jpg" width="458" height="610" loading="lazy" decoding="async" alt="불을 켠 볕채 한칸 완자살">
+          <img src="../images/byeotchae-hankan/wanja-lit.jpg" width="900" height="900" loading="lazy" decoding="async" alt="불을 켠 볕채 한칸 완자살">
           <h3>완자살</h3>
           <p class="mean">만복 · 萬福</p>
           <p>끊기지 않고 이어지는 卍자. 궁궐과 사대부집 안방에 놓였습니다.</p>
         </li>
         <li>
-          <img src="/images/byeotchae-hankan/guigap-lit.jpg" width="458" height="610" loading="lazy" decoding="async" alt="불을 켠 볕채 한칸 귀갑살">
+          <img src="../images/byeotchae-hankan/guigap-lit.jpg" width="900" height="900" loading="lazy" decoding="async" alt="불을 켠 볕채 한칸 귀갑살">
           <h3>귀갑살</h3>
           <p class="mean">장수 · 長壽</p>
           <p>거북 등껍질의 육각. 오래 살라는 인사입니다.</p>
         </li>
         <li>
-          <img src="/images/byeotchae-hankan/aja-lit.jpg" width="458" height="610" loading="lazy" decoding="async" alt="불을 켠 볕채 한칸 아자살">
+          <img src="../images/byeotchae-hankan/aja-lit.jpg" width="900" height="900" loading="lazy" decoding="async" alt="불을 켠 볕채 한칸 아자살">
           <h3>아자살</h3>
           <p class="mean">존경 · 尊敬</p>
           <p>단정한 여백. 왕비의 처소와 안주인의 방에 쓰였습니다.</p>
         </li>
         <li>
-          <img src="/images/byeotchae-hankan/kkot-lit.jpg" width="458" height="610" loading="lazy" decoding="async" alt="불을 켠 볕채 한칸 꽃살">
+          <img src="../images/byeotchae-hankan/kkot-lit.jpg" width="900" height="900" loading="lazy" decoding="async" alt="불을 켠 볕채 한칸 꽃살">
           <h3>꽃살</h3>
           <p class="mean">사랑 · 愛</p>
           <p>살대마다 꽃을 새긴 무늬. 사찰의 정면 문을 장식했습니다.</p>
         </li>
         <li>
-          <img src="/images/byeotchae-hankan/sutdae-lit.jpg" width="458" height="610" loading="lazy" decoding="async" alt="불을 켠 볕채 한칸 숫대살">
+          <img src="../images/byeotchae-hankan/sutdae-lit.jpg" width="900" height="900" loading="lazy" decoding="async" alt="불을 켠 볕채 한칸 숫대살">
           <h3>숫대살</h3>
           <p class="mean">학업 · 學業</p>
           <p>옛날에 셈할 때 쓰던 막대(산가지) 모양. 사랑채와 별당에 즐겨 썼습니다.</p>
@@ -340,14 +357,14 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
   <section id="build">
     <div class="wrap two">
       <figure>
-        <img src="/images/byeotchae-renewal-onoff.jpg" width="760" height="496" loading="lazy" decoding="async" alt="볕채 한칸 완자살. 왼쪽은 불을 끈 모습, 오른쪽은 불을 켠 모습">
-        <figcaption>볕채 한칸 완자살. 불을 켜기 전과 후.</figcaption>
+        <img src="../images/byeotchae-hankan/onoff-guigap.jpg" width="1600" height="800" loading="lazy" decoding="async" alt="볕채 한칸 귀갑살. 왼쪽은 불을 끈 모습, 오른쪽은 불을 켠 모습">
+        <figcaption>볕채 한칸 귀갑살. 불을 켜기 전과 후.</figcaption>
       </figure>
       <div>
         <h2 class="title">조각 32개가<br>한 칸이 됩니다</h2>
         <p>실제 한옥을 짓는 순서대로 주춧돌 위에 기둥을 세우고, 지붕을 받칠 가로 나무(보와 도리)를 얹습니다. 조각끼리 서로 물리는 한옥의 짜맞춤 방식이라 못과 접착제가 필요 없습니다.</p>
         <p>뼈대를 세운 뒤 벽과 창을 끼우고 마지막에 지붕을 얹습니다. 지붕은 자석으로 붙어 있어 언제든 들어 열 수 있습니다.</p>
-        <div class="acts"><a class="btn btn-line" href="/#assembly">조립되는 모습 보기</a></div>
+        <div class="acts"><a class="btn btn-line" href="../#assembly">조립되는 모습 보기</a></div>
       </div>
     </div>
   </section>
@@ -356,10 +373,11 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
     <div class="wrap">
       <h2 class="title">제품 정보</h2>
       <table class="spec">
-        <tr><th scope="row">크기</th><td>125 × 100 × 132 mm (제작 특성상 ±2mm 차이가 날 수 있음)</td></tr>
+        <tr><th scope="row">크기</th><td>126 × 103 × 120 mm (제작 특성상 ±2mm 차이가 날 수 있음)</td></tr>
         <tr><th scope="row">지붕</th><td>맞배지붕 (앞뒤 두 면으로 경사진 지붕)</td></tr>
         <tr><th scope="row">재질</th><td>PLA 플라스틱 (3D 프린팅)</td></tr>
-        <tr><th scope="row">전원</th><td>USB</td></tr>
+        <tr><th scope="row">전원</th><td>DC 5V USB. 케이블은 받침(기단)에 붙어 있고, 줄 가운데 스위치로 켜고 끔</td></tr>
+        <tr><th scope="row">들어 있는 것</th><td>부재 32개, 조립 안내 카드. 문창살 두 장은 따로 담은 봉투에 들어 있음</td></tr>
         <tr><th scope="row">조립</th><td>약 15분, 공구 필요 없음. QR로 조립 설명서와 영상 제공</td></tr>
         <tr><th scope="row">문창살</th><td>완자살, 귀갑살, 아자살, 꽃살, 숫대살 중 하나 선택</td></tr>
         <tr><th scope="row">사용 연령</th><td>만 14세 이상</td></tr>
@@ -378,7 +396,7 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
         </div>
         <div>
           <h3>전원은 어떻게 연결하나요?</h3>
-          <p>USB 전원으로 켭니다. 조명은 집을 받치는 아래 받침(기단) 안에 들어 있습니다. 일체형이라 전구만 따로 교체하기는 어렵습니다.</p>
+          <p>받침(기단)에 붙어 있는 USB 케이블을 꽂고, 줄 가운데 스위치로 켭니다. 조명이 받침과 일체형이라 전구만 따로 교체하기는 어렵습니다.</p>
         </div>
         <div>
           <h3>분해했다가 다시 조립할 수 있나요?</h3>
@@ -394,15 +412,20 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
         </div>
         <div>
           <h3>배송은 얼마나 걸리나요?</h3>
-          <p>매달 일정 수량을 미리 만들어 두기 때문에 재고가 있으면 바로 출고합니다. 배송비와 일정은 네이버 스마트스토어의 안내를 확인해 주세요.</p>
+          <p>매달 일정 수량을 미리 만들어 두기 때문에 재고가 있으면 바로 출고합니다. 5만원 이상 주문하시면 배송비가 없습니다.</p>
+        </div>
+        <div>
+          <h3>빠진 부재가 있거나 파손돼 왔어요.</h3>
+          <p>네이버 톡톡으로 사진과 함께 알려 주시면 됩니다. 교환과 반품은 스마트스토어 주문내역에서 신청하실 수 있습니다.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="tone close">
+  <section class="tone close" id="buy">
     <div class="wrap">
       <h2 class="title">한 칸을 지어 보세요</h2>
+      <p class="close-price"><b data-price="now">34,000원</b><span data-price="note">연말 행사가, 12월 31일까지</span></p>
       <p class="lead">주문은 네이버 스마트스토어에서 받습니다. 기관 단체 주문은 메일로 문의해 주세요.</p>
       <div class="acts">
         <a class="btn btn-fill" href="https://smartstore.naver.com/hanok_hanchae/products/13751114099" target="_blank" rel="noopener">스마트스토어에서 구매</a>
@@ -415,13 +438,14 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
 <footer class="footer">
   <div class="wrap">
     <div class="footer-top">
-      <a href="/" class="brandmark" aria-label="한채 홈으로">
-        <img loading="lazy" src="/images/logo-hanchae.png" alt="">
+      <a href="../" class="brandmark" aria-label="한채 홈으로">
+        <img loading="lazy" src="../images/logo-hanchae.png" alt="">
         <span class="kr">한채</span>
         <span class="en">HANCHAE</span>
       </a>
       <nav class="footer-links" aria-label="바로가기">
-        <a href="/">홈</a>
+        <a href="../">홈</a>
+        <a href="../changsal/">오늘의 창살 운세</a>
         <a href="https://instagram.com/hanok_hanchae" target="_blank" rel="noopener">Instagram</a>
         <a href="https://blog.naver.com/hanchae2623" target="_blank" rel="noopener">Blog</a>
       </nav>
@@ -436,34 +460,6 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
   </div>
 </footer>
 
-<script>
-const navbtn = document.getElementById('navbtn');
-const nav = document.getElementById('nav');
-const navIcon = document.getElementById('navIcon');
-function setNav(open) {
-  nav.classList.toggle('open', open);
-  navbtn.setAttribute('aria-expanded', open);
-  navbtn.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
-  navIcon.setAttribute('href', open ? '#ico-close' : '#ico-menu');
-}
-navbtn.addEventListener('click', () => setNav(!nav.classList.contains('open')));
-nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setNav(false)));
-
-/* 연말 행사가 끝나면(한국 시간 2027-01-01 0시) 행사가 줄을 숨기고 상시 할인가를 강조합니다. */
-if (Date.now() >= Date.parse('2027-01-01T00:00:00+09:00')) {
-  document.getElementById('event').hidden = true;
-  document.getElementById('regular').classList.add('now');
-}
-</script>
-<script>
-/* 이미지 저장 방지: 우클릭·길게 누르기 메뉴(안드로이드)·드래그 막기 */
-(function () {
-  var sel = 'img, canvas, picture, .hero-bg, figure';
-  function block(e) { if (e.target.closest && e.target.closest(sel)) e.preventDefault(); }
-  document.addEventListener('contextmenu', block);
-  document.addEventListener('dragstart', block);
-  document.querySelectorAll('img').forEach(function (im) { im.setAttribute('draggable', 'false'); });
-})();
-</script>
+<script src="../js/common.js" defer></script>
 </body>
 </html>

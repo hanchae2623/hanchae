@@ -1,38 +1,12 @@
 <!DOCTYPE html>
-<!--
-  ============================================================
-  한채 HANCHAE 랜딩페이지 v2
-  ============================================================
-  기준 문서
-    · 한채_랜딩페이지레퍼런스및가이드_260807_김성민.pdf
-    · 한채_랜딩페이지_v2_제작계획.md
-
-  v1 대비 바뀐 것
-    · 팔레트 전면 교체: 웜 아이보리 + 호박색 → 먹빛 + 한지 아이보리 + 단청 뇌록
-    · 섹션 10개, 레이아웃 패밀리 10개 (같은 구성 반복 0회)
-    · 신뢰 구축(팀 / 현장조사 / 국가유산)에 가장 큰 비중
-    · 모서리 전부 각짐, 아이브로우 5개 → 3개
-    · 사진 미확보 구간은 가짜 이미지 대신 빈 슬롯으로 명시
-
-  2026-10-14 최신화
-    · 수상과 인증 / 행사와 부스 블록 신설 (#record), 연혁 5월~11월로 확장
-    · 텀블벅 실적 532%·80명 → 542%·85명 (정산 기준)
-    · 볕채 문창살 세 무늬 → 다섯 무늬, 조립 30분 → 한칸 약 15분
-    · 하마비 '9월 말 출시 예정' → 스마트스토어 판매 중 (2026-12: 판매 준비 중으로 정정)
-    · 배송 FAQ를 재고 출고 방식으로, 기관 납품 실적 추가
-
-  사진이 들어올 자리는 전부 TODO 주석으로 표시해 뒀습니다.
-  파일 맨 아래 "사진 교체 안내" 주석에 목록이 정리돼 있습니다.
--->
+<!-- 가격과 행사 날짜는 js/common.js 맨 위 SHOP에서 고칩니다. 홈, 볕채 한칸 페이지, 검색용 정보가 함께 바뀝니다. -->
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="format-detection" content="telephone=no">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
 
-  <!-- [학습] title은 검색 결과에 파랗게 뜨는 줄입니다. 브랜드명을 앞에 두고 무엇을
-       파는 곳인지 바로 알 수 있는 말을 붙입니다. 슬로건은 아름답지만 "무엇을 파는
-       곳인가"에 답하지 않아, 검색에는 og:title로 돌리고 title에는 키워드를 둡니다. -->
   <title>한채 HANCHAE | 한옥 무드등 조립 키트 볕채, 문창살 책갈피</title>
   <meta name="description" content="한채는 전주에서 한옥과 국가유산을 손으로 조립하는 오브제로 만듭니다. 못 없이 짜맞추는 한옥 무드등 볕채와 다섯 무늬 문창살 책갈피.">
 
@@ -49,26 +23,14 @@
   <link rel="canonical" href="https://hanchae.site/">
   <meta property="og:locale" content="ko_KR">
 
-  <!-- [학습] LCP(첫 화면 로딩) 최적화. 히어로 이미지를 미리 받아두라고 브라우저에 알립니다. -->
-  <link rel="preload" as="image" href="images/hero-lit-web.jpg" fetchpriority="high">
-
-  <!-- 국문 제목: 마루부리 / 국문 본문: Pretendard / 영문 병기: Outfit
-       [학습] 운영 단계에서는 폰트를 서버에 직접 올려두는 게 더 빠릅니다. 지금은 CDN. -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://hangeul.pstatic.net" crossorigin>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500&display=swap">
+  <link rel="preload" as="image" href="images/stage/hero/poster-m-off.webp" media="(max-width: 560px)" fetchpriority="high">
+  <link rel="preload" as="font" type="font/woff2" href="fonts/title-600.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="fonts/body-400.woff2" crossorigin>
   <link rel="icon" href="images/favicon-32.png" sizes="32x32">
   <link rel="icon" href="images/favicon-512.png" sizes="512x512">
   <link rel="apple-touch-icon" href="images/favicon-180.png">
   <meta name="theme-color" content="#141412">
 
-  <!-- [학습] 아래는 구조화 데이터입니다. 사람에게는 안 보이고 검색엔진만 읽습니다.
-       "한채"는 '집 한 채'처럼 흔한 말이라 검색엔진이 브랜드로 알아보기 어렵습니다.
-       alternateName으로 다른 표기를 묶어주고, sameAs로 같은 브랜드가 운영하는
-       다른 주소를 걸어주면 "이 이름 = 이 브랜드"라는 연결이 생깁니다.
-       그래서 sameAs에는 실제로 우리가 운영하는 주소만 적어야 합니다. -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -112,25 +74,21 @@
 
 <style>
 /* ============================================================
-   0. 마루부리 (제목용)
-   [학습] 네이버가 배포하는 마루부리는 굵기마다 패밀리 이름이 다릅니다.
-   'MaruBuri'는 Regular 하나뿐이라, font-weight: 600을 주면 브라우저가
-   Regular를 억지로 부풀려 그립니다(가짜 볼드). 부리 모양이 뭉개지는 원인입니다.
-   그래서 실제 SemiBold 파일을 600에 직접 물려 둡니다.
+   0. 글꼴: 이 사이트에 쓰인 글자만 담아 직접 올립니다(fonts/README.md)
+   쓰지 않던 글자가 새로 들어오면 -rest 파일을 그때 받아 씁니다.
    ============================================================ */
-@font-face {
-  font-family: 'MaruBuri Web'; font-weight: 400; font-display: swap;
-  src: url(https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Regular.woff2) format('woff2');
-}
-@font-face {
-  font-family: 'MaruBuri Web'; font-weight: 600; font-display: swap;
-  src: url(https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-SemiBold.woff2) format('woff2');
-}
-
+@font-face { font-family: 'Hanchae Title'; font-weight: 400; font-display: swap; src: url(fonts/title-400-rest.woff2) format('woff2'); unicode-range: U+AC00-D7A3; }
+@font-face { font-family: 'Hanchae Title'; font-weight: 400; font-display: swap; src: url(fonts/title-400.woff2) format('woff2'); }
+@font-face { font-family: 'Hanchae Title'; font-weight: 600 700; font-display: swap; src: url(fonts/title-600-rest.woff2) format('woff2'); unicode-range: U+AC00-D7A3; }
+@font-face { font-family: 'Hanchae Title'; font-weight: 600 700; font-display: swap; src: url(fonts/title-600.woff2) format('woff2'); }
+@font-face { font-family: 'Hanchae Body'; font-weight: 300 500; font-display: swap; src: url(fonts/body-400-rest.woff2) format('woff2'); unicode-range: U+AC00-D7A3; }
+@font-face { font-family: 'Hanchae Body'; font-weight: 300 500; font-display: swap; src: url(fonts/body-400.woff2) format('woff2'); }
+@font-face { font-family: 'Hanchae Body'; font-weight: 600 700; font-display: swap; src: url(fonts/body-600-rest.woff2) format('woff2'); unicode-range: U+AC00-D7A3; }
+@font-face { font-family: 'Hanchae Body'; font-weight: 600 700; font-display: swap; src: url(fonts/body-600.woff2) format('woff2'); }
+@font-face { font-family: 'Hanchae Latin'; font-weight: 300 600; font-display: swap; src: url(fonts/latin.woff2) format('woff2'); }
+@font-face { font-family: 'Hanchae Title'; font-weight: 400; font-display: swap; src: url(fonts/title-hanja.woff2) format('woff2'); unicode-range: U+4E0B,U+6B64,U+7686,U+81F3,U+99AC; }
 /* ============================================================
    1. 토큰
-   [학습] 색을 여기 한 곳에 모읍니다. v1의 호박색을 단청 뇌록으로 바꾼 것도
-   이 블록 몇 줄을 고친 결과입니다.
    ============================================================ */
 :root {
   --paper:      #F0EDE6;   /* 한지 아이보리 - 페이지 기본 */
@@ -139,9 +97,6 @@
   --ink-soft:   #66625A;   /* 보조 텍스트 - 아이보리 대비 5.2:1 */
   --line:       #D6D0C3;
 
-  /* [학습] 강조를 색 하나 더 늘려서 만들지 않습니다. 먹빛 면에 아이보리 글자를 얹는
-     방식으로 통일했습니다. 현판이나 탁본처럼 읽히고, 색이 둘뿐이라 브랜드가 흐려지지 않습니다.
-     var()는 쓰는 시점에 값을 찾기 때문에, 아래 세 줄은 다크 모드에서 저절로 뒤집힙니다. */
   --accent:     var(--ink);     /* 강조 면 */
   --accent-lit: var(--d-text);  /* 어두운 화면 위의 강조 */
   --on-accent:  var(--paper);   /* 강조 면 위의 글자 */
@@ -152,20 +107,21 @@
   --d-dim:      #CFC9BE;   /* 강조되지 않은 제목 (아이보리를 한 단계 물린 값) */
   --d-soft:     #A8A399;   /* 먹빛 대비 7.4:1 */
 
-  --font-title: 'MaruBuri Web', 'Nanum Myeongjo', serif;
-  --font-body:  'Pretendard Variable', Pretendard, -apple-system, sans-serif;
-  --font-latin: 'Outfit', var(--font-body);
+  --font-title: 'Hanchae Title', 'Nanum Myeongjo', 'AppleMyungjo', serif;
+  --font-body:  'Hanchae Body', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --font-latin: 'Hanchae Latin', var(--font-body);
 
-  /* [학습] 상단바 높이를 한 곳에 적어 둡니다. 이 값은 첫 화면 높이와
-     앵커로 이동했을 때의 여백까지 함께 결정하므로 흩어져 있으면 반드시 어긋납니다. */
   --header-h: 72px;
+  --night: #0d0c0b;       /* 3D 장면의 바탕 */
+  --vh: 1vh;
 
   --max: 1240px;
   --pad: 24px;
 }
 
-/* [학습] 다크 모드. 사용자 기기 설정을 따라 토큰만 갈아끼웁니다.
-   구조와 여백은 그대로고 색만 바뀝니다. */
+/* 휴대폰 주소창이 보일 때의 높이. 스크롤해도 첫 화면이 출렁이지 않습니다 */
+@supports (height: 1svh) { :root { --vh: 1svh; } }
+
 @media (prefers-color-scheme: dark) {
   :root {
     --paper:    #141412;
@@ -186,21 +142,17 @@ body {
   background: var(--paper); color: var(--ink);
   line-height: 1.8; -webkit-font-smoothing: antialiased;
   overflow-x: clip;
-  /* [학습] 한글 줄바꿈의 핵심 한 줄입니다.
-     이게 없으면 브라우저가 '국가유산으 / 로'처럼 단어 한가운데를 잘라 버립니다.
-     keep-all은 띄어쓰기에서만 줄을 바꾸게 합니다. 영문에는 영향이 없습니다. */
+
   word-break: keep-all;
   overflow-wrap: break-word;   /* 아주 긴 URL 같은 예외만 강제로 자름 */
 }
 img { max-width: 100%; display: block; }
 a { color: inherit; text-decoration: none; }
-/* [학습] text-wrap: pretty는 마지막 줄에 한 단어만 덩그러니 남는 것(고아 줄)을 막아줍니다. */
+
 h1, h2, h3 { font-family: var(--font-title); font-weight: 600; line-height: 1.3; text-wrap: pretty; }
 
 .wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 var(--pad); }
 
-/* [학습] VISUAL_DENSITY 3 = 아트 갤러리 밀도. 섹션 사이가 넓어야
-   "한 화면에 하나의 내용"이라는 가이드 요구가 성립합니다. */
 section { padding: 140px 0; }
 @media (max-width: 768px) { section { padding: 80px 0; } }
 
@@ -209,15 +161,13 @@ section { padding: 140px 0; }
 }
 .title .en {
   display: block; font-family: var(--font-latin); font-weight: 300;
-  font-size: clamp(13px, 1.3vw, 17px); letter-spacing: .06em;
+  font-size: clamp(14px, 1.3vw, 17px); letter-spacing: .06em;
   color: var(--ink-soft); margin-top: 14px; line-height: 1.5;
 }
 .lead { color: var(--ink-soft); font-size: 17px; max-width: 38em; margin-top: 24px; }
 
 /* ============================================================
    3. 접근성 기본
-   [학습] 키보드로 Tab을 눌러 이동할 때 지금 어디에 있는지 보이지 않으면
-   마우스를 못 쓰는 사람은 길을 잃습니다. 눈에 보이는 초점 표시는 선택이 아닙니다.
    ============================================================ */
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .on-dark :focus-visible, .panel:nth-child(3) :focus-visible, .cell.tinted :focus-visible { outline-color: var(--on-accent); }
@@ -230,14 +180,10 @@ section { padding: 140px 0; }
 }
 .skip:focus { top: 12px; }
 
-/* [학습] 아이콘을 ☰ ✕ 같은 문자로 대신하면 기기마다 모양이 제멋대로 바뀌고
-   보조기기가 엉뚱하게 읽습니다. 같은 굵기로 직접 그린 SVG를 씁니다. */
 .ico { width: 22px; height: 22px; display: block; fill: none; stroke: currentColor; stroke-width: 1.6; }
-
 
 /* ============================================================
    4. 헤더
-   [학습] 데스크톱에서 내비게이션은 반드시 한 줄. 높이 80px 이하.
    ============================================================ */
 .header {
   position: sticky; top: 0; z-index: 90; height: var(--header-h);
@@ -254,24 +200,23 @@ section { padding: 140px 0; }
   letter-spacing: .06em; line-height: 1;
 }
 .brandmark .en {
-  font-family: var(--font-latin); font-size: 10px; font-weight: 500;
+  font-family: var(--font-latin); font-size: 11px; font-weight: 500;
   letter-spacing: .28em; color: var(--ink-soft);
   padding-left: 11px; border-left: 1px solid var(--line); line-height: 1;
 }
 @media (prefers-color-scheme: dark) { .brandmark img { filter: invert(1) brightness(1.6); } }
 @media (max-width: 480px) { .brandmark .en { display: none; } }
 
-.nav { display: flex; gap: 34px; font-size: 15px; }
-.nav a { color: var(--ink-soft); transition: color .2s; }
+.nav { display: flex; align-items: center; gap: clamp(14px, 2.1vw, 30px); font-size: 15px; }
+.nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-soft); white-space: nowrap; transition: color .2s; }
 .nav a:hover { color: var(--accent); }
 .navbtn { display: none; background: none; border: 0; font-size: 20px; cursor: pointer; color: var(--ink); line-height: 1; }
 
 @media (max-width: 820px) {
   .navbtn { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-right: -11px; }
-  /* [학습] max-height를 움직이면 브라우저가 매 프레임 레이아웃을 다시 계산합니다.
-     transform과 opacity만 움직이면 GPU가 처리해서 훨씬 부드럽습니다. */
+
   .nav {
-    position: absolute; top: var(--header-h); left: 0; right: 0; flex-direction: column; gap: 0;
+    position: absolute; top: var(--header-h); left: 0; right: 0; flex-direction: column; gap: 0; align-items: stretch;
     background: var(--paper); border-bottom: 1px solid var(--line);
     opacity: 0; visibility: hidden; transform: translateY(-10px);
     transition: opacity .22s ease, transform .22s ease, visibility 0s .22s;
@@ -285,12 +230,10 @@ section { padding: 140px 0; }
 
 /* ============================================================
    5. 버튼
-   [학습] 모서리는 전부 각짐(radius 0)으로 통일했습니다. 한옥 결구와
-   비석의 직각이 이 브랜드의 형태 언어라서, 둥근 요소를 섞지 않습니다.
    ============================================================ */
 .btn {
   display: inline-flex; align-items: center; justify-content: center;
-  padding: 15px 30px; border: 1px solid transparent; border-radius: 0;
+  padding: 15px 30px; border: 1px solid transparent; border-radius: 0; background: none; color: inherit;
   font-family: var(--font-body); font-size: 15px; font-weight: 600;
   white-space: nowrap;                    /* CTA 글자가 두 줄로 접히지 않게 */
   cursor: pointer; transition: background .2s, color .2s, transform .12s;
@@ -309,85 +252,109 @@ section { padding: 140px 0; }
 .on-dark .btn-line:hover { background: var(--d-text); color: var(--d-bg); }
 
 /* ============================================================
-   6. 히어로 - 전면 이미지 위 선언형
-   [학습] 페이지 테마는 아이보리로 잠갔고, 어두운 화면은 히어로 딱 한 번만
-   씁니다. 중간에 또 뒤집으면 다른 사이트에 들어온 것처럼 느껴집니다.
-   히어로 텍스트 요소는 최대 4개(아이브로우 / 제목 / 설명 / 버튼)입니다.
+   6. 무대: 3D로 그린 볕채 한칸 (js/stage.js)
+   끈 사진과 켠 사진이 먼저 깔리고, 준비되면 그 위에 캔버스가 얹힙니다.
+   집의 크기와 자리는 여기서만 정합니다. 캔버스는 사진이 놓인 자리를 재어 따라 그립니다.
+     --s        제품 100mm가 화면에서 차지하는 길이
+     --cx --cy  집의 가운데
+     --x0 --y1 --w --h  사진이 담은 범위 (집 가운데에서 왼쪽·위로, 100mm 단위)
    ============================================================ */
-.hero {
-  position: relative;
-  /* [학습] 상단바가 자리를 차지하므로 100dvh를 그대로 주면 첫 화면 아래가
-     딱 상단바 높이만큼 잘립니다. 빼 주어야 화면에 정확히 한 판이 들어옵니다.
-     dvh를 모르는 브라우저를 위해 vh를 먼저 깝니다. */
-  min-height: calc(100vh - var(--header-h));
-  min-height: calc(100dvh - var(--header-h));
-  display: flex; align-items: flex-end;
-  padding: 0 0 96px; background: var(--d-bg); color: var(--d-text);
-  overflow: hidden;
+.stage { position: relative; overflow: hidden; background: var(--night); }
+.stage .pic {
+  position: absolute; width: calc(var(--s) * var(--w)); height: calc(var(--s) * var(--h));
+  left: calc(var(--cx) + var(--s) * var(--x0)); top: calc(var(--cy) - var(--s) * var(--y1));
 }
-.hero-bg { position: absolute; inset: 0; }
-.hero-bg img { width: 100%; height: 100%; object-fit: cover; }
-/* 사진 위 글자를 읽히게 하는 어둡기 막(scrim). 없으면 대비가 깨집니다. */
-.hero-bg::after {
-  content: ""; position: absolute; inset: 0;
-  /* [학습] 막을 좌우로 깔면 글이 놓인 왼쪽이 통째로 어두워져 제품이 묻힙니다.
-     글은 아래에 있으니 막도 아래에서 위로 옅어지게 세로로 세웁니다.
-     제품이 있는 가운데 띠는 34%만 덮여 창의 불빛이 그대로 보입니다. */
-  background: linear-gradient(180deg,
-    rgba(20,20,18,.52) 0%,
-    rgba(20,20,18,.34) 22%,
-    rgba(20,20,18,.34) 48%,
-    rgba(20,20,18,.72) 72%,
-    rgba(20,20,18,.95) 100%);
-}
-/* 세로 화면에서는 제품이 위쪽에 걸리므로 중간을 더 열어 둡니다 */
-.hero-bg img { object-position: center 45%; }
-@media (max-width: 820px) {
-  .hero-bg::after {
-    background: linear-gradient(180deg,
-      rgba(20,20,18,.42) 0%, rgba(20,20,18,.30) 26%,
-      rgba(20,20,18,.66) 55%, rgba(20,20,18,.96) 100%);
-  }
-  .hero-bg img { object-position: center 38%; }
-}
-.hero .wrap { position: relative; z-index: 1; }
-/* [학습] 어두운 화면에서는 제목 전체를 한 단계 물린 아이보리로 두고,
-   강조할 단어만 완전한 아이보리로 올립니다. 색을 더하지 않고 밝기만으로 강조합니다. */
-.hero h1 { font-size: clamp(30px, 6vw, 68px); letter-spacing: -.02em; color: var(--d-dim); }
-.hero h1 em { font-style: normal; color: var(--accent-lit); }  /* 완전한 아이보리 */
-.hero .hero-en {
-  font-family: var(--font-latin); font-weight: 300;
-  font-size: clamp(13px, 1.4vw, 17px); letter-spacing: .08em;
-  color: var(--d-soft); margin-top: 18px;
-}
-.hero p.sub { color: var(--d-soft); font-size: 17px; max-width: 26em; margin-top: 26px; }
-.hero .acts { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 38px; }
+.stage .pic img { width: 100%; height: 100%; max-width: none; }
+.stage .pic.on { opacity: var(--lit, 0); }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .6s; }
+.stage.is-live canvas { opacity: 1; }
+.stage.is-live .pic { visibility: hidden; transition: visibility 0s .7s; }
 
-/* 첫 화면 아래쪽 가운데. 다음에 무엇이 오는지 알려주는 자리입니다 */
+/* 첫 화면. 글은 왼쪽 아래, 집은 오른쪽. 세로 화면에서는 집이 위, 글이 아래 */
+.hero {
+  position: relative; isolation: isolate; display: flex; align-items: flex-end; overflow: hidden;
+  min-height: calc(var(--vh) * 100 - var(--header-h) - 44px); padding: 0 0 clamp(56px, 8.5vh, 84px);
+  background: var(--night); color: var(--d-text);
+}
+.hero .stage {
+  position: absolute; inset: 0; z-index: -2; touch-action: pan-y;
+  --x0: -4.4; --y1: 1.45; --w: 6.7; --h: 2.9; --cx: 72%; --cy: 39.5%;
+  --s: max(min(23vw, var(--vh) * 40 - 29px), var(--vh) * 37 - 27px, 15.5vw);
+}
+/* 사진 위 글자가 읽히도록 글이 놓인 왼쪽과 아래만 어둡게 */
+.hero::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(13,12,11,.84) 0%, rgba(13,12,11,.62) 24%, rgba(13,12,11,0) 52%),
+    linear-gradient(0deg, rgba(13,12,11,.86) 0%, rgba(13,12,11,.5) 16%, rgba(13,12,11,0) 38%);
+}
+/* 처음 한 번, 꺼져 있던 집에 불이 들어온다 */
+.hero .stage .pic.on { opacity: 1; animation: litUp 1.5s .45s both; }
+@keyframes litUp { 0% { opacity: 0; } 14% { opacity: .22; } 24% { opacity: .12; } 100% { opacity: 1; } }
+
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 32px 48px; }
+.hero h1 { font-size: clamp(31px, 4.5vw, 68px); letter-spacing: -.02em; color: var(--d-dim); }
+.hero h1 em { font-style: normal; color: var(--d-text); }
+.hero .hero-en {
+  font-family: var(--font-latin); font-weight: 300; font-size: clamp(14px, 1.3vw, 17px);
+  letter-spacing: .06em; color: var(--d-dim); margin-top: 16px;
+}
+.hero p.sub { color: var(--d-dim); font-size: 17px; max-width: 26em; margin-top: 22px; }
+.hero .acts { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 32px; }
+
+/* 집 옆에 붙은 전시 이름표 */
+.hero-label { display: block; padding: 2px 0 2px 20px; border-left: 1px solid rgba(240,237,230,.42); font-size: 15px; line-height: 1.65; color: var(--d-dim); }
+.hero-label b { display: block; font-family: var(--font-title); font-weight: 600; font-size: 23px; line-height: 1.4; color: var(--d-text); }
+.hero-label strong { font-weight: 600; font-size: 19px; color: var(--d-text); font-variant-numeric: tabular-nums; margin-right: 6px; }
+.hl-price { display: block; }
+.hero-label small { display: block; margin-top: 8px; font-size: 13px; color: var(--d-soft); }
+.hero-label:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+
 .hero-cue {
-  position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%);
-  display: inline-flex; flex-direction: column; align-items: center; gap: 8px;
-  padding: 10px 18px; color: var(--d-soft); font-size: 13.5px; letter-spacing: .02em;
-  transition: color .25s;
+  position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px;
+  color: var(--d-dim); font-size: 14px; transition: color .25s;
 }
 .hero-cue:hover { color: var(--d-text); }
-.hero-cue:focus-visible { outline: 2px solid var(--d-text); outline-offset: 2px; }
-.hero-cue .ico { width: 22px; height: 22px; }
+.hero-cue .ico { width: 20px; height: 20px; }
 .hero-cue .arrow { animation: cueBob 2.6s ease-in-out infinite; }
-@keyframes cueBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
-@media (max-width: 480px) { .hero-cue span { display: none; } }
+@keyframes cueBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
 
-/* [학습] 모든 섹션에 똑같은 페이드인을 거는 건 연출이 아니라 습관입니다.
-   이 페이지의 움직임은 두 군데뿐입니다. 하나는 여기(첫 도착), 하나는 고증-재해석-경험이
-   쌓이는 구간. JS 없이 CSS만으로 돌고, 애니메이션이 없는 환경에서도 글은 그대로 보입니다. */
-@keyframes heroIn { from { opacity: 0; transform: translateY(22px); } }
-.hero h1, .hero .hero-en, .hero .sub, .hero .acts {
-  animation: heroIn .95s cubic-bezier(.16, 1, .3, 1) backwards;
+@media (min-width: 821px) and (max-aspect-ratio: 4/3) { .hero h1 { font-size: 4vw; } }
+/* 낮은 창(눕힌 휴대폰, 작은 노트북): 집을 줄여 위로 올리고 글 위에 숨 쉴 자리를 둔다 */
+@media (min-width: 821px) and (min-aspect-ratio: 1/1) {
+  .hero { padding-top: 40px; }
 }
-.hero h1       { animation-delay: .05s; }
-.hero .hero-en { animation-delay: .20s; }
-.hero .sub     { animation-delay: .32s; }
-.hero .acts    { animation-delay: .44s; }
+@media (min-width: 821px) and (max-height: 680px) and (min-aspect-ratio: 1/1) {
+  .hero .stage { --s: max(130px, var(--vh) * 30); --cy: calc(var(--s) * .76 + 12px); }
+}
+@media (max-width: 820px), (max-aspect-ratio: 1/1) {
+  .hero { padding-bottom: 30px; }
+  /* 집은 글이 차지하고 남은 높이에 맞춘다 */
+  .hero .stage { --x0: -2.2; --y1: 1.6; --w: 4.4; --h: 3.95; --cx: 50%; --cy: calc((100% - 500px) / 2 - 22px); --s: max(170px, min(42vw, (var(--vh) * 100 - 616px) * .6)); }
+  .hero::before { background: linear-gradient(0deg, var(--night) 0%, rgba(13,12,11,.93) 210px, rgba(13,12,11,.55) 330px, rgba(13,12,11,0) 440px); }
+  .hero .wrap { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .hero h1 { font-size: clamp(31px, 7.4vw, 60px); }
+  .hero .hero-en { margin-top: 10px; font-size: min(15px, 3.5vw); letter-spacing: .01em; white-space: nowrap; }
+  .hero-copy { display: contents; }
+  .hero-text { order: 1; } .hero-label { order: 2; } .hero .acts { order: 3; margin-top: 4px; }
+  .hero-label { padding: 0; border: 0; }
+  .hero-label b { display: inline; font-size: 18px; margin-right: 8px; }
+  .hero-label strong { font-size: 18px; }
+  .hero-cue { display: none; }
+}
+@media (max-width: 560px) {
+  .hero { min-height: max(calc(var(--vh) * 100 - var(--header-h) - 44px), 530px); }
+  .hero .stage { --x0: -1.25; --w: 2.5; --cy: calc((100% - 322px) / 2 + 6px); --s: clamp(150px, (var(--vh) * 100 - 426px) * .7, 56vw); }
+  .hero p.sub { display: none; }
+  .hero .acts { display: grid; grid-template-columns: 1.15fr .85fr 1.35fr; gap: 8px; }
+  .hero .acts .btn { padding: 14px 4px; }
+}
+
+@keyframes heroIn { from { opacity: 0; transform: translateY(18px); } }
+.hero-text, .hero .acts, .hero-label { animation: heroIn .9s cubic-bezier(.16, 1, .3, 1) backwards; }
+.hero .acts { animation-delay: .16s; }
+.hero-label { animation-delay: .3s; }
 
 /* ============================================================
    7. 브랜드 선언 - 이미지 없이 타이포만
@@ -395,8 +362,7 @@ section { padding: 140px 0; }
 .declare .wrap { max-width: 1100px; }
 .declare .big {
   font-family: var(--font-title); font-weight: 600;
-  /* [학습] 가장 긴 줄이 한 줄에 들어가는 크기로 맞춥니다.
-     글자를 키우고 싶으면 문장을 줄이거나 담는 폭을 넓혀야 합니다. */
+
   font-size: clamp(24px, 3.2vw, 36px); line-height: 1.55; letter-spacing: -.015em;
 }
 /* 강조 = 먹빛 판에 얹은 아이보리. 줄이 바뀌어도 판이 따라 끊기도록 clone */
@@ -412,8 +378,6 @@ section { padding: 140px 0; }
 
 /* ============================================================
    8. 개발 프로세스 - 스티키 스택
-   [학습] JS 없이 CSS position:sticky만으로 만듭니다. 스크롤하면 다음 판이
-   앞 판 위로 덮으며 올라옵니다. 세 단계가 순서대로 쌓인다는 걸 보여주는 게 목적입니다.
    ============================================================ */
 .stack { padding: 0; }
 .panel {
@@ -424,8 +388,7 @@ section { padding: 140px 0; }
 .panel:nth-child(1) { background: var(--paper); }
 .panel:nth-child(2) { background: var(--paper-2); }
 .panel:nth-child(3) { background: var(--accent); color: var(--on-accent); }
-/* [학습] 뇌록 면 위의 본문은 투명도를 82%까지 낮추면 대비가 4.1:1로 기준(4.5)에 미달합니다.
-   96%로 올려 4.9:1을 확보했습니다. "살짝 흐리게"가 접근성을 깨는 대표적인 경우입니다. */
+
 .panel:nth-child(3) .step-body { color: color-mix(in srgb, var(--on-accent) 96%, transparent); }
 .panel .wrap { display: grid; grid-template-columns: 1fr 1.3fr; gap: 60px; align-items: center; }
 @media (max-width: 820px) {
@@ -437,50 +400,26 @@ section { padding: 140px 0; }
 .step-body { font-size: 18px; color: var(--ink-soft); max-width: 26em; }
 
 /* ============================================================
-   9. 빈 사진 슬롯
-   [학습] 사진이 아직 없을 때 가짜 이미지를 만들어 채우지 않습니다.
-   자리를 비워두되 의도적으로 보이게 처리하고, 무엇이 들어올지 적어둡니다.
-   ============================================================ */
-
-/* ============================================================
    10. 팀 - 비대칭 2열, 행마다 어긋나게
    ============================================================ */
-/* [학습] 빈 사진 칸 세 개보다 이름이 또렷한 편이 신뢰에 낫습니다.
-   사진이 오면 .member-photo 한 줄만 넣으면 왼쪽 열에 붙습니다. */
-/* [학습] 사진이 아직 없을 때 실선으로 채운 상자를 두면 이미지가 깨진 것처럼 보입니다.
-   점선으로 둘러 '아직 채우지 않았다'는 뜻을 분명히 합니다. */
-.photo-slot {
-  aspect-ratio: 3 / 4; background: var(--paper-2);
-  border: 1px dashed var(--line);
-  display: grid; place-items: center; text-align: center;
-}
-.photo-slot span { font-size: 12px; color: var(--ink-soft); letter-spacing: .02em; }
-
 .team-grid { margin-top: 56px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px 32px; }
-/* [학습] 사진을 이름 위에 큼직하게 두면 사람이 먼저 보입니다.
-   세 사람을 가로로 나란히 놓아 한눈에 팀이라는 걸 알 수 있게 합니다. */
-.member .photo-slot { width: 100%; }
+
 .member h3 { font-family: var(--font-title); font-size: clamp(20px, 2.2vw, 26px); margin-top: 22px; }
 .member .role { font-size: 14px; font-weight: 600; color: var(--ink-soft); margin-top: 6px; }
 .member .what { font-size: 15px; color: var(--ink-soft); margin-top: 14px; }
 .member-photo { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
 
-/* [학습] 셋을 같은 높이로 나란히 두면 증명사진을 붙여 놓은 것처럼 밋밋합니다.
-   가운데 하나만 내려 어긋나게 두면 리듬이 생깁니다. 셋 다 어긋내면 산만해집니다.
-   세 칸으로 설 때만 적용합니다. 두 칸이나 한 칸에서는 어긋남이 실수처럼 보입니다. */
 @media (min-width: 861px) { .member:nth-child(2) { margin-top: 60px; } }
 
 @media (max-width: 860px) { .team-grid { grid-template-columns: 1fr 1fr; gap: 34px 26px; } }
 @media (max-width: 460px) {
   .team-grid { grid-template-columns: 1fr; gap: 34px; }
   /* 한 줄로 서면 사진 칸이 화면을 다 잡아먹으므로 폭을 묶습니다 */
-  .member .photo-slot, .member-photo { max-width: 220px; }
+  .member-photo { max-width: 220px; }
 }
 
 /* ============================================================
    11. 현장조사 - 자동 슬라이드
-   [학습] 가이드가 요구한 방식입니다. 이미지를 세로로 길게 나열하는 대신
-   한 자리에서 넘깁니다. 손을 대면 멈추고, 동작 줄이기 설정에서도 멈춥니다.
    ============================================================ */
 .field { background: var(--paper-2); }
 .rail {
@@ -489,9 +428,7 @@ section { padding: 140px 0; }
   scrollbar-width: thin; scrollbar-color: var(--line) transparent;
 }
 .rail > figure { flex: 0 0 clamp(240px, 26vw, 330px); scroll-snap-align: start; }
-/* [학습] 사진이 네 장뿐이라 넓은 화면에서는 거의 다 들어옵니다. 그런데도 캐러셀로 두면
-   스크롤할 거리가 200px도 안 돼서 버튼이 두 지점만 오가고, 마지막 사진은 계속 잘립니다.
-   넓을 때는 네 칸으로 펼쳐 다 보여주고, 좁을 때만 넘기는 방식으로 갑니다. */
+
 @media (min-width: 1000px) {
   .rail { display: grid; grid-template-columns: repeat(3, 1fr); overflow-x: visible; padding-bottom: 0; }
   .rail > figure { flex: none; }
@@ -500,14 +437,13 @@ section { padding: 140px 0; }
 .rail figcaption { margin-top: 14px; font-size: 14px; color: var(--ink-soft); }
 .rail figcaption .cap-date {
   display: block; margin-top: 6px;
-  font-family: var(--font-latin); font-size: 12px; letter-spacing: .1em; color: var(--ink-soft);
+  font-family: var(--font-latin); font-size: 13px; letter-spacing: .1em; color: var(--ink-soft);
 }
 .rail figcaption b { display: block; color: var(--ink); font-weight: 600; }
 .rail-foot { display: flex; align-items: center; gap: 16px; margin-top: 8px; }
-/* [학습] display를 직접 지정하면 hidden 속성이 무시됩니다. 브라우저 기본값보다
-   내가 쓴 규칙이 우선하기 때문입니다. 그래서 한 줄을 따로 적어줘야 합니다. */
+
 .rail-foot[hidden] { display: none; }
-/* [학습] 손가락으로 누르는 버튼은 최소 44x44px. 그보다 작으면 자꾸 빗나갑니다. */
+
 .rail-foot button {
   background: none; border: 1px solid var(--line); border-radius: 0;
   width: 44px; height: 44px; cursor: pointer; color: var(--ink);
@@ -516,15 +452,12 @@ section { padding: 140px 0; }
 }
 .rail-foot button:hover { border-color: var(--accent); color: var(--accent); }
 
-/* 기록 - 해온 일과 지금 하는 일
-   [학습] 실적을 따로 떼어 숫자 카드 세 장으로 늘어놓는 배치는 어느 사이트에나 있습니다.
-   '직접 보고 그린다'는 과정 바로 밑에 붙여야 자랑이 아니라 근거로 읽힙니다.
-   행마다 밑줄을 긋지 않고 여백과 왼쪽 열의 리듬으로 구분합니다. */
+/* 기록 - 해온 일과 지금 하는 일 */
 .log { margin-top: 8px; }
 .log-row { display: grid; grid-template-columns: 116px 1fr; gap: 20px; padding: 16px 0; align-items: baseline; }
 @media (max-width: 640px) { .log-row { grid-template-columns: 1fr; gap: 6px; } }
 .when {
-  font-family: var(--font-latin); font-size: 12px; letter-spacing: .1em;
+  font-family: var(--font-latin); font-size: 13px; letter-spacing: .1em;
   color: var(--ink-soft); white-space: nowrap;
 }
 .when.now {
@@ -538,24 +471,19 @@ section { padding: 140px 0; }
   letter-spacing: -.01em; line-height: 1;
 }
 
-/* --- 수상과 인증 -------------------------------------------
-   [학습] 수상은 '무엇을 받았나'가 제목입니다. 그래서 날짜보다 상 이름을 크게,
-   주최 기관은 그 아래 작게 둡니다. 지원사업 띠(먹빛 면)와 겹치지 않게
-   여기서는 면을 깔지 않고 굵은 윗선 하나로만 구분합니다. */
+/* --- 수상과 인증 ------------------------------------------- */
 .honors { list-style: none; margin-top: 28px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 36px; }
 @media (max-width: 900px) { .honors { grid-template-columns: 1fr; } }
 .honors li { border-top: 2px solid var(--ink); padding: 18px 0 26px; }
-.honors .h-when { font-family: var(--font-latin); font-size: 12px; letter-spacing: .1em; color: var(--ink-soft); }
+.honors .h-when { font-family: var(--font-latin); font-size: 13px; letter-spacing: .1em; color: var(--ink-soft); }
 .honors .h-name { font-family: var(--font-title); font-size: clamp(19px, 2vw, 23px); font-weight: 600; line-height: 1.4; margin-top: 10px; color: var(--ink); }
 .honors .h-by { font-size: 14px; color: var(--ink-soft); margin-top: 6px; }
 
-/* --- 행사와 부스 -------------------------------------------
-   [학습] 연혁과 같은 한 줄 목록으로 두면 두 목록이 붙어 하나로 읽힙니다.
-   행사는 '어디서 무엇을 했나'를 보여줘야 해서 칸으로 나눈 카드로 둡니다. */
+/* --- 행사와 부스 ------------------------------------------- */
 .events { list-style: none; margin-top: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); }
 @media (max-width: 720px) { .events { grid-template-columns: 1fr; } }
 .events li { background: var(--paper); padding: 24px clamp(20px, 2.6vw, 30px) 28px; }
-.events .e-when { display: flex; gap: 10px; align-items: center; font-family: var(--font-latin); font-size: 12px; letter-spacing: .1em; color: var(--ink-soft); }
+.events .e-when { display: flex; gap: 10px; align-items: center; font-family: var(--font-latin); font-size: 13px; letter-spacing: .1em; color: var(--ink-soft); }
 .events .e-when .now { font-family: var(--font-body); letter-spacing: 0; font-weight: 600; background: var(--accent); color: var(--on-accent); padding: 2px 9px; }
 .events h4 { font-family: var(--font-title); font-size: 19px; font-weight: 600; line-height: 1.45; margin-top: 12px; color: var(--ink); }
 .events p { font-size: 15px; color: var(--ink-soft); margin-top: 8px; }
@@ -572,9 +500,6 @@ section { padding: 140px 0; }
 }
 .sub-head.first { margin-top: 64px; }
 
-/* [학습] 이 브랜드의 강조는 색을 늘리지 않고 먹빛과 아이보리를 뒤집어 만듭니다.
-   그래서 지원사업 칸은 먹빛으로 채웁니다. --accent가 --ink를 참조하므로
-   다크 모드에서는 아이보리 면에 먹빛 글자로 저절로 뒤집힙니다. */
 .grants {
   margin-top: 88px; background: var(--accent); color: var(--on-accent);
   padding: clamp(32px, 4vw, 52px) clamp(24px, 4vw, 52px);
@@ -583,8 +508,7 @@ section { padding: 140px 0; }
   font-family: var(--font-title); font-size: clamp(20px, 2.4vw, 26px);
   color: var(--on-accent); line-height: 1.4;
 }
-/* [학습] 다섯 개를 2열로 두면 마지막 하나가 홀로 남아 오른쪽이 크게 빕니다.
-   3열이면 3+2로 앉아 빈 자리가 절반으로 줄고 칸이 옆으로 퍼져 띠처럼 읽힙니다. */
+
 .grants ul { list-style: none; margin-top: 32px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px 36px; }
 @media (max-width: 900px) { .grants ul { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 560px) { .grants ul { grid-template-columns: 1fr; gap: 24px; } }
@@ -594,17 +518,6 @@ section { padding: 140px 0; }
   color: color-mix(in srgb, var(--on-accent) 72%, transparent); margin-bottom: 3px;
 }
 
-/* [학습] 기관 로고는 색과 여백 규정이 정해져 있어 흑백으로 바꾸면 규정에 어긋납니다.
-   그래서 로고는 원래 색 그대로 두고, 대신 밝은 판을 깔아 먹빛 위에서도 보이게 합니다.
-   이 판만은 --paper를 쓰지 않고 아이보리 값을 직접 적습니다. 로고가 모두 어두운 색이라
-   다크 모드에서 --paper가 먹빛으로 뒤집히면 로고가 판에 묻혀 사라지기 때문입니다.
-   덕분에 다크 모드에서는 판이 칸 색과 같아져 로고만 떠 있는 것처럼 보입니다. */
-/* [학습] 처음에는 칸을 grid로 만들고 그림에 max-height: 100%를 줬는데 로고가 칸을
-   뚫고 나왔습니다. 높이의 퍼센트는 부모 높이가 확실할 때만 계산되는데, grid 칸 안에서는
-   브라우저가 이를 확실하지 않은 값으로 봐서 max-height를 버리고 max-width만 적용한
-   탓입니다. 350×350 정사각 로고가 가로에 맞춰지면서 세로로 넘친 것입니다.
-   그래서 퍼센트 높이에 기대지 않고, 그림을 칸에 꽉 채운 뒤 object-fit: contain으로
-   비율을 지키며 안쪽에 맞춥니다. 이 방식은 남는 자리에 그림을 저절로 가운데 둡니다. */
 .grant-mark {
   display: block; width: 128px; height: 112px; padding: 14px;
   margin-bottom: 16px; background: #F0EDE6;
@@ -614,8 +527,6 @@ section { padding: 140px 0; }
 
 /* ============================================================
    12. 국가유산 콘텐츠 - 벤토
-   [학습] 벤토는 칸 수가 콘텐츠 수와 정확히 같아야 합니다. 빈 칸을 남기면
-   레이아웃을 잘못 짠 겁니다. 여기는 3개 콘텐츠에 3칸입니다.
    ============================================================ */
 /* 벤토 앞에 놓이는 큰 문장. 제목이 아니라 문장이므로 h 태그를 쓰지 않습니다 */
 .statement {
@@ -645,43 +556,33 @@ section { padding: 140px 0; }
 .lattice { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 18px; margin-top: 34px; }
 .lat { text-align: center; }
 .lat svg { width: 100%; max-width: 108px; height: auto; margin: 0 auto 14px; display: block; }
-/* [학습] 마우스를 올리면 창호지에 볕이 드는 것처럼 바탕의 그늘이 걷힙니다. */
+
 .lat .glow { fill: var(--ink); opacity: .07; transition: opacity .4s; }
 .lat:hover .glow { opacity: 0; }
 .lat .bar { fill: var(--ink); }
 .lat h4 { font-family: var(--font-title); font-size: 18px; font-weight: 600; }
 .lat .mean {
   display: inline-block; background: var(--accent); color: var(--on-accent);
-  font-size: 12px; letter-spacing: .04em; padding: 3px 9px; margin: 6px 0 2px;
+  font-size: 13px; letter-spacing: .04em; padding: 3px 9px; margin: 6px 0 2px;
 }
-.lat .use { font-size: 12px; color: var(--ink-soft); margin-top: 6px; }
+.lat .use { font-size: 13px; color: var(--ink-soft); margin-top: 6px; }
 
 /* ============================================================
    13. 볕채 - 전폭 이미지 + 아래 해설
    ============================================================ */
-.bleed { width: 100%; margin-top: 60px; }
-.bleed img { width: 100%; aspect-ratio: 21 / 9; object-fit: cover; }
-@media (max-width: 820px) { .bleed img { aspect-ratio: 4 / 3; } }
 .readout { display: grid; grid-template-columns: 1.25fr 1fr; gap: 60px; margin-top: 54px; }
 @media (max-width: 820px) { .readout { grid-template-columns: 1fr; gap: 34px; } }
 .readout p { color: var(--ink-soft); font-size: 16px; }
 .readout p + p { margin-top: 14px; }
-/* [학습] 스펙을 10행짜리 표로 만들고 행마다 밑줄을 긋는 건 가장 게으른 배치입니다.
-   두 덩어리로 묶고 구분선은 덩어리 사이에만 씁니다. */
+
 .chunk + .chunk { margin-top: 26px; padding-top: 26px; border-top: 1px solid var(--line); }
-/* [학습] 대문자 라틴 라벨은 한글 페이지에서 겉돕니다.
-   한글로 바꾸면 자간과 서체도 본문 쪽으로 되돌려야 글자가 흩어지지 않습니다. */
-.chunk dt { font-size: 12px; letter-spacing: .04em; font-weight: 600; color: var(--ink-soft); }
+
+.chunk dt { font-size: 13px; letter-spacing: .04em; font-weight: 600; color: var(--ink-soft); }
 .chunk dd { font-size: 16px; margin-top: 8px; }
-/* 가격. 찾는 사람에게는 보이고, 브랜드 톤은 흔들지 않는 크기 */
-.price { margin-top: 26px; font-size: 13.5px; color: var(--ink-soft); line-height: 1.7; }
 .more-coming { margin-top: 22px; font-size: 15px; color: var(--ink-soft); }
 
 /* ============================================================
    자주 묻는 질문
-   [학습] details와 summary는 브라우저에 원래 있는 접이식 목록입니다.
-   자바스크립트 없이 열리고 닫히며, 키보드와 보조기기가 이미 이해합니다.
-   직접 만들면 그 동작을 전부 다시 구현해야 합니다.
    ============================================================ */
 .faq { background: var(--paper-2); }
 .faq-list { margin-top: 48px; border-top: 1px solid var(--line); }
@@ -711,15 +612,13 @@ section { padding: 140px 0; }
    ============================================================ */
 .next-series { background: var(--paper-2); }
 .next-series .wrap { max-width: 760px; text-align: center; }
-/* [학습] 세로 3:4 사진이라 폭을 묶지 않으면 화면을 다 잡아먹습니다.
-   가운데 정렬 섹션이라 사진도 가운데에 세워 현판처럼 읽히게 했습니다. */
+
 .hamabi-shot { max-width: 380px; margin: 0 auto 44px; }
 .hamabi-shot img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; display: block; }
-.hamabi-shot .photo-slot { width: 100%; }
 @media (max-width: 560px) { .hamabi-shot { max-width: 74%; } }
 .pill {
   display: inline-block; padding: 6px 14px; border: 1px solid var(--line);
-  font-size: 12px; letter-spacing: .04em; color: var(--ink-soft); margin-bottom: 22px;
+  font-size: 13px; letter-spacing: .04em; color: var(--ink-soft); margin-bottom: 22px;
 }
 .next-series p { color: var(--ink-soft); font-size: 17px; margin-top: 22px; }
 
@@ -731,8 +630,6 @@ section { padding: 140px 0; }
 .b2b p { color: var(--ink-soft); font-size: 16px; max-width: 34em; margin-top: 20px; }
 .b2b .btn { margin-top: 34px; }
 
-/* [학습] 폼을 직접 만들면 개인정보를 받게 되어 처리방침이 필요해집니다.
-   메일 주소를 보여주고 무엇을 적어 보낼지 알려주는 것만으로 충분합니다. */
 .inquiry { margin-top: 26px; max-width: 44em; }
 .inquiry[hidden] { display: none; }
 .inquiry:not([hidden]) { animation: inquiryIn .4s cubic-bezier(.16, 1, .3, 1); }
@@ -773,8 +670,6 @@ section { padding: 140px 0; }
 
 /* ============================================================
    17. 푸터
-   [학습] 통신판매를 시작하면 상호 / 대표자 / 사업자등록번호 /
-   통신판매업 신고번호 / 주소 / 연락처가 법적 필수 표기입니다.
    ============================================================ */
 .footer { padding: 60px 0 80px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-soft); }
 .footer-top { display: flex; justify-content: space-between; gap: 26px; flex-wrap: wrap; margin-bottom: 34px; }
@@ -784,11 +679,10 @@ section { padding: 140px 0; }
 .biz { line-height: 2.1; }
 .biz .todo { text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
 
-
 @media (prefers-reduced-motion: reduce) {
-  /* [학습] 동작 줄이기를 켠 사용자에게는 애니메이션을 전부 끕니다. 선택이 아니라 필수입니다. */
+
   html { scroll-behavior: auto; }
-  .hero h1, .hero .hero-en, .hero .sub, .hero .acts { animation: none; filter: none; }
+  .hero-text, .hero .acts, .hero-label, .hero .stage .pic.on { animation: none; }
   .hero-cue .arrow { animation: none; }
   .panel { position: static; min-height: 0; padding: 80px 0; }
   .rail { scroll-behavior: auto; }
@@ -796,12 +690,10 @@ section { padding: 140px 0; }
 
 /* ============================================================
    2026-12 갱신: 공지 띠 · 리뉴얼 블록 · 오브제 목록 · 글자형 기관 마크
-   [학습] 새 요소도 기존 규칙(각진 모서리, 먹빛/아이보리 반전 강조, 명조 제목)만 씁니다.
-   색을 하나 더 들이지 않는 것이 통일감의 대부분입니다.
    ============================================================ */
 .notice { background: var(--ink); color: var(--paper); font-size: 14px; }
 .notice .wrap { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 44px; padding-top: 8px; padding-bottom: 8px; text-align: center; flex-wrap: wrap; }
-.notice .tag { font-family: var(--font-latin); font-size: 11px; letter-spacing: .2em; border: 1px solid currentColor; padding: 2px 8px; }
+.notice .tag { font-family: var(--font-latin); font-size: 13px; letter-spacing: .2em; border: 1px solid currentColor; padding: 2px 8px; }
 @media (max-width: 560px) { .notice .detail, .notice .tag { display: none; } .notice .wrap { gap: 10px; } }
 .notice a { text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
 
@@ -809,7 +701,7 @@ section { padding: 140px 0; }
 @media (max-width: 900px) { .renewal { grid-template-columns: 1fr; } }
 .renewal figure img { width: 100%; height: auto; }
 .renewal figcaption { margin-top: 10px; font-size: 13px; color: var(--ink-soft); }
-.renewal .r-when { font-family: var(--font-latin); font-size: 12px; letter-spacing: .14em; color: var(--ink-soft); }
+.renewal .r-when { font-family: var(--font-latin); font-size: 13px; letter-spacing: .14em; color: var(--ink-soft); }
 .renewal h3 { font-size: clamp(22px, 2.6vw, 30px); margin-top: 10px; }
 .renewal ol { list-style: none; margin-top: 22px; counter-reset: r; }
 .renewal li { counter-increment: r; display: grid; grid-template-columns: 40px 1fr; gap: 8px; padding: 14px 0; border-top: 1px solid var(--line); font-size: 15px; color: var(--ink-soft); }
@@ -819,7 +711,7 @@ section { padding: 140px 0; }
 .objects { list-style: none; margin-top: 56px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 36px; text-align: left; }
 @media (max-width: 720px) { .objects { grid-template-columns: 1fr; } }
 .objects li { border-top: 1px solid var(--line); padding: 20px 0 24px; }
-.objects .o-tag { font-size: 12px; font-weight: 600; color: var(--ink-soft); letter-spacing: .02em; }
+.objects .o-tag { font-size: 13px; font-weight: 600; color: var(--ink-soft); letter-spacing: .02em; }
 .objects h3 { font-size: 19px; margin-top: 6px; }
 .objects p { font-size: 15px; color: var(--ink-soft); margin-top: 6px; }
 
@@ -830,41 +722,69 @@ section { padding: 140px 0; }
 /* 사진 없는 행사 카드는 위쪽에 굵은 선을 두어 사진 카드와 무게를 맞춥니다 */
 .events li.no-photo { border-top: 3px solid var(--ink); }
 
-/* --- 블로그 기록 ---------------------------------------------
-   [학습] 글 전문을 옮기면 블로그와 같은 글이 두 곳에 생겨 검색에 불리합니다.
-   제목·날짜·한 줄만 보여주고 원문으로 보냅니다. */
-.journal .posts { list-style: none; margin-top: 40px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 32px; }
-@media (max-width: 900px) { .journal .posts { grid-template-columns: 1fr; } }
-.journal .posts li { border-top: 2px solid var(--ink); padding: 18px 0 26px; }
-.journal .posts li:empty { display: none; }
-.journal .p-when { font-family: var(--font-latin); font-size: 12px; letter-spacing: .1em; color: var(--ink-soft); }
-.journal .posts h3 { font-size: clamp(18px, 1.9vw, 21px); line-height: 1.45; margin-top: 10px; }
-.journal .posts p { font-size: 15px; color: var(--ink-soft); margin-top: 8px; }
-.journal .posts a:hover h3 { text-decoration: underline; text-underline-offset: 4px; }
-.journal .acts { margin-top: 36px; }
+/* --- 다가가면 켜지는 불 -----------------------------------------
+   마우스가 집 가까이 가면 켜지고 멀어지면 꺼집니다(js/home.js).
+   휴대폰에서는 화면 가운데에 오면 켜지고, 눌러서 끄고 켤 수 있습니다. */
+.light { position: relative; margin-top: 60px; background: var(--night); color: var(--d-text); }
+.light .stage {
+  --H: max(min(56.25vw, var(--vh) * 100 - var(--header-h)), 400px);
+  height: var(--H); width: min(100%, var(--H) * 2.36); margin: 0 auto; touch-action: pan-y;
+  --x0: -2.1; --y1: 1.3; --w: 3.8; --h: 2.65; --cx: 58%; --cy: 47%; --s: min(28vw, var(--H) * .66);
+}
+/* 옆으로 넓은 창에서는 장면이 창보다 좁다. 양옆 끝을 어둠에 녹인다 */
+@media (min-width: 821px) and (min-aspect-ratio: 19/10) {
+  .light .stage { --edge: clamp(0px, (100vw - var(--H) * 2.36) * 99, 110px); -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--edge), #000 calc(100% - var(--edge)), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 var(--edge), #000 calc(100% - var(--edge)), transparent 100%); }
+}
+@media (scripting: none) { .light .stage, .luck-room { --lit: 1; } }
+/* 글이 놓인 왼쪽 */
+.light .stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(13,12,11,.72) 0%, rgba(13,12,11,.4) 22%, rgba(13,12,11,0) 40%); }
+.light-ui { position: absolute; inset: 0; margin: 0 auto; padding-bottom: clamp(24px, 4vw, 52px); display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; pointer-events: none; }
+.light-panel { width: 316px; pointer-events: auto; }
+.light-hint { font-family: var(--font-title); font-weight: 600; font-size: clamp(22px, 2.1vw, 28px); line-height: 1.4; }
+.light-note { font-size: 13px; line-height: 1.6; color: var(--d-dim); text-align: right; max-width: 21em; text-wrap: balance; }
+.pick { display: none; border: 0; margin-top: 22px; }
+.light.can-pick .pick { display: block; }
+.pick legend { font-size: 14px; color: var(--d-dim); padding: 0; margin-bottom: 10px; }
+.pick-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.pick label { position: relative; display: block; text-align: center; font-size: 13px; line-height: 1.3; color: var(--d-dim); cursor: pointer; }
+.pick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.pick svg { display: block; width: 100%; height: auto; aspect-ratio: 1; padding: 8px; margin-bottom: 7px; border: 1px solid rgba(240,237,230,.34); background: rgba(13,12,11,.56); fill: var(--d-dim); transition: background .2s, fill .2s, border-color .2s; }
+.pick label:hover svg { border-color: var(--d-text); }
+.pick input:checked + svg { background: var(--d-text); border-color: var(--d-text); fill: #141412; }
+.pick input:checked ~ span { color: var(--d-text); font-weight: 600; }
+.pick input:focus-visible + svg { outline: 2px solid var(--d-text); outline-offset: 3px; }
+.pick-mean { margin-top: 16px; font-size: 15px; line-height: 1.6; color: var(--d-dim); }
+.pick-mean b { color: var(--d-text); font-weight: 600; margin-right: 6px; }
+.light-more { display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; font-size: 14px; color: var(--d-text); text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 820px), (max-aspect-ratio: 1/1) {
+  .light { margin-top: 40px; }
+  .light .stage { --H: 104vw; width: 100%; --x0: -1.02; --y1: 1.16; --w: 2.04; --h: 2.51; --cx: 50%; --cy: 46%; --s: 50vw; }
+  .light .stage::after { background: linear-gradient(0deg, var(--night) 0%, rgba(13,12,11,0) 22%); }
+  .light-ui { position: static; display: block; padding-top: 4px; padding-bottom: 28px; pointer-events: auto; }
+  .light-panel { width: auto; max-width: 520px; }
+  .light-note { text-align: left; max-width: none; margin-top: 10px; }
+}
 
-/* --- 불 켜는 순간 (꺼짐/켜짐 두 장을 겹쳐 놓고 위 장만 서서히 드러냄) ---
-   [학습] 같은 구도의 두 장을 겹치고 opacity만 바꾸면 GPU가 처리해 부드럽습니다.
-   화면에 들어오면 한 번 켜지고, 그 뒤로는 버튼으로 껐다 켤 수 있습니다. */
-.lightswitch { position: relative; overflow: hidden; background: #0d1016; }
-.lightswitch img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
-.journal .posts:empty { display: none; }
-@media (max-width: 820px) { .lightswitch img { aspect-ratio: 4 / 3; object-position: 68% 50%; } }
-.lightswitch .lit { position: absolute; inset: 0; height: 100%; opacity: 0; transition: opacity 1.1s cubic-bezier(.3,.6,.2,1); }
-.lightswitch.is-on .lit { opacity: 1; }
-.ls-bar { position: absolute; left: var(--pad); bottom: 22px; right: var(--pad); display: flex; align-items: center; justify-content: space-between; gap: 16px; color: #F0EDE6; }
-.ls-btn { white-space: nowrap; flex-shrink: 0; display: inline-flex; align-items: center; gap: 10px; background: rgba(20,20,18,.55); color: #F0EDE6; border: 1px solid rgba(240,237,230,.7); border-radius: 0; padding: 11px 18px; font: 600 14px var(--font-body); cursor: pointer; backdrop-filter: blur(6px); }
-.ls-btn .dot { width: 9px; height: 9px; border-radius: 50%; background: #5a5852; transition: background .4s, box-shadow .4s; }
-.lightswitch.is-on .ls-btn .dot { background: #F2B45A; box-shadow: 0 0 10px #F2B45A; }
-.ls-note { text-align: right; font-size: 12px; letter-spacing: .02em; color: rgba(240,237,230,.75); }
-@media (max-width: 640px) { .ls-more { display: none; } .ls-bar { bottom: 14px; } }
-@media (prefers-reduced-motion: reduce) { .lightswitch .lit { transition: none; } }
+/* --- 오늘의 창살 운세로 가는 창 ---------------------------------- */
+.luck { position: relative; isolation: isolate; padding: 0; background: #0a0908; color: var(--d-text); overflow: hidden; }
+.luck .wrap { display: flex; align-items: center; min-height: clamp(440px, 41vw, 620px); }
+.luck-copy { max-width: 25em; }
+.luck .title { font-size: clamp(28px, 3.6vw, 46px); }
+.luck .title .en { color: var(--d-dim); }
+.luck-copy p { margin-top: 20px; font-size: 17px; color: var(--d-dim); }
+.luck .btn { margin-top: 30px; }
+.luck .btn::after { content: ""; position: absolute; inset: 0; }   /* 띠 어디를 눌러도 들어간다 */
+.luck-room { position: absolute; inset: 0; z-index: -1; }
+.luck-room img { position: absolute; top: 0; left: 70%; height: 100%; width: auto; max-width: none; transform: translateX(-50.1%); -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%); mask-image: linear-gradient(90deg, transparent, #000 30%); }
+.luck-room .on img { opacity: var(--lit, 0); }
+@media (max-width: 820px) {
+  .luck .wrap { display: block; min-height: 0; padding-top: 8px; padding-bottom: 52px; }
+  .luck-room { position: relative; aspect-ratio: 1010 / 900; -webkit-mask-image: linear-gradient(0deg, transparent 0, #000 24%); mask-image: linear-gradient(0deg, transparent 0, #000 24%); }
+  .luck-room img { left: 0; width: 100%; height: auto; transform: none; -webkit-mask-image: none; mask-image: none; }
+}
 
 /* --- 분해도 (스크롤로 조립) ---------------------------------------
-   Rhino 원본 모델(리뉴얼 최종 261110)을 같은 카메라로 48장 렌더한 투명 프레임.
-   [학습] 바깥 상자(.asm-scroll)를 화면보다 길게 만들고 안쪽(.asm-pin)을 sticky로 고정하면,
-   그 길이만큼 스크롤하는 동안 그림이 멈춰 있고 스크롤 양이 곧 '조립 진행률'이 됩니다.
-   길이를 너무 늘리면 페이지가 막힌 느낌이라 화면 1.6배만 씁니다. */
+   설계 도면을 같은 카메라로 48장 그린 투명 장면. */
 .asm-scroll { position: relative; height: 420vh; margin-top: 72px; }
 .asm-pin { position: sticky; top: var(--header-h); height: calc(100vh - var(--header-h)); height: calc(100dvh - var(--header-h));
   display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(28px, 5vw, 80px); align-items: center; }
@@ -872,7 +792,7 @@ section { padding: 140px 0; }
 .asm-stage canvas { display: block; width: 100%; height: 100%; }
 .asm-bar { position: absolute; left: 0; right: 0; bottom: -18px; height: 2px; background: var(--line); }
 .asm-bar i { display: block; height: 100%; width: 0; background: var(--ink); }
-.asm-copy .a-when { font-family: var(--font-latin); font-size: 12px; letter-spacing: .14em; color: var(--ink-soft); }
+.asm-copy .a-when { font-family: var(--font-latin); font-size: 13px; letter-spacing: .14em; color: var(--ink-soft); }
 .asm-copy h3 { font-size: clamp(22px, 2.6vw, 30px); margin-top: 10px; }
 .asm-copy .a-lead { margin-top: 14px; font-size: 15px; color: var(--ink-soft); max-width: 34em; }
 .asm-layers { list-style: none; margin-top: 22px; max-width: 30em; }
@@ -884,14 +804,14 @@ section { padding: 140px 0; }
 .asm-now { display: none; }
 @media (max-width: 820px) {
   .asm-scroll { height: 360vh; }
-  .asm-pin { grid-template-columns: 1fr; grid-template-rows: 1fr auto; justify-items: center; gap: 10px; padding-bottom: 18px; }
-  .asm-stage { height: calc(100dvh - var(--header-h) - 120px); max-height: none; }
+  .asm-pin { grid-template-columns: 1fr; grid-template-rows: 1fr auto; justify-items: center; gap: 10px; padding-bottom: 82px; }
+  .asm-stage { height: calc(100dvh - var(--header-h) - 184px); max-height: none; }
   .asm-copy { display: none; }
   .asm-now { display: block; text-align: center; font-size: 15px; font-weight: 600; min-height: 1.6em; }
-  .asm-now small { display: block; font-weight: 400; font-size: 12px; color: var(--ink-soft); margin-top: 2px; }
+  .asm-now small { display: block; font-weight: 400; font-size: 13px; color: var(--ink-soft); margin-top: 2px; }
   .asm-after { display: block !important; }
 }
-.asm-after { display: none; margin-top: 24px; }
+.asm-after { display: none; margin-top: 24px; font-size: 13px; color: var(--ink-soft); }
 /* 동작 줄이기: 고정·스크롤 연동 없이 완성 그림 한 장과 목록만 */
 @media (prefers-reduced-motion: reduce) {
   .asm-scroll { height: auto; }
@@ -921,8 +841,6 @@ section { padding: 140px 0; }
   .step-kr { font-size: 34px; }
 }
 
-/* 팀: 사진이 오기 전까지 빈 칸은 숨기고 이름·역할만 또렷하게 */
-.member .photo-slot { display: none; }
 .member { border-top: 2px solid var(--ink); padding-top: 18px; }
 .member h3 { margin-top: 0; }
 @media (min-width: 861px) { .member:nth-child(2) { margin-top: 0; } }
@@ -943,7 +861,7 @@ section { padding: 140px 0; }
   .lattice { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 14px; padding-bottom: 6px; }
   .lat { flex: 0 0 42%; scroll-snap-align: start; }
 }
-.swipe-hint { display: none; font-size: 12px; color: var(--ink-soft); margin-top: 10px; }
+.swipe-hint { display: none; font-size: 13px; color: var(--ink-soft); margin-top: 10px; }
 @media (max-width: 720px) { .swipe-hint { display: block; } }
 
 /* 연혁: 최근 넷만 펼쳐 두기 */
@@ -974,7 +892,7 @@ section { padding: 140px 0; }
 /* --- 신뢰 요약 띠: 숫자 넷 + 기관명 한 줄. 상세는 아래 '팀·수상·행사'로 --- */
 .proof { padding: clamp(40px, 6vw, 72px) 0; }
 .proof .p-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
-.proof .p-head p { font-family: var(--font-latin); font-size: 12px; letter-spacing: .14em; color: var(--ink-soft); }
+.proof .p-head p { font-family: var(--font-latin); font-size: 13px; letter-spacing: .14em; color: var(--ink-soft); }
 .proof .p-head a { font-size: 14px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 .proof ul { list-style: none; margin-top: 14px; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); }
 .proof li { padding: 20px clamp(12px, 1.6vw, 22px) 22px; border-right: 1px solid var(--line); }
@@ -983,13 +901,84 @@ section { padding: 140px 0; }
 .proof li span { display: block; margin-top: 8px; font-size: 14px; line-height: 1.55; color: var(--ink-soft); }
 .proof li span .long { display: inline; margin: 0; font-size: inherit; }
 .proof .orgs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; list-style: none; border: 0; }
-.proof .orgs li { padding: 4px 10px; border: 1px solid var(--line); font-size: 12.5px; color: var(--ink-soft); }
+.proof .orgs li { padding: 4px 10px; border: 1px solid var(--line); font-size: 13px; color: var(--ink-soft); }
 @media (max-width: 720px) {
   .proof ul:not(.orgs) { grid-template-columns: 1fr 1fr; }
   .proof ul:not(.orgs) li:nth-child(2) { border-right: 0; }
   .proof ul:not(.orgs) li:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
   .proof li span .long { display: none; }
 }
+/* ============================================================
+   2026-12-24 다듬기: 구매 상자, 진열대, 배송 안내, 짧아진 기록 띠
+   ============================================================ */
+.nav a.nav-buy { background: var(--accent); color: var(--on-accent); padding: 0 16px; font-weight: 600; }
+.nav a.nav-buy:hover { background: color-mix(in srgb, var(--accent) 86%, var(--paper)); color: var(--on-accent); }
+
+.readout { align-items: start; }
+.buybox { border-top: 2px solid var(--ink); padding-top: 20px; }
+.readout .buybox p { margin-top: 0; }
+.buybox .bb-name { font-family: var(--font-title); font-weight: 600; font-size: 24px; line-height: 1.4; color: var(--ink); }
+.buybox .bb-name span { font-family: var(--font-body); font-weight: 400; font-size: 15px; color: var(--ink-soft); margin-left: 6px; }
+.readout .buybox .bb-price { margin-top: 10px; font-size: 15px; }
+.bb-price b, .s-price b { font-size: 27px; font-weight: 600; line-height: 1.3; color: var(--ink); font-variant-numeric: tabular-nums; margin-right: 6px; }
+.readout .buybox .bb-sub { font-size: 15px; margin-top: 4px; }
+.buybox .acts { display: flex; gap: 10px; flex-wrap: wrap; margin: 20px 0 14px; }
+.buybox .acts .btn-fill { flex: 1 1 200px; }
+
+.specs { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px 30px; padding-top: 24px; border-top: 1px solid var(--line); }
+.specs .chunk + .chunk { margin: 0; padding: 0; border: 0; }
+@media (max-width: 1040px) { .specs { grid-template-columns: 1fr 1fr; } }
+
+.shelf { list-style: none; margin-top: 52px; display: grid; grid-template-columns: repeat(2, minmax(0, 430px)); justify-content: center; gap: 30px; text-align: left; }
+.shelf li { display: flex; flex-direction: column; }
+.shelf img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+.shelf h3 { font-size: 24px; margin-top: 20px; }
+.shelf p { font-size: 16px; line-height: 1.7; color: var(--ink-soft); margin-top: 6px; }
+.shelf .s-price { margin-top: auto; padding-top: 14px; font-size: 15px; }
+.shelf .btn { width: 100%; margin-top: 16px; }
+.ship { margin: 56px auto 0; max-width: 890px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 30px; text-align: left; }
+.ship div { border-top: 1px solid var(--line); padding: 16px 0 8px; }
+.ship dt { font-size: 15px; font-weight: 600; }
+.ship dd { font-size: 15px; line-height: 1.7; color: var(--ink-soft); margin-top: 4px; }
+
+.objects .o-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+.lat-more { display: inline-flex; align-items: center; min-height: 44px; margin-top: 18px; font-size: 15px; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+
+.journal { padding: clamp(56px, 6vw, 84px) 0; border-top: 1px solid var(--line); }
+.journal .wrap { display: flex; align-items: center; justify-content: space-between; gap: 28px 48px; flex-wrap: wrap; }
+.journal .lead { margin-top: 14px; }
+
+.notice .wrap { padding-top: 0; padding-bottom: 0; }
+
+/* 손가락으로 누르는 글 링크는 높이 44px 이상 */
+a.brandmark, .copy-btn { min-height: 44px; }
+.asm-range { height: 44px; margin-top: 14px; }
+.footer-links a, .notice a, .proof .p-head a { display: inline-flex; align-items: center; min-height: 44px; }
+.events .e-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; }
+.biz a, .note a, .faq-more a, .inquiry-what a { display: inline-block; padding: 9px 0; margin: -9px 0; }
+.faq-more a { text-decoration: underline; text-underline-offset: 4px; }
+
+/* 분해도 목록: 흐리게 두지 않고 글자색과 굵기로 구분한다 (조립된 층은 진하게, 움직이는 층은 굵게) */
+.asm-layers li { opacity: 1; transition: color .25s, border-color .25s; }
+.asm-layers li.done { color: var(--ink); }
+.asm-layers li.on { color: var(--ink); border-top-color: var(--ink); }
+/* 낮은 창에서도 목록이 잘리지 않게 줄 간격을 좁힌다 */
+@media (min-width: 821px) and (max-height: 720px) {
+  .asm-layers { margin-top: 12px; }
+  .asm-layers li { padding: 3px 0; line-height: 1.5; }
+  .asm-copy .a-lead { margin-top: 8px; }
+  .asm-copy .a-note { margin-top: 8px; }
+}
+@media (min-width: 821px) and (max-height: 540px) { .asm-layers, .asm-copy .a-note { display: none; } }
+
+@media (min-width: 1100px) { .events { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 820px) {
+  .nav a.nav-buy { padding: 15px var(--pad); }
+  .readout .buybox { order: -1; }                /* 휴대폰에서는 가격과 구매가 먼저 */
+  .ship { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) { .shelf { grid-template-columns: minmax(0, 1fr); gap: 48px; } }
+
 /* 이미지 저장 방지: 길게 눌러 저장(iOS)·끌어 놓기 막기 */
 img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: none; -webkit-user-select: none; user-select: none; }
 </style>
@@ -997,8 +986,6 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
 
 <body>
 
-<!-- 문창살 5종 원본 경로. 실물 도안을 벡터로 옮긴 것이라 확대해도 깨지지 않고,
-     색은 CSS에서 정합니다(fill: currentColor 대신 .bar 클래스 사용). -->
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
   <defs>
     <g id="lat-wanja"><path d="M0.0 64.0L0.0 0.0L64.0 0.0L128.0 0.0L128.0 64.0L128.0 128.0L64.0 128.0L0.0 128.0L0.0 64.0Z M30.9 110.5L30.9 97.1L17.4 97.1L4.0 97.0L4.0 97.2L4.0 97.4L4.0 110.4L4.0 123.5L4.1 123.8L4.3 124.0L17.6 123.9L30.9 123.9L30.9 110.5Z M61.9 95.0L61.9 66.1L32.9 66.1L4.0 66.0L4.0 66.2L4.0 66.4L4.0 79.4L4.0 92.5L4.1 92.8L4.3 93.0L19.4 93.0L34.4 93.0L34.7 93.3L35.0 93.7L35.0 108.6L35.0 123.5L35.1 123.8L35.3 124.0L48.6 123.9L61.9 123.9L61.9 95.0Z M93.0 108.5L93.1 93.1L108.5 93.0L123.9 92.9L123.9 79.5L123.9 66.1L94.9 66.1L66.0 66.0L66.0 66.2L66.0 66.4L66.0 95.0L66.0 123.5L66.1 123.8L66.3 124.0L79.6 123.9L92.9 123.9L93.0 108.5Z M123.9 110.5L123.9 97.1L110.4 97.1L97.0 97.0L97.0 97.2L97.0 97.4L97.0 110.4L97.0 123.5L97.1 123.8L97.3 124.0L110.6 123.9L123.9 123.9L123.9 110.5Z M61.9 33.0L61.9 4.1L48.4 4.1L35.0 4.0L35.0 4.3L35.0 4.6L35.0 19.4L35.0 34.2L34.6 34.6L34.2 35.0L19.1 35.0L4.0 35.0L4.0 35.2L4.0 35.4L4.0 48.4L4.0 61.5L4.1 61.8L4.3 62.0L33.1 61.9L61.9 61.9L61.9 33.0Z M123.9 48.6L124.0 35.4L123.8 35.2L123.6 35.0L108.6 35.0L93.5 35.0L93.3 34.7L93.0 34.3L92.9 19.2L92.9 4.1L79.4 4.1L66.0 4.0L66.0 4.2L66.0 4.4L66.0 33.0L66.0 61.5L66.1 61.8L66.3 62.0L95.1 61.9L123.9 61.9L123.9 48.6Z M30.9 17.5L30.9 4.1L17.4 4.1L4.0 4.0L4.0 4.2L4.0 4.4L4.0 17.4L4.0 30.5L4.1 30.8L4.3 31.0L17.6 30.9L30.9 30.9L30.9 17.5Z M123.9 17.5L123.9 4.1L110.4 4.1L97.0 4.0L97.0 4.2L97.0 4.4L97.0 17.4L97.0 30.5L97.1 30.8L97.3 31.0L110.6 30.9L123.9 30.9L123.9 17.5Z"/></g>
@@ -1023,25 +1010,25 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
       <span class="kr">한채</span>
       <span class="en">HANCHAE</span>
     </a>
-    <button class="navbtn" id="navbtn" aria-label="메뉴 열기" aria-expanded="false">
+    <button class="navbtn" id="navbtn" aria-label="메뉴 열기" aria-expanded="false" aria-controls="nav">
       <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-menu" id="navIcon"/></svg>
     </button>
     <nav class="nav" id="nav">
       <a href="#product">제품</a>
       <a href="#brand">브랜드</a>
       <a href="#heritage">국가유산</a>
+      <a href="changsal/">창살 운세</a>
       <a href="#trust">팀·연혁</a>
       <a href="#record">수상·행사</a>
       <a href="#journal">기록</a>
       <a href="#faq">FAQ</a>
-      <a href="#buy">구매</a>
+      <a href="#buy" class="nav-buy">구매</a>
     </nav>
   </div>
 </header>
 
 <main id="top">
 
-  <!-- 공지 띠: 지금 알릴 일 하나만. 끝나면 이 div를 통째로 지우면 됩니다. -->
   <div class="notice" role="note">
     <div class="wrap">
       <span class="tag">NEW</span>
@@ -1050,26 +1037,42 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
     </div>
   </div>
 
-  <!-- ================= 1. 히어로 ================= -->
-  <section class="hero on-dark">
-    <div class="hero-bg">
-      <img src="images/hero-lit-web.jpg" fetchpriority="high" decoding="async" alt="불이 켜진 볕채 한칸 조명과 세칸 조명. 문창살 사이로 따뜻한 빛이 번진다" fetchpriority="high">
+  <!-- ================= 1. 첫 화면 ================= -->
+  <section class="hero on-dark" id="hero">
+    <div class="stage" id="heroStage" data-stage="hero" data-src="images/stage/hero/" data-lit="1">
+      <picture class="pic">
+        <source media="(max-width: 560px)" srcset="images/stage/hero/poster-m-off.webp">
+        <source media="(max-width: 820px), (max-aspect-ratio: 1/1)" srcset="images/stage/hero/poster-t-off.webp">
+        <img src="images/stage/hero/poster-off.webp" width="2345" height="1015" fetchpriority="high" decoding="async"
+             alt="저녁 책상 위에서 불을 켠 볕채 한칸 한옥 무드등. 완자살 창과 처마 아래로 노란 빛이 번진다">
+      </picture>
+      <picture class="pic on">
+        <source media="(max-width: 560px)" srcset="images/stage/hero/poster-m-on.webp">
+        <source media="(max-width: 820px), (max-aspect-ratio: 1/1)" srcset="images/stage/hero/poster-t-on.webp">
+        <img src="images/stage/hero/poster-on.webp" srcset="images/stage/hero/poster-on.webp 2345w, images/stage/hero/poster-on-l.webp 3752w" sizes="154vw"
+             width="2345" height="1015" decoding="async" alt="">
+      </picture>
     </div>
     <div class="wrap">
-      <h1>보는 국가유산에서<br><em>경험하는</em> 국가유산으로</h1>
-      <p class="hero-en">From heritage you look at, to heritage you live with.</p>
-      <p class="sub">유리 너머로만 보던 것을 손으로 짓고 켜서 곁에 두는 물건으로 옮깁니다.</p>
-      <div class="acts">
-        <a href="#product" class="btn btn-fill">볕채 보기</a>
-        <a href="https://smartstore.naver.com/hanok_hanchae/products/13751114099" class="btn btn-line" target="_blank" rel="noopener">스토어</a>
-        <a href="#trust" class="btn btn-line">만드는 사람들</a>
+      <div class="hero-copy">
+        <div class="hero-text">
+          <h1>보는 국가유산에서<br><em>경험하는</em> 국가유산으로</h1>
+          <p class="hero-en" lang="en">From heritage you look at, to heritage you live with.</p>
+          <p class="sub">유리 너머로만 보던 것을 손으로 짓고 켜서 곁에 두는 물건으로 옮깁니다.</p>
+        </div>
+        <div class="acts">
+          <a href="#product" class="btn btn-fill">볕채 보기</a>
+          <a href="https://smartstore.naver.com/hanok_hanchae/products/13751114099" class="btn btn-line" target="_blank" rel="noopener">스토어</a>
+          <a href="#trust" class="btn btn-line">만드는 사람들</a>
+        </div>
       </div>
+      <a class="hero-label" href="byeotchae-hankan/">
+        <b>볕채 한칸</b>한옥 무드등 조립 키트, 약 15분
+        <span class="hl-price"><strong data-price="now">34,000원</strong><span data-price="note">연말 행사가, 12월 31일까지</span></span>
+        <small>설계 도면 그대로 그린 3D 장면, 배경은 AI 연출</small>
+      </a>
     </div>
-
-    <!-- [학습] 바로 아래에 있는 내용을 버튼으로 만들면 '눌러도 그 자리'처럼 느껴집니다.
-         화면 아래에 방향을 알려주는 표시로 두는 편이 정직합니다. -->
-    <a href="#product" class="hero-cue">
-      <span>볕채 보기</span>
+    <a href="#product" class="hero-cue" aria-label="볕채 구간으로 내려가기">
       <svg class="ico arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-down"/></svg>
     </a>
   </section>
@@ -1078,19 +1081,40 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
   <section id="product">
     <div class="wrap">
       <h2 class="title">볕채
-        <span class="en">Byeotchae. A hanok you assemble, then light.</span>
+        <span class="en" lang="en">Byeotchae. A hanok you assemble, then light.</span>
       </h2>
       <p class="lead">한옥의 칸과 결구를 그대로 옮긴 조립식 한옥 조명입니다.</p>
     </div>
 
-    <div class="bleed lightswitch" id="lightswitch">
-      <img src="images/byeotchae-hankan-off-ai.jpg" width="1600" height="893" loading="lazy" decoding="async"
-           alt="어두운 방 나무 책상 위, 불을 끈 볕채 한칸. 기와지붕과 완자살 문이 희미하게 보인다">
-      <img class="lit" src="images/byeotchae-hankan-on-ai.jpg" width="1600" height="893" loading="lazy" decoding="async" alt=""
-           aria-hidden="true">
-      <div class="ls-bar">
-        <button type="button" class="ls-btn" id="lsBtn" aria-pressed="false"><span class="dot"></span><span class="ls-label">불 켜기</span></button>
-        <p class="ls-note">AI 연출 이미지<span class="ls-more"> · 실제 제품 사진을 바탕으로 만들었습니다</span></p>
+    <div class="light on-dark" id="light">
+      <div class="stage" id="lightStage" data-stage="light" data-src="images/stage/light/">
+        <picture class="pic">
+          <source media="(max-width: 820px), (max-aspect-ratio: 1/1)" srcset="images/stage/light/poster-m-off.webp">
+          <img src="images/stage/light/poster-off.webp" width="2280" height="1590" loading="lazy" decoding="async"
+               alt="어두운 방 책상 위의 볕채 한칸. 가까이 다가가면 창살 사이로 불이 켜진다">
+        </picture>
+        <picture class="pic on">
+          <source media="(max-width: 820px), (max-aspect-ratio: 1/1)" srcset="images/stage/light/poster-m-on.webp">
+          <img src="images/stage/light/poster-on.webp" width="2280" height="1590" loading="lazy" decoding="async" alt="">
+        </picture>
+      </div>
+      <div class="wrap light-ui">
+        <div class="light-panel" id="lightPanel">
+          <p class="light-hint" id="lightHint">가까이 가면<br>불이 켜집니다</p>
+          <fieldset class="pick" id="pick">
+            <legend>문창살 무늬를 바꿔 보세요</legend>
+            <div class="pick-row">
+              <label><input type="radio" name="pat" value="" checked data-mean="만복|끝없이 이어지는 복"><svg viewBox="0 0 128 128" aria-hidden="true"><use href="#lat-wanja"/></svg><span>완자살</span></label>
+              <label><input type="radio" name="pat" value="guigap" data-mean="장수|오래도록 건강하게"><svg viewBox="0 0 128 128" aria-hidden="true"><use href="#lat-guigap"/></svg><span>귀갑살</span></label>
+              <label><input type="radio" name="pat" value="aja" data-mean="존경|곧고 바른 존경의 마음"><svg viewBox="0 0 128 128" aria-hidden="true"><use href="#lat-aja"/></svg><span>아자살</span></label>
+              <label><input type="radio" name="pat" value="kkot" data-mean="사랑|정성 어린 사랑"><svg viewBox="0 0 128 128" aria-hidden="true"><use href="#lat-kkot"/></svg><span>꽃살</span></label>
+              <label><input type="radio" name="pat" value="sutdae" data-mean="학업|차곡차곡 쌓이는 배움"><svg viewBox="0 0 128 128" aria-hidden="true"><use href="#lat-sutdae"/></svg><span>숫대살</span></label>
+            </div>
+            <p class="pick-mean" id="pickMean" aria-live="polite"><b>만복</b>끝없이 이어지는 복</p>
+          </fieldset>
+          <a class="light-more" href="byeotchae-hankan/#patterns">다섯 무늬를 실제 사진으로 보기</a>
+        </div>
+        <p class="light-note">제품은 설계 도면 그대로 그린 3D 장면이고, 배경은 AI 연출입니다.</p>
       </div>
     </div>
 
@@ -1108,33 +1132,41 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
           <p>무늬는 완자, 귀갑, 아자, 꽃, 숫대 다섯 가지 중에서 고릅니다. 만복, 장수, 존경, 사랑, 학업.
              받는 사람에게 하고 싶은 말을 무늬로 고르면 됩니다.</p>
         </div>
-        <div>
+        <div class="buybox">
+          <p class="bb-name">볕채 한칸 <span>한옥 무드등 조립 키트</span></p>
+          <p class="bb-price"><b data-price="now">34,000원</b> <span data-price="note">연말 행사가, 12월 31일까지</span></p>
+          <p class="bb-sub" data-price="after">행사가 끝나면 39,000원입니다.</p>
+          <div class="acts">
+            <a class="btn btn-fill" href="https://smartstore.naver.com/hanok_hanchae/products/13751114099" target="_blank" rel="noopener">스마트스토어에서 구매</a>
+            <a class="btn btn-line" href="byeotchae-hankan/">자세히 보기</a>
+          </div>
+          <p class="bb-sub">재고가 있으면 바로 출고하고, 5만원 이상이면 배송비가 없습니다.</p>
+        </div>
+        <div class="specs">
           <dl class="chunk">
-            <dt>구조</dt>
-            <dd>한칸 조명 맞배지붕<br>세칸 조명 팔작지붕<br>초석, 기둥, 창방, 보, 도리<br>주먹장 결구, 못과 접착제 없음</dd>
+            <dt>크기와 재질</dt>
+            <dd>126 × 103 × 120 mm (±2mm)<br>PLA, 만 14세 이상</dd>
           </dl>
           <dl class="chunk">
-            <dt>크기·재질</dt>
-            <dd>한칸 125 × 100 × 132 mm<br>세칸 214 × 109 × 140 mm<br>PLA, 조립 및 출력 특성상 ±2mm<br>만 14세 이상</dd>
+            <dt>구조</dt>
+            <dd>맞배지붕, 초석과 기둥, 창방, 보, 도리<br>주먹장 결구, 못과 접착제 없음</dd>
           </dl>
           <dl class="chunk">
             <dt>사용</dt>
-            <dd>조립 약 15분(한칸), 공구 불필요<br><b>한칸 USB 전원</b> (2026.12 리뉴얼)<br><b>세칸 AA 건전지 3개 (미포함)</b><br>문창살 다섯 무늬 중 택 1</dd>
+            <dd>조립 약 15분, 공구 불필요<br>USB 전원, 문창살 다섯 무늬 중 택 1</dd>
           </dl>
-          <!-- [학습] 가격은 브랜드 페이지에서 크게 외치지 않습니다.
-               찾는 사람에게는 보이고, 톤은 흐트러지지 않는 크기로 둡니다. -->
-          <p class="price">가격과 무늬별 사진은 <a href="/byeotchae-hankan/" style="text-decoration:underline;text-underline-offset:3px">볕채 한칸 자세히 보기</a>에서 확인하실 수 있습니다.</p>
-          <div class="acts buy-inline">
-            <a class="btn btn-fill" href="https://smartstore.naver.com/hanok_hanchae/products/13751114099" target="_blank" rel="noopener">볕채 한칸 스토어에서 보기</a>
-          </div>
+          <dl class="chunk">
+            <dt>세칸 조명</dt>
+            <dd>팔작지붕, 214 × 109 × 140 mm<br>AA 건전지 3개 (미포함)</dd>
+          </dl>
         </div>
       </div>
 
       <div class="renewal" id="renewal">
         <figure>
-          <img src="images/byeotchae-renewal-onoff.jpg" width="760" height="496" loading="lazy" decoding="async"
-               alt="리뉴얼한 볕채 한칸 완자살. 왼쪽은 불을 끈 모습, 오른쪽은 불을 켜 창살과 기단 아래로 빛이 번지는 모습">
-          <figcaption>볕채 한칸 완자살. 점등 전과 후.</figcaption>
+          <img src="images/byeotchae-hankan/onoff-guigap.jpg" width="1600" height="800" loading="lazy" decoding="async"
+               alt="리뉴얼한 볕채 한칸 귀갑살 실물 사진. 왼쪽은 불을 끈 모습, 오른쪽은 불을 켜 창살과 처마 아래로 빛이 번지는 모습">
+          <figcaption>볕채 한칸 귀갑살, 실물 사진. 불을 켜기 전과 후.</figcaption>
         </figure>
         <div>
           <p class="r-when">RENEWAL · 2026.12.01</p>
@@ -1157,7 +1189,7 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
             <div class="asm-bar" aria-hidden="true"><i id="asmBar"></i></div>
             <input class="asm-range" type="range" id="asmRange" min="0" max="47" value="47" aria-label="조립 정도 (왼쪽 조립 완료, 오른쪽 분해)">
           </div>
-          <p class="asm-now" id="asmNow" aria-live="polite">스크롤하면 분해됩니다<small>부재 32개 · 못과 본드 없이</small></p>
+          <p class="asm-now" id="asmNow" aria-live="polite">스크롤하면 분해됩니다<small>부재 32개, 못과 접착제 없이</small></p>
           <div class="asm-copy">
             <p class="a-when">32 PARTS · NO NAILS, NO GLUE</p>
             <h3>부재 서른두 개가 한 칸이 됩니다</h3>
@@ -1177,11 +1209,33 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
           </div>
         </div>
       </div>
-      <p class="a-note asm-after" style="font-size:13px;color:var(--ink-soft)">층별 구성을 보여주는 그림입니다. 실제 조립 순서는 상자 속 설명서를 따라 주세요.</p>
+      <p class="asm-after">층별 구성을 보여주는 그림입니다. 실제 조립 순서는 상자 속 설명서를 따라 주세요.</p>
       <div class="asm-cta">
         <p>직접 지어 보고 싶다면</p>
         <a class="btn btn-fill" href="https://smartstore.naver.com/hanok_hanchae/products/13751114099" target="_blank" rel="noopener">볕채 한칸 구매하기</a>
       </div>
+    </div>
+  </section>
+
+  <!-- ================= 7-0. 오늘의 창살 운세 ================= -->
+  <section class="luck on-dark" id="luck">
+    <div class="luck-room" id="luckRoom">
+      <picture>
+        <source media="(max-width: 820px)" srcset="images/changsal-band-m-off.webp">
+        <img src="images/changsal-band-off.webp" width="2400" height="838" loading="lazy" decoding="async" alt="불 꺼진 한옥 방의 꽃살 창">
+      </picture>
+      <picture class="on">
+        <source media="(max-width: 820px)" srcset="images/changsal-band-m-on.webp">
+        <img src="images/changsal-band-on.webp" width="2400" height="838" loading="lazy" decoding="async" alt="">
+      </picture>
+    </div>
+    <div class="wrap">
+      <div class="luck-copy">
+        <h2 class="title">오늘의 창살 운세
+          <span class="en" lang="en">Light a window, read your day.</span>
+        </h2>
+        <p>불 꺼진 한옥 창에 손을 대면 불이 번지고, 창이 열리며 오늘의 글이 나옵니다. 창살 열두 가지 가운데 하나를 하루에 한 번 만납니다.</p>
+        <a class="btn btn-fill" href="changsal/">오늘의 창 열어 보기</a>
       </div>
     </div>
   </section>
@@ -1256,12 +1310,10 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
   <section class="field">
     <div class="wrap">
       <h2 class="title">직접 보고 재고 그린 것만 만듭니다
-        <span class="en">Every object begins on site.</span>
+        <span class="en" lang="en">Every object begins on site.</span>
       </h2>
       <p class="lead">사진으로 보는 것과 그 앞에 서서 보는 것은 다릅니다. 그래서 매번 직접 갑니다.</p>
 
-      <!-- TODO: 현장조사 사진 6~8컷. 파일명에 장소와 날짜를 넣어주세요 (예: 경기전_하마비_260715.jpg)
-           캡션의 장소와 날짜는 실제 값으로 바꿔야 합니다. 임의로 채우지 않았습니다. -->
       <div class="rail" id="rail" tabindex="0" aria-label="현장조사 기록">
         <figure>
           <img src="images/field-hanokmaeul-260628.jpg" loading="lazy"
@@ -1297,13 +1349,11 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
   <section id="heritage">
     <div class="wrap">
       <h2 class="title">국가유산을 바라보는 방법
-        <span class="en">How we read heritage.</span>
+        <span class="en" lang="en">How we read heritage.</span>
       </h2>
       <p class="lead">무늬 하나에도, 칸 하나에도 이름과 뜻이 있습니다.
         답사와 문헌으로 확인한 것을 그대로 적었습니다.</p>
 
-      <!-- [학습] 제목 태그를 하나 더 쓰지 않고 큰 문장으로 둡니다.
-           벤토 칸들이 이미 h3라서, 같은 계급의 제목을 위에 얹으면 구조가 어긋납니다. -->
       <p class="statement">무늬를 고른다는 건, 뜻을 고른다는 것</p>
       <p class="statement-body">창살은 빛을 막기보다 빛으로 그림을 그렸습니다.
         창호지를 지난 빛이 살대에 걸리면 벽에 격자 그림자가 깔립니다.
@@ -1361,6 +1411,7 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
               <p class="use">셈하던 산가지 모양. 사랑채와 별당에 즐겨 썼습니다.</p>
             </div>
           </div>
+          <a class="lat-more" href="changsal/">창살 운세에서 열두 가지 창살 만나기</a>
         </div>
 
         <div class="cell">
@@ -1386,8 +1437,6 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
 
       </div>
 
-      <!-- [학습] 위 세 칸은 나무와 창의 이야기이고 하마비는 돌의 이야기입니다.
-           같은 격자 안에 두면 같은 계열로 읽히므로, 문장을 하나 끼워 결을 바꿔 줍니다. -->
       <p class="statement">한옥을 지나 돌에 새긴 예법으로</p>
       <p class="statement-body">국가유산은 나무만이 아닙니다.
         경기전 앞에 선 비석 하나도 같은 방식으로 읽었습니다.</p>
@@ -1416,7 +1465,7 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
       </figure>
       <p class="pill">판매 준비 중</p>
       <h2 class="title">하마비
-        <span class="en">Hamabi. The place your phone dismounts.</span>
+        <span class="en" lang="en">Hamabi. The place your phone dismounts.</span>
       </h2>
       <p>경기전 하마비의 예법을 휴대폰을 내려놓는 자리로 옮겼습니다.
         비신과 판석, 암수 석수의 구성은 그대로 두고, 두 사자가 휴대폰을 받치도록 다시 짰습니다.
@@ -1426,7 +1475,8 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
         <li>
           <p class="o-tag">스마트스토어 판매 중 · 각인 주문 가능</p>
           <h3>문창살 책갈피</h3>
-          <p>완자, 귀갑, 아자, 꽃, 숫대 다섯 무늬. 한자나 한글 네 자까지 새겨 드립니다.</p>
+          <p>완자, 귀갑, 아자, 꽃, 숫대 다섯 무늬. 낱개 5,000원, 한자나 한글 네 자까지 새겨 드립니다.</p>
+          <a class="o-link" href="https://smartstore.naver.com/hanok_hanchae" target="_blank" rel="noopener">스토어에서 보기</a>
         </li>
         <li>
           <p class="o-tag">2026.10 마켓소소에서 첫 공개</p>
@@ -1452,30 +1502,25 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
   <section id="trust">
     <div class="wrap">
       <h2 class="title">만드는 사람과 해온 일
-        <span class="en">The team and the record.</span>
+        <span class="en" lang="en">The team and the record.</span>
       </h2>
       <p class="lead">전북대학교 건축공학과 세 사람이 기획, 브랜딩, 설계를 나눠 맡습니다.
         국가유산 현장 경험을 바탕으로 설계부터 3D 모델링, 시제품 제작까지 직접 합니다.</p>
 
       <h3 class="sub-head first">만드는 사람</h3>
 
-      <!-- 사진이 준비되면 .photo-slot 한 줄을 아래로 바꾸면 됩니다. 자리와 비율은 그대로입니다.
-           <img class="member-photo" src="images/team-김성민.jpg" alt="김성민" loading="lazy"> -->
       <div class="team-grid">
         <div class="member">
-          <div class="photo-slot" role="img" aria-label="김성민 사진 준비 중"><span>사진 준비 중</span></div>
           <h3>김성민</h3>
           <p class="role">대표 · 기획 및 운영</p>
           <p class="what">답사와 문헌 조사로 제품의 근거를 만들고, 사업 전반을 이끕니다.</p>
         </div>
         <div class="member">
-          <div class="photo-slot" role="img" aria-label="고성수 사진 준비 중"><span>사진 준비 중</span></div>
           <h3>고성수</h3>
           <p class="role">마케팅 · 브랜딩 총괄</p>
           <p class="what">브랜드 서사와 판매 채널을 맡고 있습니다.</p>
         </div>
         <div class="member">
-          <div class="photo-slot" role="img" aria-label="김효섭 사진 준비 중"><span>사진 준비 중</span></div>
           <h3>김효섭</h3>
           <p class="role">하드웨어 · 설계 총괄</p>
           <p class="what">결구 구조를 설계하고 3D프린팅 생산을 총괄합니다.</p>
@@ -1506,7 +1551,6 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
             <b>전북대학교 창업교육센터</b>학생창업동아리 및 창업기업 지원사업
           </li>
           <li>
-            <!-- 로고 파일(grant-sodam.png)이 생기면 span 안을 <img src="images/grant-sodam.png" alt="" loading="lazy" decoding="async">로 바꾸고 txt를 빼세요 -->
             <span class="grant-mark txt">소담스퀘어<br>전주</span>
             <b>전주정보문화산업진흥원</b>맞춤형 숏폼 콘텐츠 제작 지원사업
           </li>
@@ -1632,23 +1676,21 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
           <p>한채 사업자 등록. 전주살LAB 최종 선정.</p>
         </div>
         </details>
-      
+
       </div>
     </div>
   </section>
 
-  <!-- ================= 8-1. 블로그 기록 ================= -->
-  <!-- 새 글을 올리면 li 하나를 복사해 날짜·제목·한 줄·주소만 바꾸면 됩니다. 비워 둔 li는 화면에 나오지 않습니다. -->
+  <!-- ================= 8-1. 블로그 ================= -->
   <section class="journal" id="journal">
     <div class="wrap">
-      <h2 class="title">한채의 기록
-        <span class="en">Notes from the workshop.</span>
-      </h2>
-      <p class="lead">답사와 고증, 제작 과정, 행사에서 만난 이야기를 네이버 블로그에 적고 있습니다.</p>
-      <ul class="posts" id="posts"><!--POSTS--></ul>
-      <div class="acts">
-        <a class="btn btn-line" href="https://blog.naver.com/hanchae2623" target="_blank" rel="noopener">블로그에서 전체 글 보기</a>
+      <div>
+        <h2 class="title">한채의 기록
+          <span class="en" lang="en">Notes from the workshop.</span>
+        </h2>
+        <p class="lead">답사와 고증, 제작 과정, 행사에서 만난 이야기를 네이버 블로그에 적고 있습니다.</p>
       </div>
+      <a class="btn btn-line" href="https://blog.naver.com/hanchae2623" target="_blank" rel="noopener">블로그에서 읽기</a>
     </div>
   </section>
 
@@ -1656,7 +1698,7 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
   <section class="faq" id="faq">
     <div class="wrap">
       <h2 class="title">자주 묻는 질문
-        <span class="en">Before you order.</span>
+        <span class="en" lang="en">Before you order.</span>
       </h2>
 
       <div class="faq-list">
@@ -1688,8 +1730,12 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
         </details>
         <details>
           <summary>배송은 얼마나 걸리나요?</summary>
-          <p>볕채는 매달 일정 수량을 미리 만들어 두기 때문에 재고가 있으면 바로 출고합니다.
-             배송비와 배송 일정은 네이버 스마트스토어의 안내를 확인해 주세요.</p>
+          <p>볕채는 매달 일정 수량을 미리 만들어 두기 때문에 재고가 있으면 바로 출고합니다. 글자를 새기는 책갈피는 1~3일 걸립니다.
+             5만원 이상이면 배송비가 없고, 자세한 내용은 스마트스토어 상품 페이지에 적어 두었습니다.</p>
+        </details>
+        <details>
+          <summary>빠진 부재가 있거나 파손돼 왔어요</summary>
+          <p>네이버 톡톡으로 사진과 함께 알려 주세요. 교환과 반품은 스마트스토어 주문내역에서 신청하실 수 있습니다.</p>
         </details>
       </div>
 
@@ -1732,21 +1778,38 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
   <section class="buy" id="buy">
     <div class="wrap">
       <h2 class="title">한채를 곁에 두는 방법
-        <span class="en">Bring it home.</span>
+        <span class="en" lang="en">Bring it home.</span>
       </h2>
-      <p class="lead" id="storeDesc">네이버 스마트스토어에서 바로 주문하실 수 있습니다.</p>
-      <div class="acts">
-        <a class="btn btn-fill" href="https://instagram.com/hanok_hanchae" target="_blank" rel="noopener">인스타그램 팔로우</a>
-        <a id="storeBtn" class="btn btn-line" href="https://smartstore.naver.com/hanok_hanchae" target="_blank" rel="noopener">스토어에서 구매</a>
-      </div>
-      <p class="note">@hanok_hanchae &nbsp;|&nbsp; <a href="tel:07080800412">070-8080-0412</a> &nbsp;|&nbsp; <a href="mailto:hanchae2623@gmail.com">hanchae2623@gmail.com</a></p>
+      <p class="lead">네이버 스마트스토어에서 바로 주문하실 수 있습니다.</p>
+      <ul class="shelf">
+        <li>
+          <img src="images/byeotchae-hankan/hero-wanja-lit.jpg" width="1000" height="1000" loading="lazy" decoding="async" alt="불을 켠 볕채 한칸 완자살">
+          <h3>볕채 한칸</h3>
+          <p>못과 접착제 없이 15분이면 짓는 한옥 무드등. 문창살 다섯 무늬 중 하나를 고릅니다.</p>
+          <p class="s-price"><b data-price="now">34,000원</b><span data-price="note">연말 행사가, 12월 31일까지</span></p>
+          <a class="btn btn-fill" href="https://smartstore.naver.com/hanok_hanchae/products/13751114099" target="_blank" rel="noopener">스마트스토어에서 구매</a>
+        </li>
+        <li>
+          <img src="images/bookmark-five.jpg" width="1000" height="1000" loading="lazy" decoding="async" alt="펼친 책 위에 놓인 문창살 책갈피 다섯 가지. 노리개 매듭이 달려 있다">
+          <h3>문창살 책갈피</h3>
+          <p>다섯 무늬에 노리개를 단 책갈피. 한자나 한글을 네 자까지 새겨 드립니다.</p>
+          <p class="s-price"><b>5,000원</b>낱개. 다섯 개 세트는 1,000원 할인</p>
+          <a class="btn btn-line" href="https://smartstore.naver.com/hanok_hanchae" target="_blank" rel="noopener">스토어에서 책갈피 찾기</a>
+        </li>
+      </ul>
+      <dl class="ship">
+        <div><dt>배송</dt><dd>5만원 이상이면 배송비가 없습니다. 볕채는 재고가 있으면 바로, 각인 책갈피는 1~3일 안에 출고합니다.</dd></div>
+        <div><dt>교환과 반품</dt><dd>스마트스토어 주문내역에서 신청하실 수 있습니다.</dd></div>
+        <div><dt>빠진 부재나 파손</dt><dd>네이버 톡톡으로 사진과 함께 알려 주시면 됩니다.</dd></div>
+      </dl>
+      <p class="note"><a href="https://instagram.com/hanok_hanchae" target="_blank" rel="noopener">인스타그램 @hanok_hanchae</a> &nbsp;|&nbsp; <a href="tel:07080800412">070-8080-0412</a> &nbsp;|&nbsp; <a href="mailto:hanchae2623@gmail.com">hanchae2623@gmail.com</a></p>
     </div>
   </section>
 
-  <!-- 모바일 하단 고정 구매 바: 히어로를 지나면 나타나고, 구매 섹션·푸터가 보이면 숨습니다 -->
-  <div class="buybar" id="buybar" aria-hidden="true">
-    <span><b>볕채 한칸</b> 손으로 짓는 한옥 조명</span>
-    <a class="btn btn-fill" href="https://smartstore.naver.com/hanok_hanchae/products/13751114099" target="_blank" rel="noopener" tabindex="-1">스토어에서 보기</a>
+  <!-- 휴대폰 아래 구매 바: 첫 화면을 지나면 나타나고, 구매 구간과 푸터가 보이면 숨습니다 -->
+  <div class="buybar" id="buybar" inert>
+    <span><b>볕채 한칸 <span data-price="now">34,000원</span></b><span data-price="note">연말 행사가, 12월 31일까지</span></span>
+    <a class="btn btn-fill" href="https://smartstore.naver.com/hanok_hanchae/products/13751114099" target="_blank" rel="noopener">구매하기</a>
   </div>
 </main>
 
@@ -1762,16 +1825,12 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
         <a href="#brand">브랜드</a>
         <a href="#heritage">국가유산</a>
         <a href="#product">제품</a>
-        <a href="/byeotchae-hankan/">볕채 한칸</a>
-        <a href="/changsal/">오늘의 창살 운세</a>
+        <a href="byeotchae-hankan/">볕채 한칸</a>
+        <a href="changsal/">오늘의 창살 운세</a>
         <a href="https://instagram.com/hanok_hanchae" target="_blank" rel="noopener">Instagram</a>
         <a href="https://blog.naver.com/hanchae2623" target="_blank" rel="noopener">Blog</a>
       </nav>
     </div>
-    <!-- [학습] 통신판매업 신고번호는 사업자등록의 업태·종목(전자상거래 소매업)과 별개입니다.
-         관할 지자체에 따로 신고하고 받는 번호입니다. 2026-08-26 전주시 덕진구청에서 발급받았습니다.
-         표시 의무의 주된 대상은 실제 거래가 일어나는 스마트스토어지만,
-         이 페이지도 제품을 알리고 구매로 보내므로 광고에 해당할 여지가 있어 함께 적어 둡니다. -->
     <div class="biz">
       상호 한채 &nbsp;|&nbsp; 대표 김성민 &nbsp;|&nbsp; 사업자등록번호 667-36-01704<br>
       통신판매업신고 제2026-전주덕진-0742호<br>
@@ -1782,261 +1841,8 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
   </div>
 </footer>
 
-<script>
-/* ============================================================
-   [학습] HTML은 뼈대, CSS는 옷, JS는 움직임. 셋을 섞지 않습니다.
-   여기에 있는 동작은 세 가지뿐이고, 각각 이유를 한 문장으로 댈 수 있습니다.
-   첫 화면 등장과 고증-재해석-경험 스택은 JS 없이 CSS만으로 돕니다.
-   ============================================================ */
-
-const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-/* --- 1. 스토어 링크 스위치 ------------------------------------
-   주소가 들어 있으면 '스토어 준비 중' 버튼이 '스토어에서 구매' 링크로 바뀌고
-   아래 설명 문구도 함께 교체됩니다. 다시 닫으려면 따옴표 안을 비우면 됩니다. */
-const STORE_URL = "https://smartstore.naver.com/hanok_hanchae";
-if (STORE_URL) {
-  // 주소가 생기면 비활성 버튼을 진짜 링크로 바꿔 끼웁니다
-  const b = document.getElementById('storeBtn');
-  const a = document.createElement('a');
-  a.id = 'storeBtn'; a.className = 'btn btn-line';
-  a.href = STORE_URL; a.target = '_blank'; a.rel = 'noopener';
-  a.textContent = '스토어에서 구매';
-  b.replaceWith(a);
-  document.getElementById('storeDesc').textContent = "네이버 스마트스토어에서 바로 주문하실 수 있습니다.";
-}
-
-/* --- 2. 모바일 메뉴 --------------------------------------- */
-const navbtn = document.getElementById('navbtn');
-const navIcon = document.getElementById('navIcon');
-const nav = document.getElementById('nav');
-navbtn.addEventListener('click', () => {
-  const open = nav.classList.toggle('open');
-  navbtn.setAttribute('aria-expanded', open);
-  navbtn.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
-  navIcon.setAttribute('href', open ? '#ico-close' : '#ico-menu');
-});
-nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
-  nav.classList.remove('open');
-  navbtn.setAttribute('aria-expanded', 'false');
-  navIcon.setAttribute('href', '#ico-menu');
-}));
-
-/* --- 3. 단체 문의 안내 펼치기 -----------------------------
-   목적: 폼 없이 메일 주소와 적어 보낼 내용을 그 자리에서 알려주기. */
-const inqBtn = document.getElementById('inquiryBtn');
-const inqPanel = document.getElementById('inquiryPanel');
-if (inqBtn && inqPanel) {
-  inqBtn.addEventListener('click', () => {
-    const open = inqPanel.hasAttribute('hidden');
-    if (open) inqPanel.removeAttribute('hidden'); else inqPanel.setAttribute('hidden', '');
-    inqBtn.setAttribute('aria-expanded', open);
-    inqBtn.textContent = open ? '접기' : '제작 문의하기';
-  });
-
-  const copyBtn = document.getElementById('copyMail');
-  copyBtn.addEventListener('click', async () => {
-    const mail = copyBtn.dataset.mail;
-    try {
-      await navigator.clipboard.writeText(mail);
-    } catch {
-      // 클립보드 권한이 없는 환경에서는 옛 방식으로 되돌립니다
-      const t = document.createElement('textarea');
-      t.value = mail; t.style.position = 'fixed'; t.style.opacity = '0';
-      document.body.appendChild(t); t.select();
-      try { document.execCommand('copy'); } catch {}
-      t.remove();
-    }
-    copyBtn.textContent = '복사했습니다';
-    copyBtn.setAttribute('data-done', '');
-    setTimeout(() => {
-      copyBtn.textContent = '주소 복사';
-      copyBtn.removeAttribute('data-done');
-    }, 2000);
-  });
-}
-
-/* --- 4. 현장조사 자동 슬라이드 -----------------------------
-   목적: 사진을 세로로 길게 늘어놓지 않고 한 자리에서 넘기기 (가이드 요구사항).
-   손을 대거나 키보드로 포커스하면 멈추고, 동작 줄이기 설정에서는 아예 안 돕니다. */
-const rail = document.getElementById('rail');
-if (rail) {
-  const step = () => rail.querySelector('figure').getBoundingClientRect().width + 20;
-  /* [학습] 예전 코드는 '한 걸음 갔을 때 끝을 넘으면 처음으로'였습니다.
-     사진이 화면에 거의 다 들어와 남은 거리(188px)가 한 걸음(350px)보다 짧으면,
-     첫 클릭부터 끝을 넘겨 버려서 다음 버튼은 제자리, 이전 버튼은 오른쪽으로 갔습니다.
-     지금은 끝에 '닿았을 때만' 반대편으로 넘기고, 그전에는 남은 만큼만 움직입니다. */
-  const go = (dir) => {
-    const max = rail.scrollWidth - rail.clientWidth;
-    const at = rail.scrollLeft;
-    let next;
-    if (dir > 0) next = at >= max - 4 ? 0 : Math.min(at + step(), max);
-    else         next = at <= 4 ? max : Math.max(at - step(), 0);
-    rail.scrollTo({ left: next, behavior: reduce ? 'auto' : 'smooth' });
-  };
-  document.getElementById('railNext').addEventListener('click', () => go(1));
-  document.getElementById('railPrev').addEventListener('click', () => go(-1));
-
-  /* 넘길 거리가 없으면 버튼도 자동 넘김도 필요 없습니다. 화면 크기가 바뀌면 다시 판단합니다. */
-  const foot = document.querySelector('.rail-foot');
-  const sync = () => {
-    const scrollable = rail.scrollWidth > rail.clientWidth + 8;
-    foot.hidden = !scrollable;
-    return scrollable;
-  };
-  sync();
-  window.addEventListener('resize', sync);
-
-  if (!reduce && sync()) {
-    let timer = setInterval(() => { if (sync()) go(1); }, 4500);
-    const stop = () => { clearInterval(timer); timer = null; };
-    ['pointerenter', 'pointerdown', 'focusin'].forEach(ev => rail.addEventListener(ev, stop));
-    document.querySelectorAll('.rail-foot button').forEach(b => b.addEventListener('click', stop));
-  }
-}
-
-/* --- 5. 불 켜는 순간 ----------------------------------------
-   목적: 볕채의 핵심인 '꺼져 있던 집에 불이 들어오는 순간'을 한 장면으로 보여주기.
-   화면에 반쯤 들어오면 한 번 켜지고, 버튼으로 다시 껐다 켤 수 있습니다. */
-const ls = document.getElementById('lightswitch');
-const lsBtn = document.getElementById('lsBtn');
-if (ls && lsBtn) {
-  const setLit = (on) => {
-    ls.classList.toggle('is-on', on);
-    lsBtn.setAttribute('aria-pressed', on);
-    lsBtn.querySelector('.ls-label').textContent = on ? '불 끄기' : '불 켜기';
-  };
-  lsBtn.addEventListener('click', () => setLit(!ls.classList.contains('is-on')));
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver((es) => {
-      if (es[0].isIntersecting) { setTimeout(() => setLit(true), reduce ? 0 : 700); io.disconnect(); }
-    }, { threshold: 0.55 });
-    io.observe(ls);
-  } else { setLit(true); }
-}
-
-/* --- 6. 분해도: 스크롤로 조립 ------------------------------------
-   .asm-scroll 안에서 스크롤한 비율(0~1)을 프레임 번호로 바꿔 캔버스에 그립니다.
-   완성 → 분해 → 다시 조립 순서입니다. 처음·가운데(완전 분해)·끝에서 잠시 머뭅니다. */
-(() => {
-  const box = document.getElementById('assembly');
-  const cv = document.getElementById('asmCanvas');
-  if (!box || !cv) return;
-  const ctx = cv.getContext('2d');
-  const bar = document.getElementById('asmBar');
-  const now = document.getElementById('asmNow');
-  const range = document.getElementById('asmRange');
-  if (reduce && range) range.addEventListener('input', () => { want = +range.value; draw(); });
-  const items = [...document.querySelectorAll('#asmLayers li')];
-  const NAME = {}; items.forEach(li => NAME[li.dataset.g] = [li.children[0].textContent, li.children[1].textContent]);
-  const N = 48, frames = new Array(N);
-  // 넓은 화면의 고해상도(레티나) 모니터에만 2배 프레임(약 2.4MB), 그 밖에는 가벼운 1배(약 1.4MB)
-  const HI = window.matchMedia('(min-width: 821px)').matches && (window.devicePixelRatio || 1) >= 1.5;
-  const DIR = HI ? '2x' : '1x';
-  if (HI) { cv.width = 800; cv.height = 1625; }
-  let started = false, cur = -1, want = 0, ticking = false, phase = 0; // phase 0 시작 전, 1 분해 중, 2 조립 중, 3 완성
-  // 렌더 때 층별로 움직인 구간(분해 기준). 조립은 이 구간을 거꾸로 지나갑니다.
-  const winOf = (g) => { const d = (8 - g) / 8 * 0.45; return [d, d + 0.55]; };
-  const ready = (i) => frames[i] && frames[i].complete && frames[i].naturalWidth;
-  const draw = () => {
-    let i = want;
-    if (!ready(i)) { // 아직 안 받은 프레임이면 가장 가까운 받은 프레임으로
-      for (let k = 1; k < N && !ready(i); k++) { if (ready(want - k)) i = want - k; else if (ready(want + k)) i = want + k; }
-      if (!ready(i)) return;
-    }
-    if (i === cur) return;
-    cur = i; ctx.clearRect(0, 0, cv.width, cv.height); ctx.drawImage(frames[i], 0, 0, cv.width, cv.height);
-    const t = i / (N - 1);
-    let active = -1, best = 2;
-    items.forEach(li => {
-      const g = +li.dataset.g, [a, b] = winOf(g);
-      li.classList.toggle('done', t <= a);           // 이미 제자리에 앉은 층
-      if (t > a && t < b) { const m = Math.abs(t - (a + b) / 2); if (m < best) { best = m; active = g; } }
-    });
-    items.forEach(li => li.classList.toggle('on', +li.dataset.g === active));
-    if (now) {
-      if (active >= 0) now.innerHTML = NAME[active][0] + '<small>부재 ' + NAME[active][1] + '개</small>';
-      else if (i === N - 1) now.innerHTML = '부재 32개로 나뉜 한 칸<small>계속 내리면 다시 조립됩니다</small>';
-      else if (i === 0 && phase === 3) now.innerHTML = '한 칸 완성<small>부재 32개 · 못과 본드 없이</small>';
-      else now.innerHTML = (reduce ? '막대를 밀면 조립됩니다' : '스크롤하면 분해됩니다') + '<small>부재 32개 · 못과 본드 없이</small>';
-    }
-  };
-  const load = () => {
-    if (started) return; started = true;
-    // 지금 보여줄 프레임부터, 그다음 양 끝에서 안쪽으로 받습니다
-    const order = [want, ...Array.from({ length: N }, (_, k) => k).filter(k => k !== want)];
-    order.forEach(i => { const im = new Image(); im.decoding = 'async'; im.onload = draw;
-      im.src = 'images/assembly/' + DIR + '/assembly-' + String(i).padStart(2, '0') + '.webp'; frames[i] = im; });
-  };
-  const update = () => {
-    ticking = false;
-    if (reduce) { want = +range.value; draw(); return; }
-    const r = box.getBoundingClientRect();
-    const span = box.offsetHeight - (window.innerHeight - 72);
-    const p = Math.max(0, Math.min(1, -r.top / Math.max(1, span)));
-    // 0~0.08 완성 유지 → 0.08~0.42 분해 → 0.42~0.58 분해 유지 → 0.58~0.92 조립 → 0.92~1 완성 유지
-    const c = (x) => Math.max(0, Math.min(1, x));
-    let q;
-    if (p < 0.42) { q = c((p - 0.08) / 0.34); phase = q > 0 ? 1 : 0; }
-    else if (p < 0.58) { q = 1; phase = 1; }
-    else { q = 1 - c((p - 0.58) / 0.34); phase = q < 1 ? (q > 0 ? 2 : 3) : 1; }
-    want = Math.round(q * (N - 1));
-    cur = -1;
-    if (bar) bar.style.width = (c((p - 0.08) / 0.84) * 100).toFixed(1) + '%';
-    draw();
-  };
-  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver((es) => { if (es[0].isIntersecting) { load(); update(); } }, { rootMargin: '800px 0px' }).observe(box);
-  } else { load(); }
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll);
-})();
-
-/* --- 7. 모바일 하단 구매 바 ---------------------------------
-   히어로가 화면에서 사라지면 나타나고, 구매 섹션이나 푸터가 보이면 숨습니다. */
-(() => {
-  const bar = document.getElementById('buybar');
-  const hero = document.querySelector('.hero');
-  const ends = [document.getElementById('buy'), document.querySelector('footer')].filter(Boolean);
-  if (!bar || !hero || !('IntersectionObserver' in window)) return;
-  let heroIn = true; const endIn = new Set();
-  const sync = () => { const on = !heroIn && endIn.size === 0; bar.classList.toggle('show', on); bar.setAttribute('aria-hidden', !on);
-    bar.querySelector('a').tabIndex = on ? 0 : -1; };
-  new IntersectionObserver(es => { heroIn = es[0].isIntersecting; sync(); }).observe(hero);
-  const io = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? endIn.add(e.target) : endIn.delete(e.target)); sync(); });
-  ends.forEach(el => io.observe(el));
-})();
-</script>
-
-<!--
-  ============================================================
-  사진 교체 안내 (빈 슬롯 목록)
-  ============================================================
-  아래 자리는 지금 비어 있습니다. 사진이 준비되면 해당 figure.slot 요소를
-  img 태그(src, alt, loading="lazy")로 바꾸면 됩니다.
-
-  1) 팀 (3장, 세로 3:4)         - 김효섭 / 고성수 / 김성민
-  2) 현장조사 (5~8장, 가로 4:3) - 캡션의 장소와 날짜를 실제 값으로 수정 필요.
-                                  지금 적힌 캡션은 예시이므로 사실과 다르면 반드시 고치세요.
-  3) 하마비 제품 (1장, 16:10)   - 실물 촬영본
-  4) 히어로 루프 영상 (선택)     - 5~10초. img 태그를 video 태그(autoplay muted loop playsinline)로 교체
-
-  아직 채우지 않은 정보
-  - 푸터 사업자 정보 (통신판매업 신고번호 포함, 온라인 판매 시 법적 필수)
-  - 문의 이메일 (현재 hanchae2623@gmail.com 은 임시)
-  - 스토어 주소 (STORE_URL 상수)
-  - 펀딩 실적 숫자 (실제 데이터 확인 전까지 넣지 않았습니다)
--->
-<script>
-/* 이미지 저장 방지: 우클릭·길게 누르기 메뉴(안드로이드)·드래그 막기 */
-(function () {
-  var sel = 'img, canvas, picture, .hero-bg, figure';
-  function block(e) { if (e.target.closest && e.target.closest(sel)) e.preventDefault(); }
-  document.addEventListener('contextmenu', block);
-  document.addEventListener('dragstart', block);
-  document.querySelectorAll('img').forEach(function (im) { im.setAttribute('draggable', 'false'); });
-})();
-</script>
+<script src="js/common.js" defer></script>
+<script src="js/stage.js" defer></script>
+<script src="js/home.js" defer></script>
 </body>
 </html>
