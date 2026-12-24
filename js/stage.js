@@ -226,7 +226,7 @@ void main(){
     constructor(root) {
       this.root = root; this.name = root.dataset.stage; this.cfg = SCENES[this.name]; this.dir = root.dataset.src;
       this.poster = root.querySelector('img'); this.yaw = this.goal = this.cfg.rest; this.lit = +(root.dataset.lit || 0); this.litGoal = this.lit;
-      this.mx = this.my = 0; this.visible = false; this.raf = 0; this.slow = 0; this.cut = 1;
+      this.mx = this.my = 0; this.visible = false; this.raf = 0; this.slow = this.calm = 0; this.cut = 1; this.fine = false;
       this.pat = { now: '', next: '', k: 0, tex: {} };
       // keys는 쓰는 각도의 원래 번호, frames와 lo·hi는 그 안에서의 순서
       const Y = this.cfg.yaws, mid = Y.indexOf(this.cfg.rest); this.keys = Y.map((_, i) => i).filter(i => !few || !((i - mid) % 2) || !i || i === Y.length - 1);
@@ -254,8 +254,7 @@ void main(){
 
     size() {
       const { gl, cv } = this; if (!gl) return; const v = this.view();
-      // 화소가 굵은 화면에서도 두 배로 그린 뒤 줄여 보여 가장자리를 고르게 한다. 420만 화소는 넘기지 않는다
-      const d = Math.min(2, Math.sqrt(4.2e6 / (v.w * v.h))) * this.cut;
+      const d = Math.min(this.fine ? 2 : devicePixelRatio || 1, 2, Math.sqrt(4.2e6 / (v.w * v.h))) * this.cut;   // 420만 화소는 넘기지 않는다
       const w = Math.max(1, Math.round(v.w * d)), h = Math.max(1, Math.round(v.h * d)); this.d = w / v.w; this.dirty = true;
       // 캔버스는 크기를 바꾸는 순간 비워지므로 바로 다시 그린다. 다음 차례로 미루면 한 번 까맣게 번쩍인다
       if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; this.draw(); }
@@ -396,13 +395,24 @@ void main(){
       const lit = go('lit', this.litGoal, this.litGoal > this.lit ? .16 : .34); if (lit) this.root.style.setProperty('--lit', clamp(this.lit, 0, 1).toFixed(3));
       const P = this.pat; if (P.next !== P.now) { P.k = Math.min(1, P.k + dt / .5); move = true; if (P.k >= 1) { P.now = P.next; P.k = 0; } }
       if (this.gl && (move || lit || this.dirty)) this.draw();
-      // 느린 기기에서는 그리는 화소를 줄인다. 많이 느릴수록 빨리 줄인다. 화면 화소보다 곱게 그리는 동안은 초당 40장 아래면
-      // 느린 것으로 보아 화면 화소까지만 줄이고, 그 뒤로는 절전 모드의 초당 30장(33ms)까지 봐준다
-      const own = Math.min(devicePixelRatio || 1, 2), over = this.d > own * 1.01;
-      if (this.gl && move && !this.filling && raw > (over ? 25 : 45)) {
-        if ((this.slow += Math.min(8, raw / 24 | 0)) >= 24 && this.d > own * .5) { this.cut *= over ? Math.max(.75, own / this.d) : .75; this.slow = 0; this.size(); }
-      } else if (this.slow) this.slow--;
+      if (this.gl && move && !this.filling) this.pace(raw); else if (this.slow) this.slow--;
       if (move || lit || this.busy) this.raf = requestAnimationFrame(n => this.tick(n)); else this.t = 0;
+    }
+
+    /* 기기가 얼마나 잘 따라오는지 보고 그리는 화소 수를 고른다.
+       화소가 굵은 화면에서는, 부드럽게 따라오는 기기일 때만 두 배로 그린 뒤 줄여 보여 윤곽을 고르게 한다(fine).
+       버거워지면 되돌리고 다시 올리지 않는다. 그래도 느리면 화소를 줄이는데, 절전 모드의 초당 30장(33ms)까지는 봐준다 */
+    pace(raw) {
+      const own = Math.min(devicePixelRatio || 1, 2);
+      if (raw <= (this.fine ? 25 : 45)) {
+        if (this.slow) this.slow--;
+        if (!this.fine && own < 2 && raw < 21 && ++this.calm > 20) { this.fine = true; this.size(); }
+        return;
+      }
+      this.slow += Math.min(8, raw / 24 | 0); if (this.slow < 24) return;   // 많이 느릴수록 빨리 알아챈다
+      this.slow = 0; this.calm = -Infinity;
+      if (this.fine) this.fine = false; else if (this.d > own * .5) this.cut *= .75; else return;
+      this.size();
     }
 
     /* 창살 무늬 바꾸기. 조각 그림은 고를 때 받는다 */
