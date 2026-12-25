@@ -3,7 +3,9 @@
 //   under : 늘어놓은 부재 바로 아래 (부재 확인)
 //   top   : 부재 머리 위의 짧은 표시 (기둥 번호)
 
-const NS = 'http://www.w3.org/2000/svg', GAP = 28, ELBOW = 12;
+import { clamp } from './math.js';
+
+const NS = 'http://www.w3.org/2000/svg', GAP = 28, TIGHT = 16, ELBOW = 12;                  // 이름표 줄 사이(px): 넉넉할 때와, 낮은 화면에서 좁힐 수 있는 데까지
 const svg = (name, attrs = {}) => { const e = document.createElementNS(NS, name); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
 
 export class Labels {
@@ -60,9 +62,9 @@ export class Labels {
       if (!list.length) continue;
       const wide = Math.max(...list.map((i) => i.w)), edge = s < 0 ? Math.max(area[0] + wide, box[0] - 26) : Math.min(area[2] - wide, box[2] + 26);
       list.sort((p, q) => p.ay - q.ay);
-      const y = list.map((i) => i.ay); const top = area[1] + 12, end = area[3] - 12;
-      for (let k = 0; k < y.length; k++) y[k] = Math.max(y[k], k ? y[k - 1] + GAP : top);
-      for (let k = y.length - 1; k >= 0; k--) y[k] = Math.min(y[k], k < y.length - 1 ? y[k + 1] - GAP : end);
+      const y = list.map((i) => i.ay); const top = area[1] + 12, end = area[3] - 12, gap = clamp((end - top) / Math.max(1, list.length - 1), TIGHT, GAP);
+      for (let k = 0; k < y.length; k++) y[k] = Math.max(y[k], k ? y[k - 1] + gap : top);
+      for (let k = y.length - 1; k >= 0; k--) y[k] = Math.min(y[k], k < y.length - 1 ? y[k + 1] - gap : end);
       list.forEach((i, k) => {
         const x = edge, f = i.fresh || dt <= 0 ? 1 : 1 - Math.exp(-dt * 13);
         if (i.fresh || i.was !== s) { i.x = x; i.y = y[k]; i.was = s; i.fresh = false; } else { i.x += (x - i.x) * f; i.y += (y[k] - i.y) * f; }

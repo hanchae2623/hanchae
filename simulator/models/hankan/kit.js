@@ -22,6 +22,7 @@ export default {
   pictures: 'img/',                                      // 3D를 열 수 없는 기기에서 보여 줄 단계 그림이 있는 곳
   files: { model: 'model.json', ao: 'ao.webp', led0: 'led0.webp', led1: 'led1.webp', ground: 'ground.webp', lattice: 'lattice.webp', grain: 'grain.webp' },
   led: [0, 0, 19],
+  cable: { part: 'base', end: [[142.6, -57, 0], [142.6, -45, 0], [142.6, -57, 7.4], [142.6, -45, 7.4]] },      // USB 단자 끝. 좁은 화면에서도 잘리지 않게 한다
   twoSided: 'roof',                                      // 뒷면까지 그릴 부재
   body: {                                                // 화면에 담을 크기. 전선은 빼고, 지붕은 박공 모양대로 잰다
     base: { min: [-63, -51.5, 0], max: [63, 51.5, 21.4] }, switch: null,
@@ -120,7 +121,8 @@ export default {
     parts: ['roof', 'ridge'],
     view: { az: -27, el: 60, at: [59], open: 1 },
     title: '지붕 열기',
-    text: '지붕은 자석으로 붙어 있어 언제든 들어 열 수 있어요. 안쪽에 보와 대공, 종장여가 드러나고 바닥에는 기단 조명이 보여요.',
+    magnet: true,                                       // 지붕이 자석으로 붙는지. false로 바꾸면 자석이라는 글과 버티고 붙는 움직임이 함께 빠진다
+    get text() { return `지붕은 ${this.magnet ? '자석으로 붙어 있어 ' : ''}언제든 들어 열 수 있어요. 안쪽에 보와 대공, 종장여가 드러나고 바닥에는 기단 조명이 보여요.`; },
     note: '종도리는 지붕 안쪽 홈에 끼워져 있어 지붕과 함께 들려요.',
     labels: [                                           // 이름표로 짚어 줄 곳: [이름, 부재, 부재 안의 자리, 세울 쪽(왼쪽 -1)]
       ['맞배지붕', 'roof', [38, -36, 82]], ['종도리', 'ridge', [-40, 0, 97]], ['종장여', 'under', [44, 0, 97]], ['대공', 'strut_l', [-37.5, -4, 90]], ['보', 'beam_l', [-37.5, -15, 83]], ['기단 조명', 'base', [-9, -4, 21], -1],

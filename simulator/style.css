@@ -11,8 +11,9 @@
   --title: 'Hanchae Title', 'MaruBuri Web', 'Nanum Myeongjo', serif;
   --body: 'Hanchae Body', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
   --latin: 'Hanchae Latin', Outfit, var(--body);
-  --head: 60px; --pad: 20px;
+  --head: 60px; --pad: 20px; --stage: clamp(240px, 54vh, 640px);       /* --stage: 휴대폰에서 모형이 차지하는 높이 */
 }
+@supports (height: 1svh) { :root { --stage: clamp(240px, 54svh, 640px); } }
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html { background: var(--paper); color-scheme: light; -webkit-text-size-adjust: 100%; }
 body { font-family: var(--body); background: var(--paper); color: var(--ink); line-height: 1.75; font-size: 16px; word-break: keep-all; overflow-wrap: break-word; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
@@ -20,6 +21,7 @@ a { color: inherit; text-decoration: none; }
 button, input { font: inherit; color: inherit; }
 button { background: none; border: 0; cursor: pointer; }
 button:disabled { cursor: default; }
+button, a, label, input { touch-action: manipulation; }      /* 단추를 빠르게 두 번 눌러도 화면이 확대되지 않게 */
 ul, ol { list-style: none; }
 b { font-weight: 600; }
 .num { font-family: var(--latin); font-variant-numeric: tabular-nums; }
@@ -45,7 +47,7 @@ b { font-weight: 600; }
 .nav { display: none; }
 
 /* ── 모형 (휴대폰에서는 위에 붙어 있고 글이 아래로 지나간다) ── */
-.stage { position: sticky; top: var(--head); z-index: 10; height: clamp(300px, 54svh, 640px); background: var(--paper); overflow: hidden; }
+.stage { position: sticky; top: var(--head); z-index: 10; height: var(--stage); background: var(--paper); overflow: hidden; }
 .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; opacity: 0; transition: opacity .5s ease; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .stage canvas:active { cursor: grabbing !important; }
 .stage canvas:focus-visible { outline-offset: -3px; }
@@ -71,7 +73,7 @@ b { font-weight: 600; }
 .labels svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .lead { fill: none; stroke: var(--soft); stroke-width: 1; opacity: .55; }
 .dot { fill: var(--ink); }
-.lab { position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 13px; line-height: 20px; color: var(--ink); animation: show .3s ease both; }
+.lab { position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 13px; line-height: 20px; color: var(--ink); text-shadow: 0 0 2px var(--paper), 0 0 3px var(--paper), 0 0 5px var(--paper); animation: show .3s ease both; }      /* 그림자: 모형이나 전선 위에 놓여도 읽히게 */
 button.lab { pointer-events: auto; padding: 3px 0; }
 .lab small { margin-left: 4px; font-size: 12px; color: var(--soft); }
 .lab.side.on, .lab.under.on { font-weight: 600; }
@@ -86,7 +88,7 @@ button.lab { pointer-events: auto; padding: 3px 0; }
 .tools button:disabled { opacity: .38; }
 
 /* ── 재생과 단계 ── */
-.dock { position: sticky; top: calc(var(--head) + clamp(300px, 54svh, 640px)); z-index: 10; display: flex; align-items: center; gap: 12px; padding: 4px var(--pad) 8px; background: var(--paper); border-bottom: 1px solid var(--line); }
+.dock { position: sticky; top: calc(var(--head) + var(--stage)); z-index: 10; display: flex; align-items: center; gap: 12px; padding: 4px var(--pad) 8px; background: var(--paper); border-bottom: 1px solid var(--line); }
 .keys { display: flex; align-items: center; }
 .keys button { width: 44px; height: 44px; display: grid; place-items: center; transition: background .2s, opacity .2s; }
 .keys button:disabled { opacity: .28; }
@@ -183,6 +185,15 @@ h1 + .text { margin-top: 18px; color: var(--soft); font-size: 17px; }
 /* 불이 켜지고 꺼지는 동안에는 글자색이 바탕보다 늦게 따라오지 않게 한다 */
 .turning :is(.tabs button, .tools button, .ico, .keys button, .names button, .btn, .nm, .uses button, .subs li) { transition: none; }
 
+/* ── 작은 휴대폰 세로: 제목과 시작 단추가 첫 화면에 들어오게 ── */
+@media (max-width: 639px) and (max-height: 600px) and (orientation: portrait) {
+  :root { --head: 52px; }
+  .panel { padding-top: 18px; }
+  h1 { font-size: 28px; } h2 { font-size: 26px; }
+  .acts { margin-top: 16px; }
+}
+@supports (height: 1svh) { @media (max-width: 639px) and (max-height: 600px) and (orientation: portrait) { :root { --stage: max(240px, 50svh); } } }
+
 /* ── 태블릿 세로 ── */
 @media (min-width: 640px) {
   :root { --pad: 32px; }
@@ -193,10 +204,10 @@ h1 + .text { margin-top: 18px; color: var(--soft); font-size: 17px; }
 }
 
 /* ── 넓은 화면: 왼쪽에 글, 오른쪽에 모형 ── */
-@media (min-width: 1000px), (min-width: 640px) and (max-height: 540px) and (orientation: landscape) {
+@media (min-width: 1000px), (min-width: 520px) and (max-height: 540px) and (orientation: landscape) {
   :root { --pad: 28px; --side: 344px; }
   body { overflow: hidden; }
-  .app { position: relative; height: calc(100svh - var(--head)); overflow: hidden; }
+  .app { position: relative; height: calc(100vh - var(--head)); height: calc(100svh - var(--head)); overflow: hidden; }
   .stage { position: absolute; inset: 0; height: auto; z-index: 0; }
   .panel { position: absolute; z-index: 5; left: 0; top: 0; bottom: 0; width: calc(var(--side) + var(--pad)); padding: 0 0 0 var(--pad); display: flex; flex-direction: column; }
   /* 모형을 크게 확대해도 글과 단추가 읽히도록 양쪽 가장자리를 종이색으로 덮는다 */
@@ -264,18 +275,22 @@ h1 + .text { margin-top: 18px; color: var(--soft); font-size: 17px; }
   .subs { margin-top: 8px; } .subs li { padding: 5px 0; } .subs p { font-size: 14px; line-height: 1.55; } .subs .num { line-height: 1.5; }
   .lab.under { font-size: 12.5px; line-height: 15px; padding: 0; margin-top: -2px; } .lab.under small { font-size: 12px; }
 }
-@media (min-width: 640px) and (max-width: 999px) and (max-height: 540px) and (orientation: landscape) {
-  :root { --head: 48px; --pad: 18px; --side: 280px; }
-  h1 { font-size: 28px; } h2 { font-size: 24px; }
+/* 가로로 든 휴대폰 */
+@media (min-width: 520px) and (max-width: 999px) and (max-height: 540px) and (orientation: landscape) {
+  :root { --head: 44px; --pad: 18px; --side: clamp(212px, 36vw, 290px); }
+  .brandmark .kr { font-size: 21px; } .brandmark img { height: 21px; }
+  h1 { font-size: 26px; } h1 br { display: none; } h2 { font-size: 23px; }
+  .count { font-size: 13px; line-height: 1.4; margin-bottom: 1px; }
   .subs p { font-size: 14px; line-height: 1.6; } .subs li { padding: 6px 0; }
-  .page { padding-top: 14px; display: flex; flex-direction: column; }
-  .page > .acts { order: 1; } .page > .note, .page > .cap, .page > .uses, .page > .link { order: 2; align-self: flex-start; }      /* 낮은 화면에서는 단추가 설명보다 먼저 보이게 */
+  .page, [data-mode=intro] .page { padding: 10px 4px 18px 0; display: flex; flex-direction: column; -webkit-mask-image: linear-gradient(#000 calc(100% - 12px), transparent); mask-image: linear-gradient(#000 calc(100% - 12px), transparent); }
+  .page > .acts { order: 1; } .page > .note, .page > .cap, .page > .uses, .page > .link, [data-mode=intro] .page > .text { order: 2; align-self: flex-start; }      /* 낮은 화면에서는 단추가 설명보다 먼저 보이게 */
   .text, h1 + .text, .note { font-size: 14px; line-height: 1.6; margin-top: 8px; }
-  .acts { margin-top: 12px; } .btn { min-height: 44px; padding: 8px 16px; font-size: 14px; }
+  .acts { margin-top: 10px; flex: none; gap: 8px; } .btn { min-height: 44px; padding: 6px 13px; font-size: 14px; }
   .lattice { padding-top: 8px; } .lattice legend, .mean { display: none; } .doors { padding: 0 0 8px; } .door { max-width: 24px; } .nm { font-size: 13px; }
-  .tools { top: calc(50% - 32px); right: 4px; } .tools button { width: 64px; height: 48px; font-size: 13px; gap: 0; } .tools .ico { padding: 2px 6px; }
+  .tools { top: 2px; bottom: 56px; right: 4px; transform: none; justify-content: space-evenly; gap: 0; } .tools button { width: 64px; height: auto; flex: 0 1 50px; min-height: 0; font-size: 13px; gap: 0; } .tools .ico { padding: 1px 6px; }
   .dock { height: 54px; padding: 0; } .names { display: none; } .line { height: 44px; } .keys .main { width: 44px; height: 44px; margin: 0; }
-  .tell { bottom: 56px; right: 80px; font-size: 13px; }
+  .tell { bottom: 54px; right: 74px; font-size: 13px; min-height: 20px; }
+  .lab { font-size: 13px; line-height: 18px; } .lab small { font-size: 12px; } button.lab { padding: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

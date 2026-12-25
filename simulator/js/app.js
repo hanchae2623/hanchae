@@ -6,7 +6,7 @@ import { Stage } from './stage.js';
 import { Director } from './timeline.js';
 import { Orbit } from './orbit.js';
 import { Labels } from './labels.js';
-import { Rig, Spring, fit, blend, corners, basis } from './view.js';
+import { Rig, Spring, fit, tuck, blend, corners, basis } from './view.js';
 import { UI } from './ui.js';
 import { clamp, lerp, ease, mat, rad, smooth, vec } from './math.js';
 
@@ -16,6 +16,8 @@ let plain = false;                                       // 3D를 열 수 없는
 const calm = { get matches() { return plain || motion.matches; } };
 const mix = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
 const CODES = ['e', 'r', 'l', 'd'];
+/** 지붕 자석: 붙은 채 버티는 거리(px)와 그동안 들리는 만큼, 툭 떨어진 직후의 높이, 이보다 가까우면 스스로 끌려가 붙는 높이 */
+const MAGNET = { hold: 20, strain: 0.05, off: 0.16, pull: 0.2 };
 
 /** 낮(불 끔)과 밤(불 켬)의 바탕과 글자색 */
 const TONE = {
@@ -23,12 +25,12 @@ const TONE = {
 };
 
 const S = {
-  tab: kits[0].id, mode: 'intro', look: null, back: null, t: 0, play: false, until: 0, glide: null, scrub: null, lampBy: null, ink: false, sel: null, hover: null, spread: 1, touched: false,
+  tab: kits[0].id, mode: 'intro', look: null, back: null, t: 0, play: false, until: 0, glide: null, scrub: null, lampBy: null, ink: false, sel: null, hover: null, spread: 1, touched: false, lift: null, pulled: false, clack: 1,
   lat: { id: 'wanja', from: 'wanja', to: 'wanja', show: 'wanja', mix: 1, grow: 1, u: 1 }, pulse: 1, opening: null,
 };
 const V = { ex: new Spring(0, 0.5), open: new Spring(0, 0.62), lamp: new Spring(0, 0.5), ink: new Spring(0, 0.4), ghost: new Spring(1, 0.3) };
 const glow = new Map();
-let kit, model, stage, director, orbit, labels, ui, rig, points = new Map(), kindOf = {}, W = 0, H = 0, free = [0, 0, 1, 1], wide = true, dirty = true, raf = 0, last = 0, scale = 1, cost = 16, eased = 0, hoverAt = null;
+let kit, model, stage, director, orbit, labels, ui, rig, points = new Map(), tails = new Map(), kindOf = {}, W = 0, H = 0, free = [0, 0, 1, 1], wide = true, dirty = true, raf = 0, last = 0, scale = 1, cost = 16, eased = 0, hoverAt = null;
 
 // ── 지금 ──────────────────────────────────────────────────────
 const end = () => kit.steps.at(-1).at[1];
@@ -37,14 +39,14 @@ const aim = () => S.glide?.to ?? S.scrub ?? S.t;
 const stepAt = (t) => { const i = kit.steps.findIndex((s) => t < s.at[1]); return i < 0 ? kit.steps.length - 1 : i; };
 const partAt = (s, t) => { if (!s.parts) return 0; const i = s.parts.findIndex((p) => t < p.at[1]); return i < 0 ? s.parts.length - 1 : i; };
 const lampOn = () => S.lampBy ?? (S.mode === 'build' && S.t >= kit.lampAt);
-const shot = () => { const t = aim(), n = stepAt(t); return { tab: S.tab, soon: S.tab === kit.id ? null : kits.find((k) => k.id === S.tab), mode: S.mode, look: S.look, step: n, part: partAt(kit.steps[n], t), ended: t >= end() - 0.02, playing: S.play || !!S.glide?.then, lamp: lampOn(), ink: S.ink, moved: !S.opening && (orbit?.moved ?? false), sel: S.sel, hover: S.hover, lattice: S.lat.id, spread: S.spread, touched: S.touched, t: S.t, dragging: S.scrub !== null }; };
+const shot = () => { const t = aim(), n = stepAt(t); return { tab: S.tab, soon: S.tab === kit.id ? null : kits.find((k) => k.id === S.tab), mode: S.mode, look: S.look, step: n, part: partAt(kit.steps[n], t), ended: t >= end() - 0.02, playing: S.play || !!S.glide?.then, lamp: lampOn(), ink: S.ink, moved: !S.opening && (orbit?.moved ?? false), sel: S.sel, hover: S.hover, lattice: S.lat.id, spread: S.spread, touched: S.touched, pulled: S.pulled, lifting: !!S.lift, t: S.t, dragging: S.scrub !== null }; };
 
 // ── 할 수 있는 일 ─────────────────────────────────────────────────
 function glideTo(to, then = null, time = null) {
   const from = S.t; if (calm.matches) { S.t = to; S.glide = null; then?.(); return; }
   S.glide = { from, to, u: 0, then, time: time ?? clamp(0.3 + Math.abs(to - from) * 0.02, 0.35, 1.15) };
 }
-function leave() { S.look = null; S.back = null; S.sel = null; S.scrub = null; S.opening = null; orbit?.home(); }
+function leave() { S.look = null; S.back = null; S.sel = null; S.scrub = null; S.opening = null; S.lift = null; orbit?.home(); }
 const act = {
   /** n단계를 처음부터 보여 주고 끝에서 멈춘다 */
   step(n) {
@@ -66,7 +68,7 @@ const act = {
   scrub(t) { if (plain) return act.step(stepAt(t)); S.mode = 'build'; if (S.look) leave(); S.glide = null; S.play = false; S.lampBy = null; S.opening = null; S.free = false; S.scrub = Math.min(t, end()); changed(); },
   release() { S.free = true; wake(); },
   look(name) {
-    if (S.tab !== kit.id) act.tab(kit.id); S.opening = null; S.play = false; S.scrub = null;
+    if (S.tab !== kit.id) act.tab(kit.id); S.opening = null; S.play = false; S.scrub = null; S.lift = null;
     if (S.look === name || !name) { const b = S.back; S.look = null; S.back = null; S.sel = null; S.glide = null; if (b && b.t < kit.done) glideTo(b.t); } else { if (!S.look) { S.back = { t: aim() }; } S.glide = null; S.look = name; S.sel = null; if (S.t < kit.done) glideTo(kit.done); }
     orbit?.home(); changed();
   },
@@ -87,7 +89,7 @@ const act = {
   select(kind) { S.sel = S.sel === kind ? null : kind; changed(); },
   tab(id) {
     if (id !== kit.id && kits.find((k) => k.id === id).load) { location.hash = `kit=${id}`; return location.reload(); }      // 다른 집은 새로 불러온다
-    S.tab = id; if (id !== kit.id) { S.play = false; S.glide = null; S.sel = null; } changed();
+    S.tab = id; if (id !== kit.id) { S.play = false; S.glide = null; S.sel = null; S.lift = null; } changed();
   },
 };
 function changed() { ui.update(shot()); if (plain) picture(); wake(); }
@@ -105,12 +107,13 @@ function layout() {
 }
 const roomy = () => free[2] - free[0] > 520;
 /** 이름표가 설 자리를 뺀, 모형이 들어갈 자리 */
-function room() {
-  const side = S.look === 'explode' ? (roomy() ? 118 : 66) : S.look === 'open' ? (roomy() ? 96 : 60) : S.mode === 'build' && roomy() && stepAt(aim()) > 0 ? 84 : roomy() ? 26 : 4;
-  const pad = S.look ? 12 : S.mode === 'build' && stepAt(aim()) === 0 && roomy() ? 24 : 14; return [free[0] + side, free[1] + pad, free[2] - side, free[3] - pad];
+function room(look) {
+  const side = look === 'explode' ? (roomy() ? 118 : 66) : look === 'open' ? (roomy() ? 96 : 60) : S.mode === 'build' && roomy() && stepAt(aim()) > 0 ? 84 : roomy() ? 26 : 4;
+  const pad = look ? 12 : S.mode === 'build' && stepAt(aim()) === 0 && roomy() ? 24 : 14; return [free[0] + side, free[1] + pad, free[2] - side, free[3] - pad];
 }
 
 // ── 카메라 ─────────────────────────────────────────────────────
+const viewAt = (t) => { const s = kit.steps[stepAt(t)]; return s.parts ? s.parts[partAt(s, t)].view : s.then && t >= s.then[0] ? s.then[1] : s.view; };
 function pointsOf(view, ex = view.explode ?? 0) {
   const seen = points.get(view) ?? points.set(view, {}).get(view); if (seen[ex]) return seen[ex]; const out = (seen[ex] = []);
   for (const t of view.at) for (const p of director.evaluate(t, { explode: ex, open: view.open ?? 0, press: 0 })) {
@@ -119,13 +122,17 @@ function pointsOf(view, ex = view.explode ?? 0) {
   }
   return out;
 }
+/** 전선 끝이 놓이는 자리들 (기단이 보이는 때만) */
+function tailOf(view) {
+  if (!tails.has(view)) tails.set(view, !kit.cable ? [] : view.at.flatMap((t) => { const p = director.evaluate(t, { explode: 0, open: 0, press: 0 }).find((q) => q.id === kit.cable.part); return p.alpha > 0.5 ? kit.cable.end.map((c) => mat.point(p.m, c)) : []; }));
+  return tails.get(view);
+}
 function goal() {
-  const put = (v, ex) => fit(pointsOf(v, ex), v.az, v.el, W, H, room());
+  const put = (v, ex, look = S.look) => { const r = room(look), body = pointsOf(v, ex), c = fit(body, v.az, v.el, W, H, r); return wide || look || v.cable ? c : tuck(c, body, tailOf(v), W, H, r); };
   if (S.opening) return blend(put(kit.hero), { ...put(kit.exploded, 1), az: kit.hero.az, el: kit.hero.el }, V.ex.v);
   if (S.look === 'explode') return blend(put(kit.exploded, 0), put(kit.exploded, 1), S.spread);
-  if (S.look === 'open') return put(kit.open.view);
-  if (S.mode === 'intro') return put(kit.hero);
-  const t = aim(), s = kit.steps[stepAt(t)]; if (s.parts) return put(s.parts[partAt(s, t)].view); return put(s.then && t >= s.then[0] ? s.then[1] : s.view);
+  if (S.lift) return blend(put(S.look || S.mode === 'intro' ? kit.hero : viewAt(aim()), undefined, null), put(kit.open.view, undefined, 'open'), smooth(V.open.v));   // 지붕을 드는 만큼 위로 올라가 안을 들여다본다
+  return put(S.look === 'open' ? kit.open.view : S.mode === 'intro' ? kit.hero : viewAt(aim()));
 }
 
 // ── 이름표 ─────────────────────────────────────────────────────
@@ -166,8 +173,9 @@ function advance(dt) {
     V.ex.snap(0.72 * (1 - ease.inOut(a))); V.ink.snap(1 - smooth(b)); if (!orbit.held) orbit.az = -46 * (1 - ease.out(clamp(o.u / 3))); on = true;
     if (o.u > 3.05) { S.opening = null; orbit.az = 0; dirty = true; }
   } else { V.ex.to = S.look === 'explode' ? S.spread : 0; V.ink.to = S.ink ? 1 : 0; }
-  V.open.to = S.look === 'open' ? 1 : 0; V.lamp.to = lampOn() && S.tab === kit.id ? 1 : 0; V.ghost.to = S.tab === kit.id ? 1 : 0;
-  for (const s of Object.values(V)) { if (calm.matches && s.v !== s.to) { s.snap(); on = true; } if (s.step(dt)) on = true; }
+  V.open.to = S.lift ? S.lift.o : S.look === 'open' ? 1 : 0; V.open.time = S.lift ? 0.1 : 0.62; V.lamp.to = lampOn() && S.tab === kit.id ? 1 : 0; V.ghost.to = S.tab === kit.id ? 1 : 0;
+  if (S.clack < 1) { S.clack = Math.min(1, S.clack + dt / 0.2); on = true; }
+  for (const s of Object.values(V)) { if (calm.matches && s.v !== s.to) { s.snap(); on = true; } if ((s === V.open && tug(dt)) || s.step(dt)) on = true; }
 
   const L = S.lat;
   if (L.u < 1) { L.u = Math.min(1, L.u + dt / 0.95); L.mix = smooth(clamp((L.u - 0.12) / 0.6)); if (L.u < 0.4) L.grow = Math.min(L.grow, 1 - ease.inOut(L.u / 0.4)); else { L.show = L.to; L.grow = ease.out((L.u - 0.4) / 0.6); } if (L.u >= 1) Object.assign(L, { from: L.id, to: L.id, show: L.id, mix: 1, grow: 1 }); on = true; }
@@ -188,7 +196,7 @@ function tone(n) {
 let toned = -1;
 function frame() {
   const n = V.lamp.v, auto = S.mode === 'build' && !S.look ? clamp(1 - Math.abs(S.t - kit.lampAt + 0.05) / 0.28) : 0, L = S.lat;
-  const parts = director.evaluate(S.t, { explode: V.ex.v, open: V.open.v, press: Math.max(smooth(auto), Math.sin(Math.PI * S.pulse)) }), by = director.byId;
+  const parts = director.evaluate(S.t, { explode: V.ex.v, open: V.open.v + (S.clack < 1 ? 0.06 * Math.sin(Math.PI * S.clack) * (1 - S.clack) : 0), press: Math.max(smooth(auto), Math.sin(Math.PI * S.pulse)) }), by = director.byId;
   for (const p of parts) { p.glow = glow.get(kindOf[p.id]) ?? 0; p.alpha *= V.ghost.v; }
   if (toned !== n) { toned = n; tone(n); }
   return {
@@ -217,12 +225,37 @@ function tick(now) {
 let busy = false, drawn = null;
 function wake() { dirty = true; if (!raf && stage) { if (performance.now() - last > 100) last = performance.now() - 16; raf = requestAnimationFrame(tick); } }
 
+// ── 손으로 지붕 들기 ───────────────────────────────────────────────
+// 다 지은 집의 지붕을 잡아 위로 끌면 들리고, 열린 지붕을 잡아 아래로 끌면 닫힌다. 그 밖의 끌기는 모두 돌리기다.
+// 자석(kit.open.magnet)이면 처음에는 붙은 채 버티다가 툭 떨어지고, 가까이 오면 스스로 빨라지며 착 붙는다.
+const buzz = (ms) => { if (!calm.matches) navigator.vibrate?.(ms); };
+function take(x, y, dx, dy) {
+  const shut = S.look !== 'open', along = shut ? -dy : dy;                                             // 지금 움직일 수 있는 쪽으로 끈 만큼
+  if (S.tab !== kit.id || S.look === 'explode' || S.glide || S.play || S.t < kit.done || V.ex.v > 0.05 || along < Math.abs(dx) * 1.2) return false;
+  if (!kit.open.parts.includes(stage.pick(x, y, director.parts))) return false; S.lift = { shut, o: V.open.v, off: !shut || !kit.open.magnet }; ui.update(shot()); return true;
+}
+function pull(dy) {
+  const L = S.lift, M = MAGNET, reach = clamp(H * 0.34, 110, 230); if (!L) return; const along = L.shut ? -dy : dy;
+  if (!L.off && along < M.hold) L.o = (M.strain * Math.max(0, along)) / M.hold;
+  else { if (!L.off) { L.off = true; buzz(8); } L.o = clamp(!L.shut ? 1 - along / reach : kit.open.magnet ? M.off + (along - M.hold) / reach : along / reach); if (kit.open.magnet && L.o < (L.shut ? 0.1 : M.pull)) return drop(); }
+  wake();
+}
+function drop() {
+  const L = S.lift; S.lift = null; if (!L) return; const open = L.o > (L.shut ? 0.32 : 0.68); if (open !== L.shut) return changed();     // 조금만 움직였으면 제자리로
+  S.pulled = true; act.look('open');
+}
+/** 닫히던 지붕이 자석에 끌려가 붙는 마지막 토막. 여기서 움직였으면 true */
+function tug(dt) {
+  const o = V.open; if (!kit.open.magnet || calm.matches || S.lift || o.to > 0 || o.v <= 0 || o.v > MAGNET.pull) return false;
+  o.s = Math.min(o.s, -0.3) - 12 * dt; o.v += o.s * dt; if (o.v <= 0) { o.v = o.s = 0; S.clack = 0; buzz(12); } return true;
+}
+
 // ── 손과 자판 ────────────────────────────────────────────────────
 function hands() {
   orbit = new Orbit($('view'), {
     change: wake, grab: () => { S.opening = null; if (!S.touched) { S.touched = true; } ui.update(shot()); wake(); },
     tap: (x, y) => { if (S.tab !== kit.id) return; const id = stage.pick(x, y, director.parts), k = id ? kindOf[id] : null; S.sel = k === S.sel ? null : k; if (matchMedia('(hover: none)').matches) S.hover = null; changed(); },
-    hover: (x, y) => { hoverAt = [S.tab === kit.id ? x : null, y]; if (!raf) raf = requestAnimationFrame(tick); },
+    hover: (x, y) => { hoverAt = [S.tab === kit.id ? x : null, y]; if (!raf) raf = requestAnimationFrame(tick); }, take, pull, drop,
   });
   $('view').addEventListener('keydown', (e) => {
     const d = { ArrowLeft: [9, 0], ArrowRight: [-9, 0], ArrowUp: [0, 6], ArrowDown: [0, -6] }[e.key]; if (d) { e.preventDefault(); e.stopPropagation(); orbit.nudge(...d); }

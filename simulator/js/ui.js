@@ -138,8 +138,10 @@ export class UI {
 
   /** 짚은 부재의 설명, 없으면 조작 안내 */
   tell(s) {
-    const k = this.kind[s.hover ?? s.sel], key = k ? `${k.id}${s.sel === k.id}` : `hint.${s.mode}.${s.look}.${s.touched}`; if (key === this.told) return; this.told = key;
-    const hint = s.soon ? '' : this.plain ? '이 기기에서는 3D 화면을 열 수 없어 그림으로 보여 드려요.' : s.touched ? '' : matchMedia('(pointer: coarse)').matches ? '한 손가락으로 돌리고 두 손가락으로 확대해요. 부재를 누르면 이름이 나와요.' : '끌어서 돌리고 휠로 확대해요. 부재를 누르면 이름이 나와요.';
+    const k = this.kind[s.hover ?? s.sel], built = !s.look && (s.mode === 'intro' || s.ended), key = k ? `${k.id}${s.sel === k.id}` : `hint.${s.look}.${built}.${s.touched}.${s.pulled}.${s.lifting}`; if (key === this.told) return; this.told = key;
+    const turn = s.touched ? '' : matchMedia('(pointer: coarse)').matches ? '한 손가락으로 돌리고 두 손가락으로 확대해요.' : '끌어서 돌리고 휠로 확대해요.';      // 한 번이라도 만졌으면 거둔다
+    const more = s.look === 'open' ? (s.pulled ? '' : '지붕을 잡아 아래로 끌면 닫혀요.') : built ? (s.pulled ? '' : '지붕을 잡아 위로 끌면 열려요.') : s.look || s.touched ? '' : '부재를 누르면 이름이 나와요.';
+    const hint = s.soon || s.lifting ? '' : this.plain ? '이 기기에서는 3D 화면을 열 수 없어 그림으로 보여 드려요.' : s.look === 'open' ? more : `${turn} ${more}`.trim();
     $('tell').replaceChildren(...(k ? [h('b', null, k.name, h('small', null, `${k.count}개`)), h('span', null, k.about), s.sel === k.id && !(s.mode === 'build' && !s.look && s.step === k.step) && h('button.link', { type: 'button', onclick: () => this.act.step(k.step) }, `${k.step}단계 보기`)].filter(Boolean) : [h('span', null, hint)]));
   }
 

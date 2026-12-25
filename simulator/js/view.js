@@ -48,6 +48,15 @@ export function fit(points, az, el, W, H, free) {
   };
 }
 
+/** 본체를 꽉 차게 맞춘 뒤, 옆으로 나온 전선 끝이 화면에서 잘리면 반대쪽에 남은 자리만큼만 비켜 세운다 (집 크기는 그대로) */
+export function tuck(cam, body, tail, W, H, free) {
+  const { x, z } = basis(cam.az, cam.el), k = H / (2 * Math.tan(rad(FOV) / 2)), mid = ((cam.shift[0] + 1) * W) / 2;
+  const span = (points) => { const u = points.map((p) => { const q = vec.sub(p, cam.target); return mid + (vec.dot(q, x) * k) / (cam.dist - vec.dot(q, z)); }); return [Math.min(...u), Math.max(...u)]; };
+  if (!tail.length) return cam; const [l, r] = span(body), [a, b] = span(tail), edge = 8;
+  const move = b > W - edge ? -Math.min(b - W + edge, Math.max(0, l - free[0])) : a < edge ? Math.min(edge - a, Math.max(0, free[2] - r)) : 0;
+  return move ? { ...cam, shift: [cam.shift[0] + (2 * move) / W, cam.shift[1]] } : cam;
+}
+
 export const blend = (a, b, t) => ({ az: lerp(a.az, b.az, t), el: lerp(a.el, b.el, t), dist: lerp(a.dist, b.dist, t), shift: [0, 1].map((i) => lerp(a.shift[i], b.shift[i], t)), target: vec.lerp(a.target, b.target, t) });
 
 /** 정해진 시점으로 부드럽게 옮겨 가는 카메라. 사용자가 돌린 만큼은 orbit에서 받아 얹는다. */
