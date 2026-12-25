@@ -176,6 +176,8 @@ section { padding: 140px 0; }
     background: var(--paper); border-bottom: 1px solid var(--line);
     opacity: 0; visibility: hidden; transform: translateY(-10px);
     transition: opacity .22s ease, transform .22s ease, visibility 0s .22s;
+    max-height: calc(100vh - var(--header-h)); max-height: calc(100dvh - var(--header-h));   /* 작은 휴대폰에서도 마지막 항목까지 굴려 볼 수 있게 */
+    overflow-y: auto; overscroll-behavior: contain;
   }
   .nav.open {
     opacity: 1; visibility: visible; transform: none;
