@@ -215,7 +215,7 @@ function tick(now) {
     drawn = frame(); orbit.mm = (2 * Math.tan(rad(drawn.camera.fov) / 2) * drawn.camera.dist) / H; stage.render(drawn, !live);
   }
   if (live) { ui.time(shot()); name(); }
-  if (live || busy) busy = labels.place({ project: (p) => stage.project(p), box: screenBox(model.order, S.mode === 'build' && !S.look && S.t >= kit.done), area: [free[0] + 4, free[1] - 6, free[2] - 4, free[3] + 6], dt });
+  if (live || busy) busy = labels.place({ project: (p) => stage.project(p), box: screenBox(model.order, S.mode === 'build' && !S.look && S.t >= kit.done), area: [free[0] + 4, free[1] - 6, free[2] - 4, free[3] + 6], dt, home: !orbit.moved });
   if (hoverAt && !moving) {
     const id = hoverAt[0] === null ? null : stage.pick(...hoverAt, drawn.parts), k = id ? kindOf[id] : null; hoverAt = null;
     if (k !== S.hover) { S.hover = k; $('view').style.cursor = k ? 'pointer' : ''; ui.update(shot()); dirty = true; }
