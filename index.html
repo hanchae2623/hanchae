@@ -302,6 +302,26 @@ section { padding: 140px 0; }
 .hero p.sub { color: var(--d-dim); font-size: 17px; max-width: 26em; margin-top: 22px; }
 .hero .acts { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 32px; }
 
+/* 창살 운세로 가는 작은 창. 집의 불처럼 다가가면 켜지고 멀어지면 꺼진다. 손가락으로 쓰는 화면에서는 늘 켜 둔다 */
+.hero-luck {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-left: 12px; align-self: center;
+  color: var(--d-text); font-size: 15px; white-space: nowrap;
+  text-decoration: underline; text-decoration-color: rgba(240,237,230,.42); text-decoration-thickness: 1px; text-underline-offset: 6px;
+  transition: text-decoration-color .25s;
+}
+.hero-luck svg { width: 24px; height: 22px; flex: none; transition: filter .4s; }
+.hero-luck .pane { fill: #F3BD6B; fill-opacity: 0; transition: fill-opacity .4s; }
+.hero-luck .bar { fill: none; stroke: var(--d-dim); stroke-width: 1.2; transition: stroke .4s; }
+.hero-luck:hover, .hero-luck:focus-visible { text-decoration-color: currentColor; }
+.hero-luck:hover svg, .hero-luck:focus-visible svg { filter: drop-shadow(0 0 7px rgba(243,189,107,.6)); }
+.hero-luck:hover .pane, .hero-luck:focus-visible .pane { fill-opacity: 1; }
+.hero-luck:hover .bar, .hero-luck:focus-visible .bar { stroke: #3A2413; }
+@media (max-width: 920px) { .hero-luck { margin-left: 0; } }   /* 단추 아래 줄로 내려가도 왼쪽 선이 맞게 */
+@media (hover: none) {
+  .hero-luck svg { filter: drop-shadow(0 0 7px rgba(243,189,107,.45)); }
+  .hero-luck .pane { fill-opacity: 1; } .hero-luck .bar { stroke: #3A2413; }
+}
+
 /* 집 옆에 붙은 전시 이름표 */
 .hero-label { display: block; padding: 2px 0 2px 20px; border-left: 1px solid rgba(240,237,230,.42); font-size: 15px; line-height: 1.65; color: var(--d-dim); }
 .hero-label b { display: block; font-family: var(--font-title); font-weight: 600; font-size: 23px; line-height: 1.4; color: var(--d-text); }
@@ -333,10 +353,17 @@ section { padding: 140px 0; }
 @media (min-width: 821px) and (max-height: 680px) and (min-aspect-ratio: 1/1) {
   .hero .stage { --s: max(130px, var(--vh) * 30); --cy: calc(var(--s) * .76 + 12px); }
 }
+/* 낮고 아주 넓은 창에서는 사진이 오른쪽 끝에도 닿지 않는다 */
+@media (min-width: 821px) and (max-height: 680px) and (min-aspect-ratio: 12/5) {
+  .hero .stage .pic {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 100px, #000 calc(100% - 100px), transparent), linear-gradient(0deg, transparent, #000 100px);
+    mask-image: linear-gradient(90deg, transparent, #000 100px, #000 calc(100% - 100px), transparent), linear-gradient(0deg, transparent, #000 100px);
+  }
+}
 @media (max-width: 820px), (max-aspect-ratio: 1/1) {
   .hero { padding-bottom: 30px; }
-  /* 집은 글이 차지하고 남은 높이에 맞춘다 */
-  .hero .stage { --x0: -2.2; --y1: 1.6; --w: 4.4; --h: 3.95; --cx: 50%; --cy: calc((100% - 500px) / 2 - 22px); --s: max(170px, min(42vw, (var(--vh) * 100 - 616px) * .6)); }
+  /* 집은 글이 차지하고 남은 높이에 맞춘다. 다만 사진이 화면 폭보다 좁아지지는 않게 한다(40.5vw, 23vw) */
+  .hero .stage { --x0: -2.2; --y1: 1.6; --w: 4.4; --h: 3.95; --cx: 50%; --cy: calc((100% - 500px) / 2 - 22px); --s: max(170px, 23vw, min(42vw, (var(--vh) * 100 - 616px) * .6)); }
   .hero::before { background: linear-gradient(0deg, var(--night) 0%, rgba(13,12,11,.93) 210px, rgba(13,12,11,.55) 330px, rgba(13,12,11,0) 440px); }
   .hero .wrap { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .hero h1 { font-size: clamp(31px, 7.4vw, 60px); }
@@ -349,11 +376,13 @@ section { padding: 140px 0; }
   .hero-cue { display: none; }
 }
 @media (max-width: 560px) {
-  .hero { min-height: max(calc(var(--vh) * 100 - var(--header-h) - 44px), 530px); }
-  .hero .stage { --x0: -1.25; --w: 2.5; --cy: calc((100% - 322px) / 2 + 6px); --s: clamp(150px, (var(--vh) * 100 - 426px) * .7, 56vw); }
+  .hero { min-height: max(calc(var(--vh) * 100 - var(--header-h) - 44px), 556px); padding-bottom: 12px; }
+  .hero .stage { --x0: -1.25; --w: 2.5; --cy: calc((100% - 348px) / 2 + 6px); --s: max(150px, 40.5vw, min((var(--vh) * 100 - 452px) * .7, 56vw, 260px)); }
+  .hero::before { background: linear-gradient(0deg, var(--night) 0%, rgba(13,12,11,.93) 236px, rgba(13,12,11,.55) 356px, rgba(13,12,11,0) 466px); }
   .hero p.sub { display: none; }
   .hero .acts { display: grid; grid-template-columns: 1.15fr .85fr 1.35fr; gap: 8px; }
   .hero .acts .btn { padding: 14px 4px; }
+  .hero-luck { grid-column: 1 / -1; justify-self: start; margin: -8px 0 0; }
 }
 
 @keyframes heroIn { from { opacity: 0; transform: translateY(18px); } }
@@ -1025,7 +1054,7 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
       <a href="#product">제품</a>
       <a href="#brand">브랜드</a>
       <a href="#heritage">국가유산</a>
-      <a href="changsal/">창살 운세</a>
+      <a href="changsal/">오늘의 창살 운세</a>
       <a href="#trust">팀·연혁</a>
       <a href="#record">수상·행사</a>
       <a href="#journal">기록</a>
@@ -1072,11 +1101,12 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
           <a href="#product" class="btn btn-fill">볕채 보기</a>
           <a href="https://smartstore.naver.com/hanok_hanchae/products/13751114099" class="btn btn-line" target="_blank" rel="noopener">스토어</a>
           <a href="#trust" class="btn btn-line">만드는 사람들</a>
+          <a href="changsal/" class="hero-luck"><svg viewBox="0 0 24 22" aria-hidden="true"><path class="pane" d="M2 2h9v18H2zM13 2h9v18h-9z"/><path class="bar" d="M2 2h9v18H2zM13 2h9v18h-9zM2 8h9M2 14h9M13 8h9M13 14h9M6.5 2v6M6.5 14v6M17.5 2v6M17.5 14v6"/></svg>오늘의 창살 운세</a>
         </div>
       </div>
       <a class="hero-label" href="byeotchae-hankan/">
         <b>볕채 한칸</b>한옥 무드등 조립 키트, 약 15분
-        <span class="hl-price"><strong data-price="now">34,000원</strong><span data-price="note">연말 행사가, 12월 31일까지</span></span>
+        <span class="hl-price"><strong data-price="now">34,000원</strong><span data-price="note">신년 행사가, 12월 31일까지</span></span>
         <small>설계 도면 그대로 그린 3D 장면, 배경은 AI 연출</small>
       </a>
     </div>
@@ -1142,7 +1172,7 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
         </div>
         <div class="buybox">
           <p class="bb-name">볕채 한칸 <span>한옥 무드등 조립 키트</span></p>
-          <p class="bb-price"><b data-price="now">34,000원</b> <span data-price="note">연말 행사가, 12월 31일까지</span></p>
+          <p class="bb-price"><b data-price="now">34,000원</b> <span data-price="note">신년 행사가, 12월 31일까지</span></p>
           <p class="bb-sub" data-price="after">행사가 끝나면 39,000원입니다.</p>
           <div class="acts">
             <a class="btn btn-fill" href="https://smartstore.naver.com/hanok_hanchae/products/13751114099" target="_blank" rel="noopener">스마트스토어에서 구매</a>
@@ -1794,7 +1824,7 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
           <img src="images/byeotchae-hankan/hero-wanja-lit.jpg" width="1000" height="1000" loading="lazy" decoding="async" alt="불을 켠 볕채 한칸 완자살">
           <h3>볕채 한칸</h3>
           <p>못과 접착제 없이 15분이면 짓는 한옥 무드등. 문창살 다섯 무늬 중 하나를 고릅니다.</p>
-          <p class="s-price"><b data-price="now">34,000원</b><span data-price="note">연말 행사가, 12월 31일까지</span></p>
+          <p class="s-price"><b data-price="now">34,000원</b><span data-price="note">신년 행사가, 12월 31일까지</span></p>
           <a class="btn btn-fill" href="https://smartstore.naver.com/hanok_hanchae/products/13751114099" target="_blank" rel="noopener">스마트스토어에서 구매</a>
         </li>
         <li>
@@ -1816,7 +1846,7 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
 
   <!-- 휴대폰 아래 구매 바: 첫 화면을 지나면 나타나고, 구매 구간과 푸터가 보이면 숨습니다 -->
   <div class="buybar" id="buybar" inert>
-    <span><b>볕채 한칸 <span data-price="now">34,000원</span></b><span data-price="note">연말 행사가, 12월 31일까지</span></span>
+    <span><b>볕채 한칸 <span data-price="now">34,000원</span></b><span data-price="note">신년 행사가, 12월 31일까지</span></span>
     <a class="btn btn-fill" href="https://smartstore.naver.com/hanok_hanchae/products/13751114099" target="_blank" rel="noopener">구매하기</a>
   </div>
 </main>
