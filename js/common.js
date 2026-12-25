@@ -53,6 +53,23 @@
   nav.addEventListener('click', e => { if (e.target.closest('a')) setNav(false); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { setNav(false); btn.focus(); } });
 
+  /* --- 묶은 메뉴(홈의 '한채 이야기', 볕채 한칸 쪽의 '볕채 한칸') ---------
+     넓은 화면: 마우스는 올리면, 손가락과 자판은 누르면 펴집니다. 좁은 화면: 처음부터 펴 둡니다 */
+  const more = nav.querySelector('.nav-more');
+  if (more) {
+    const narrow = matchMedia('(max-width: 820px)'), fit = () => { more.open = narrow.matches; };
+    fit(); narrow.addEventListener('change', fit);
+    let mouse = false;                                    // 마우스가 올라와 있는 동안
+    const shut = () => { if (!narrow.matches) more.open = false; };
+    more.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !narrow.matches) mouse = more.open = true; });
+    more.addEventListener('pointerleave', () => { if (mouse) { mouse = false; shut(); } });
+    more.querySelector('summary').addEventListener('click', e => { if (mouse && e.detail) e.preventDefault(); });   // 올려서 편 것을 눌러서 닫지 않게
+    more.addEventListener('click', e => { if (e.target.closest('a')) shut(); });
+    more.addEventListener('focusout', e => { if (!mouse && !more.contains(e.relatedTarget)) shut(); });
+    document.addEventListener('pointerdown', e => { if (!more.contains(e.target)) shut(); });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && more.open && !narrow.matches) { shut(); more.querySelector('summary').focus(); } });
+  }
+
   /* --- 이미지 저장 막기: 우클릭, 길게 누르기(안드로이드), 끌어 놓기 --- */
   const block = e => { if (e.target.closest && e.target.closest('img, canvas, picture, figure, .stage, .luck-room')) e.preventDefault(); };
   document.addEventListener('contextmenu', block);
