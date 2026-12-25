@@ -261,8 +261,8 @@ section { padding: 140px 0; }
 @media (prefers-color-scheme: dark) { .brandmark img { filter: invert(1) brightness(1.6); } }
 @media (max-width: 480px) { .brandmark .en { display: none; } }
 
-.nav { display: flex; gap: 34px; font-size: 15px; }
-.nav a { color: var(--ink-soft); transition: color .2s; }
+.nav { display: flex; gap: clamp(12px, 5vw - 29px, 34px); font-size: 15px; }
+.nav a { color: var(--ink-soft); white-space: nowrap; transition: color .2s; }
 .nav a:hover { color: var(--accent); }
 .navbtn { display: none; background: none; border: 0; font-size: 20px; cursor: pointer; color: var(--ink); line-height: 1; }
 
@@ -362,6 +362,26 @@ section { padding: 140px 0; }
 }
 .hero p.sub { color: var(--d-soft); font-size: 17px; max-width: 26em; margin-top: 26px; }
 .hero .acts { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 38px; }
+
+/* 창살 운세로 가는 작은 창. 마우스가 다가가면 불이 켜집니다. 손가락으로 쓰는 화면에서는 늘 켜 둡니다 */
+.hero-luck {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-left: 12px; align-self: center;
+  color: var(--d-text); font-size: 15px; white-space: nowrap; text-shadow: 0 1px 8px rgba(20,20,18,.7);
+  text-decoration: underline; text-decoration-color: rgba(240,237,230,.5); text-decoration-thickness: 1px; text-underline-offset: 6px;
+  transition: text-decoration-color .25s;
+}
+.hero-luck svg { width: 24px; height: 22px; flex: none; transition: filter .4s; }
+.hero-luck .pane { fill: #F3BD6B; fill-opacity: 0; transition: fill-opacity .4s; }
+.hero-luck .bar { fill: none; stroke: var(--d-text); stroke-width: 1.2; transition: stroke .4s; }
+.hero-luck:hover, .hero-luck:focus-visible { text-decoration-color: currentColor; }
+.hero-luck:hover svg, .hero-luck:focus-visible svg { filter: drop-shadow(0 0 7px rgba(243,189,107,.6)); }
+.hero-luck:hover .pane, .hero-luck:focus-visible .pane { fill-opacity: 1; }
+.hero-luck:hover .bar, .hero-luck:focus-visible .bar { stroke: #3A2413; }
+@media (hover: none) {
+  .hero-luck svg { filter: drop-shadow(0 0 7px rgba(243,189,107,.45)); }
+  .hero-luck .pane { fill-opacity: 1; } .hero-luck .bar { stroke: #3A2413; }
+}
+@media (max-width: 560px) { .hero-luck { margin-left: 4px; } }
 
 /* 첫 화면 아래쪽 가운데. 다음에 무엇이 오는지 알려주는 자리입니다 */
 .hero-cue {
@@ -1030,6 +1050,7 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
       <a href="#product">제품</a>
       <a href="#brand">브랜드</a>
       <a href="#heritage">국가유산</a>
+      <a href="/changsal/">오늘의 창살 운세</a>
       <a href="#trust">팀·연혁</a>
       <a href="#record">수상·행사</a>
       <a href="#journal">기록</a>
@@ -1063,6 +1084,7 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
         <a href="#product" class="btn btn-fill">볕채 보기</a>
         <a href="https://smartstore.naver.com/hanok_hanchae/products/13751114099" class="btn btn-line" target="_blank" rel="noopener">스토어</a>
         <a href="#trust" class="btn btn-line">만드는 사람들</a>
+        <a href="/changsal/" class="hero-luck"><svg viewBox="0 0 24 22" aria-hidden="true"><path class="pane" d="M2 2h9v18H2zM13 2h9v18h-9z"/><path class="bar" d="M2 2h9v18H2zM13 2h9v18h-9zM2 8h9M2 14h9M13 8h9M13 14h9M6.5 2v6M6.5 14v6M17.5 2v6M17.5 14v6"/></svg>오늘의 창살 운세</a>
       </div>
     </div>
 

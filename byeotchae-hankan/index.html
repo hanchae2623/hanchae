@@ -29,7 +29,10 @@
   <meta name="theme-color" content="#141412">
 
   <!-- 가격이 바뀌면 세 곳을 함께 고칩니다: 아래 offers, 본문 .prices, 맨 아래 스크립트.
-       연말 행사가 끝나는 2027-01-01에는 price를 39000으로 바꾸고 priceValidUntil을 지웁니다. -->
+         2026-12-25 ~ 2026-12-31  신년 행사가 34,000원
+         2027-01-01 ~ 2027-01-31  네이버 슈퍼적립 기간, 39,000원
+       2027-01-01 0시(한국 시간)에 화면의 행사가 줄은 맨 아래 스크립트가 저절로 숨깁니다.
+       그날 아래 offers의 price를 39000으로 바꾸고 priceValidUntil을 지우는 일은 손으로 해야 합니다. -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -287,7 +290,7 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
           <dl class="prices">
             <div><dt>정가</dt><dd><s>49,000원</s></dd></div>
             <div id="regular"><dt>상시 할인가</dt><dd>39,000원</dd></div>
-            <div class="now" id="event"><dt>연말 행사가 (12월 31일까지)</dt><dd>34,000원</dd></div>
+            <div class="now" id="event"><dt>신년 행사가 (12월 31일까지)</dt><dd>34,000원</dd></div>
           </dl>
           <div class="acts">
             <a class="btn btn-fill" href="https://smartstore.naver.com/hanok_hanchae/products/13751114099" target="_blank" rel="noopener">스마트스토어에서 구매</a>
@@ -449,7 +452,7 @@ function setNav(open) {
 navbtn.addEventListener('click', () => setNav(!nav.classList.contains('open')));
 nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setNav(false)));
 
-/* 연말 행사가 끝나면(한국 시간 2027-01-01 0시) 행사가 줄을 숨기고 상시 할인가를 강조합니다. */
+/* 신년 행사가 끝나면(한국 시간 2027-01-01 0시) 행사가 줄을 숨기고 상시 할인가를 강조합니다. */
 if (Date.now() >= Date.parse('2027-01-01T00:00:00+09:00')) {
   document.getElementById('event').hidden = true;
   document.getElementById('regular').classList.add('now');
