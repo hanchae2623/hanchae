@@ -958,6 +958,11 @@ section { padding: 140px 0; }
 .readout .buybox .bb-sub { font-size: 15px; margin-top: 4px; }
 .buybox .acts { display: flex; gap: 10px; flex-wrap: wrap; margin: 20px 0 14px; }
 .buybox .acts .btn-fill { flex: 1 1 200px; }
+.rv { display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; }
+.rv a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+.readout .buybox .rv { margin-top: -4px; }
+.readout .buybox .rv + .bb-sub { margin-top: 0; }
+@media (max-width: 560px) { .readout .buybox .rv + .bb-sub { margin-top: 8px; } }
 
 .specs { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px 30px; padding-top: 24px; border-top: 1px solid var(--line); }
 .specs .chunk + .chunk { margin: 0; padding: 0; border: 0; }
@@ -1178,7 +1183,8 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
             <a class="btn btn-fill" href="https://smartstore.naver.com/hanok_hanchae/products/13751114099" target="_blank" rel="noopener">스마트스토어에서 구매</a>
             <a class="btn btn-line" href="byeotchae-hankan/">자세히 보기</a>
           </div>
-          <p class="bb-sub">재고가 있으면 바로 출고하고, 5만원 이상이면 배송비가 없습니다.</p>
+          <p class="bb-sub rv"><a href="https://smartstore.naver.com/hanok_hanchae/products/13751114099" target="_blank" rel="noopener">스마트스토어 후기 7건, 평점 5.0</a> <span>2026년 12월 기준, 리뉴얼 전 후기 포함</span></p>
+          <p class="bb-sub">재고가 있으면 바로 출고합니다. 배송비는 3,000원이고 5만원&nbsp;이상이면 무료입니다.</p>
         </div>
         <div class="specs">
           <dl class="chunk">
@@ -1769,7 +1775,7 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
         <details>
           <summary>배송은 얼마나 걸리나요?</summary>
           <p>볕채는 매달 일정 수량을 미리 만들어 두기 때문에 재고가 있으면 바로 출고합니다. 글자를 새기는 책갈피는 1~3일 걸립니다.
-             5만원 이상이면 배송비가 없고, 자세한 내용은 스마트스토어 상품 페이지에 적어 두었습니다.</p>
+             배송비는 3,000원이고 5만원&nbsp;이상이면 무료입니다. 자세한 내용은 스마트스토어 상품 페이지에 적어 두었습니다.</p>
         </details>
         <details>
           <summary>빠진 부재가 있거나 파손돼 왔어요</summary>
@@ -1836,7 +1842,7 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
         </li>
       </ul>
       <dl class="ship">
-        <div><dt>배송</dt><dd>5만원 이상이면 배송비가 없습니다. 볕채는 재고가 있으면 바로, 각인 책갈피는 1~3일 안에 출고합니다.</dd></div>
+        <div><dt>배송</dt><dd>배송비는 3,000원이고 5만원&nbsp;이상이면 무료입니다. 볕채는 재고가 있으면 바로, 각인 책갈피는 1~3일 안에 출고합니다.</dd></div>
         <div><dt>교환과 반품</dt><dd>스마트스토어 주문내역에서 신청하실 수 있습니다.</dd></div>
         <div><dt>빠진 부재나 파손</dt><dd>네이버 톡톡으로 사진과 함께 알려 주시면 됩니다.</dd></div>
       </dl>

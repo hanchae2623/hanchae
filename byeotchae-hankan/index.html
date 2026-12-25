@@ -234,6 +234,10 @@ section { padding: 110px 0; }
 .prices .now dd, .no-event .prices .regular dd { font-size: 19px; }
 .acts { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
 .fine { margin-top: 16px; font-size: 14px; color: var(--ink-soft); }
+.rv { display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; margin-top: 8px; }
+.rv a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+.rv + .fine { margin-top: 0; }
+@media (max-width: 560px) { .rv + .fine { margin-top: 8px; } }
 .tone { background: var(--paper-2); }
 .pats { list-style: none; margin-top: 48px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 34px 20px; }
 @media (max-width: 1000px) { .pats { grid-template-columns: repeat(3, 1fr); } }
@@ -314,7 +318,8 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
             <a class="btn btn-fill" href="https://smartstore.naver.com/hanok_hanchae/products/13751114099" target="_blank" rel="noopener">스마트스토어에서 구매</a>
             <a class="btn btn-line" href="#patterns">다섯 무늬 보기</a>
           </div>
-          <p class="fine">재고가 있으면 바로 출고하고, 5만원 이상이면 배송비가 없습니다.</p>
+          <p class="fine rv"><a href="https://smartstore.naver.com/hanok_hanchae/products/13751114099" target="_blank" rel="noopener">스마트스토어 후기 7건, 평점 5.0</a> <span>2026년 12월 기준, 리뉴얼 전 후기 포함</span></p>
+          <p class="fine">재고가 있으면 바로 출고합니다. 배송비는 3,000원이고 5만원&nbsp;이상이면 무료입니다.</p>
         </div>
       </div>
     </div>
@@ -417,7 +422,7 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
         </div>
         <div>
           <h3>배송은 얼마나 걸리나요?</h3>
-          <p>매달 일정 수량을 미리 만들어 두기 때문에 재고가 있으면 바로 출고합니다. 5만원 이상 주문하시면 배송비가 없습니다.</p>
+          <p>매달 일정 수량을 미리 만들어 두기 때문에 재고가 있으면 바로 출고합니다. 배송비는 3,000원이고 5만원&nbsp;이상이면 무료입니다.</p>
         </div>
         <div>
           <h3>빠진 부재가 있거나 파손돼 왔어요.</h3>
