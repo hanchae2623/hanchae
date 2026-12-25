@@ -859,6 +859,8 @@ section { padding: 140px 0; }
 .buy-inline { margin-top: 18px; }
 .asm-cta { margin-top: 56px; text-align: center; }
 .asm-cta p { font-family: var(--font-title); font-size: clamp(19px, 2.2vw, 24px); margin-bottom: 16px; }
+.asm-cta .acts { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.a-note a { text-decoration: underline; text-underline-offset: 4px; }
 .asm-now { margin-top: 26px; }
 .asm-range { display: none; width: 100%; margin-top: 30px; accent-color: var(--ink); }
 
@@ -947,6 +949,7 @@ section { padding: 140px 0; }
    ============================================================ */
 .nav a.nav-buy { background: var(--accent); color: var(--on-accent); padding: 0 16px; font-weight: 600; }
 .nav a.nav-buy:hover { background: color-mix(in srgb, var(--accent) 86%, var(--paper)); color: var(--on-accent); }
+@media (min-width: 821px) and (max-width: 990px) { .nav { gap: 10px; font-size: 14px; } .nav a.nav-buy { padding: 0 12px; } }   /* 태블릿 너비에서 메뉴 열 개가 한 줄에 들어가게 */
 
 .readout { align-items: start; }
 .buybox { border-top: 2px solid var(--ink); padding-top: 20px; }
@@ -1059,6 +1062,7 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
       <a href="#product">제품</a>
       <a href="#brand">브랜드</a>
       <a href="#heritage">국가유산</a>
+      <a href="simulator/">조립 시뮬레이터</a>
       <a href="changsal/">오늘의 창살 운세</a>
       <a href="#trust">팀·연혁</a>
       <a href="#record">수상·행사</a>
@@ -1249,14 +1253,17 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
               <li data-g="1"><span>초석</span><span>4</span></li>
               <li data-g="0"><span>기단 조명</span><span>1</span></li>
             </ol>
-            <p class="a-note">층별 구성을 보여주는 그림입니다. 실제 조립 순서는 상자 속 설명서를 따라 주세요.</p>
+            <p class="a-note">층별 구성을 보여주는 그림입니다. 실제 조립 순서는 상자 속 설명서나 <a href="simulator/">조립 시뮬레이터</a>에서 볼 수 있습니다.</p>
           </div>
         </div>
       </div>
-      <p class="asm-after">층별 구성을 보여주는 그림입니다. 실제 조립 순서는 상자 속 설명서를 따라 주세요.</p>
+      <p class="asm-after">층별 구성을 보여주는 그림입니다. 실제 조립 순서는 상자 속 설명서나 조립 시뮬레이터에서 볼 수 있습니다.</p>
       <div class="asm-cta">
         <p>직접 지어 보고 싶다면</p>
-        <a class="btn btn-fill" href="https://smartstore.naver.com/hanok_hanchae/products/13751114099" target="_blank" rel="noopener">볕채 한칸 구매하기</a>
+        <div class="acts">
+          <a class="btn btn-line" href="simulator/">3D로 먼저 지어 보기</a>
+          <a class="btn btn-fill" href="https://smartstore.naver.com/hanok_hanchae/products/13751114099" target="_blank" rel="noopener">볕채 한칸 구매하기</a>
+        </div>
       </div>
     </div>
   </section>
@@ -1870,6 +1877,7 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
         <a href="#heritage">국가유산</a>
         <a href="#product">제품</a>
         <a href="byeotchae-hankan/">볕채 한칸</a>
+        <a href="simulator/">조립 시뮬레이터</a>
         <a href="changsal/">오늘의 창살 운세</a>
         <a href="https://instagram.com/hanok_hanchae" target="_blank" rel="noopener">Instagram</a>
         <a href="https://blog.naver.com/hanchae2623" target="_blank" rel="noopener">Blog</a>
