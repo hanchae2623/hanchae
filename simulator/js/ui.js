@@ -105,7 +105,7 @@ export class UI {
     return [h('p.count', null, '집 안쪽'), h('h2', null, o.title), h('p.text', null, o.text), h('p.note', null, h('b', null, '확인할 점'), o.note), h('div.acts', null, h('button.btn.btn-line', { type: 'button', onclick: () => this.act.roof() }, '지붕 닫기'))];
   }
   soonPage(k) {
-    return [h('p.count', null, '준비 중'), h('h2.big', null, `볕채 ${k.name}`), h('p.text', null, k.soon), h('div.acts', null, h('button.btn.btn-fill', { type: 'button', onclick: () => this.act.tab(this.kit.id) }, `${this.kit.title} 지어 보기`))];
+    return [h('p.count', null, '출시 예정'), h('h2.big', null, `볕채 ${k.name}`), h('p.text', null, k.soon), h('div.acts', null, h('button.btn.btn-fill', { type: 'button', onclick: () => this.act.tab(this.kit.id) }, `${this.kit.title} 지어 보기`))];
   }
 
   /** 상태가 바뀔 때마다 부른다 */
@@ -119,7 +119,7 @@ export class UI {
         const now = !fresh && this.page.querySelector('.now'); if (now) this.page.scrollTo({ top: now.offsetTop - this.page.clientHeight / 3, behavior: 'smooth' });      // 낮은 화면에서 지금 하는 일이 보이게
         if (fresh) { this.page.classList.remove('in'); void this.page.offsetWidth; this.page.classList.add('in'); this.page.scrollTop = 0; if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'smooth' }); }
       }
-      if (!first) $('say').textContent = s.soon ? `볕채 ${s.soon.name}, 준비 중` : s.look === 'explode' ? '분해도' : s.look === 'open' ? '지붕을 열었어요' : key === 'intro' ? '다 지은 모습' : `${s.step ? `${s.step}단계 ` : ''}${kit.steps[s.step].title}`;
+      if (!first) $('say').textContent = s.soon ? `볕채 ${s.soon.name}, 출시 예정` : s.look === 'explode' ? '분해도' : s.look === 'open' ? '지붕을 열었어요' : key === 'intro' ? '다 지은 모습' : `${s.step ? `${s.step}단계 ` : ''}${kit.steps[s.step].title}`;
     }
     for (const b of this.page.querySelectorAll('[data-kind]')) b.setAttribute('aria-pressed', String(b.dataset.kind === s.sel));
     document.body.dataset.mode = s.soon ? 'soon' : s.look ?? s.mode;
