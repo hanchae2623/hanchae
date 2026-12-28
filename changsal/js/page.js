@@ -1,5 +1,6 @@
 /** 운세 글과 달력, 창살 모음을 화면에 적는다. 무엇을 언제 보일지는 main.js가 정한다 */
 import { month } from './diary.js';
+import { DETAIL, PARTS } from './detail.js';
 import { SALS, LIGHTS } from './fortunes.js';
 import { tile } from './lattice.js';
 import { LIGHT, sheetColor } from './light.js';
@@ -18,6 +19,9 @@ function make(tag, { text = '', ...attributes } = {}, ...children) {
   return el;
 }
 
+/* 이름과 글의 짝을 dl에 넣을 꼴로 만든다. 글이 없는 짝은 뺀다 */
+const list = pairs => pairs.filter(([, text]) => text).map(([name, text]) => make('div', {}, make('dt', { text: name }), make('dd', { text })));
+
 /* 제목은 글자마다 차례로 떠오르게 나눠 담고, 읽어 주는 기기에는 한 문장으로 들려준다 */
 function writeHead(lines) {
   let order = 0;
@@ -29,20 +33,22 @@ function writeHead(lines) {
 /** 오늘(또는 친구가 보낸) 창의 글을 적는다 */
 export function write({ kind, light, from }, today) {
   const sal = SALS[kind], sun = LIGHTS[light], [head, say, todo] = sal.f[light], friend = from === 'friend';
+  const [more, ...parts] = DETAIL[kind][light], care = parts.pop();
   const name = `${sal.theme}의 ${sal.name}`;
   const texts = {
     today: friend ? '친구가 연 창입니다' : today,
     date: friend ? '친구가 보낸 창' : today,
-    name, line: sun.line, say, todo, when: sun.when, side: sun.side,
-    meaning: `${sal.name}에 담긴 뜻`,
-    mean: [sal.mean, sal.ours].filter(Boolean).join(' '),
-    ref: `참고: ${sal.ref[0]}`
+    name, line: sun.line, say, more, todo, when: sun.when, side: sun.side,
+    meaning: `${sal.name}에 담긴 뜻`
   };
   for (const [id, text] of Object.entries(texts)) $(id).textContent = text;
   writeHead(head);
   $('caption').replaceChildren(make('b', { text: name }), make('span', { text: `${sun.name}이 들었습니다` }));
   $('color').replaceChildren(make('i', { style: `background:${sal.color[1]}` }), sal.color[0]);
-  $('ref').href = sal.ref[1];
+  $('parts').replaceChildren(...list(PARTS.map((part, i) => [part, parts[i]])));
+  $('care').replaceChildren(make('b', { text: '조심할 점' }), ` ${care}`);
+  $('sense').replaceChildren(...list([['생김새', sal.look], ['쓰인 곳', sal.used], ['무늬 이야기', sal.tale], [`한채가 담은 마음, ${sal.theme}`, sal.ours]]));
+  $('refs').replaceChildren('참고', ...sal.refs.map(([text, href]) => make(href ? 'a' : 'span', { text, href, ...href && { target: '_blank', rel: 'noopener' } })));
   $('sky').classList.toggle('light', LIGHT[light].ink === 'light');
   document.documentElement.style.setProperty('--sheet', sheetColor(light));
 
