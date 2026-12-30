@@ -8,21 +8,16 @@ import { Orbit } from './orbit.js';
 import { Labels } from './labels.js';
 import { Rig, Spring, fit, tuck, blend, corners, basis } from './view.js';
 import { UI } from './ui.js';
+import { TONE, mix, tone } from './tone.js';
 import { clamp, lerp, ease, mat, rad, smooth, vec } from './math.js';
 
-const $ = (id) => document.getElementById(id), root = document.documentElement;
+const $ = (id) => document.getElementById(id);
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 let plain = false;                                       // 3D를 열 수 없는 기기: 미리 찍어 둔 그림으로 단계를 넘긴다
 const calm = { get matches() { return plain || motion.matches; } };
-const mix = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
 const CODES = ['e', 'r', 'l', 'd'];
 /** 지붕 자석: 붙은 채 버티는 거리(px)와 그동안 들리는 만큼, 툭 떨어진 직후의 높이, 이보다 가까우면 스스로 끌려가 붙는 높이 */
 const MAGNET = { hold: 20, strain: 0.05, off: 0.16, pull: 0.2 };
-
-/** 낮(불 끔)과 밤(불 켬)의 바탕과 글자색 */
-const TONE = {
-  paper: [[240, 237, 230], [29, 27, 24]], ink: [[20, 20, 18], [240, 237, 230]], soft: [[102, 98, 90], [184, 177, 164]], line: [[214, 208, 195], [60, 56, 49]], tint: [[229, 224, 213], [43, 40, 35]],
-};
 
 const S = {
   tab: kits[0].id, mode: 'intro', look: null, back: null, t: 0, play: false, until: 0, glide: null, scrub: null, lampBy: null, ink: false, sel: null, hover: null, spread: 1, touched: false, lift: null, pulled: false, clack: 1,
@@ -189,10 +184,6 @@ function advance(dt) {
 /** 글이 바뀌어야 하는 때를 알아내는 열쇠 */
 const shotKey = () => { const s = shot(); return `${s.step}.${s.part}.${s.ended}.${s.lamp}.${s.playing}.${s.moved}`; };
 
-function tone(n) {
-  const k = smooth((n - 0.45) / 0.1); for (const [name, [a, b]] of Object.entries(TONE)) root.style.setProperty(`--${name}`, `rgb(${mix(a, b, name === 'paper' || name === 'tint' || name === 'line' ? n : k).map((v) => v.toFixed(1)).join(' ')})`);
-  root.style.colorScheme = n > 0.5 ? 'dark' : 'light'; root.dataset.lamp = n > 0.5 ? 'on' : 'off'; root.classList.toggle('turning', n > 0 && n < 1);
-}
 let toned = -1;
 function frame() {
   const n = V.lamp.v, auto = S.mode === 'build' && !S.look ? clamp(1 - Math.abs(S.t - kit.lampAt + 0.05) / 0.28) : 0, L = S.lat;
@@ -277,7 +268,7 @@ function fromHash() {
 }
 async function boot() {
   const asked = new URLSearchParams(location.hash.slice(1)).get('kit'), entry = kits.find((k) => k.load && k.id === asked) ?? kits[0];
-  kit = (await entry.load()).default; S.tab = kit.id; for (const k of kit.kinds) for (const id of k.ids) kindOf[id] = k.id; S.t = kit.done; let wanted = null;
+  kit = (await entry.load()).default; S.tab = kits.some((k) => k.id === asked) ? asked : kit.id; for (const k of kit.kinds) for (const id of k.ids) kindOf[id] = k.id; S.t = kit.done; let wanted = null;
   const queue = new Proxy(act, { get: (o, k) => (...a) => { if (stage || plain) return o[k](...a); if (typeof o[k] === 'function') { wanted = () => o[k](...a); if (k === 'step' || k === 'start') { S.mode = 'build'; S.t = kit.steps[k === 'start' ? 0 : a[0]].at[1] - 0.01; } else if (k === 'lattice') S.lat.id = a[0]; ui.update(shot()); } } });   // 모형이 오기 전에 누른 것은 기억해 두었다가 한다
   ui = new UI(kit, queue); ui.update(shot());
   const dir = `models/${kit.id}/`, names = Object.keys(kit.files).filter((n) => n !== 'model'); let done = 0; const step = (v) => { ui.loading(++done, names.length + 1); return v; };
@@ -287,7 +278,7 @@ async function boot() {
   labels = new Labels($('labels'), (k) => act.select(k)); s.onrestore = wake; hands(); stage = s; layout();
   new ResizeObserver(() => { const w = W, h = H; layout(); if (w !== W || h !== H) rig.goal(goal(), true); wake(); }).observe($('stage')); new ResizeObserver(() => { layout(); wake(); }).observe($('dock')); document.fonts?.ready.then(() => { labels.measure(); wake(); });
   S.lat.from = S.lat.to = S.lat.show = S.lat.id;
-  if (wanted) { const w = wanted; wanted = null; w(); } else if (!fromHash() && !calm.matches) S.opening = { u: 0 };
+  if (wanted) { const w = wanted; wanted = null; w(); } else if (!fromHash() && S.tab === kit.id && !calm.matches) S.opening = { u: 0 };
   ui.ready(); changed();
 }
 window.hanchaeSimulator = {

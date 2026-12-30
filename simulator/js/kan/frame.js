@@ -1,6 +1,6 @@
 // 칸 배치를 볕채 한칸의 부재로 옮긴다. 기둥·벽체·창방 같은 부재를 기둥 줄 위에 돌려 놓고, 길이가 다른 자리에는 늘이거나 줄여 맞춘다.
 //
-// 부재마다 이름표(key)가 있다. 칸을 더하거나 빼도 같은 자리의 부재는 같은 이름표를 가지므로, 그대로 있는 것과 새로 생긴 것을 가릴 수 있다.
+// 부재마다 이름표(key)가 있다: '종류@열,줄,그 밖'. 칸을 더하거나 빼도 같은 자리의 부재는 같은 이름표를 가지므로, 그대로 있는 것과 새로 생긴 것을 가릴 수 있다.
 
 import { SIDES, WIDE, DEEP, beside, has, cells, rect } from './plan.js';
 import { slopes, EAVE, HALF, LIP } from './slopes.js';
@@ -11,7 +11,8 @@ export const MESH = {
   post1: [-PX, -PY], post4: [PX, -PY], stone_fl: [-PX, -PY], stone_bl: [-PX, PY], stone_br: [PX, PY], stone_fr: [PX, -PY],
   sill_l: [-PX, 0], wall_l: [-PX, 0], beam_l: [-PX, 0], strut_l: [-37.5, 0], jamb_f: [0, -PY], window_f: [0, -PY], lintel_f: [0, -PY], purlin_f: [0, -PY], nose_fr: [PX, -PY], under: [0, 0], ridge: [0, 0],
 };
-const STONES = ['stone_fl', 'stone_bl', 'stone_br', 'stone_fr'];
+/** 초석은 네 가지 모양을 섞어 쓴다. 어느 것을 어느 쪽으로 놓을지는 부재의 결(grain)로 고른다 */
+export const STONES = ['stone_fl', 'stone_bl', 'stone_br', 'stone_fr'];
 /** 분해했을 때 떠오르는 높이와 바깥으로 비켜나는 거리. models/hankan/kit.js의 분해도와 같은 차례다 */
 const APART = { stone: [15, 0], post: [38, 0], sill: [31, 24], jamb: [38, 25], wall: [46, 46], window: [46, 50], lintel: [66, 14], nose: [66, 14], beam: [84, 0], purlin: [100, 12], strut: [110, 0], under: [126, 0], ridge: [146, 0], roof: [170, 0] };
 /** 짓는 차례 (models/hankan/kit.js의 단계 번호) */
@@ -62,7 +63,7 @@ export function frame(bits, at, style) {
     // 곧은 벽 가운데의 기둥은 바깥 면이 바깥을 보게, 모서리 기둥은 홈이 두 벽을 향하게. 안으로 꺾인 모서리(벽 사이가 집 밖)에서는 구워 둔 빛을 쓰지 않는다
     const bend = other && arms.length === 2 && jamb.dir === other.to, left = !other || other.to === (jamb.to + 1) % 4, end = arms.length === 2 && !!other && !bend;
     add('post', id, left ? 'post1' : 'post4', home, put(!jamb ? 0 : !other ? jamb.dir : left ? (jamb.to + 3) % 4 : (jamb.to + 1) % 4), { seat: end ? 1 : other || !jamb ? 0 : 0.8, near: end ? 1 : bend || !jamb ? 0.35 : 0.6 });
-    const h = (i * 7 + j * 13 + i * j * 5) % 16; add('stone', id, STONES[h % 4], home, put((h >> 2) % 4), { seat: end ? 1 : 0.3 });
+    add('stone', id, STONES[0], home, put(0), { seat: end ? 1 : 0.3 });
   }
 
   // 종도리·종장여와 그것을 받치는 대공. 지붕과 함께 정해지므로 칸의 가운데에서 잰 자리로 둔다
@@ -77,12 +78,12 @@ export function frame(bits, at, style) {
       add('under', id, 'under', cell, put); add('ridge', id, 'ridge', cell, put, { withRoof: true });
     }
     along.forEach((v, i) => {
-      if (v < g.a - 1 || v > g.b + 1) return; const stand = (x, y, key, home, place) => add('strut', key, 'strut_l', home, (l) => ({ ...place(l), turn: g.x ? 0 : 1, z: -82.02 * (up / 11.48), sz: (11.48 + up) / 11.48 }));
+      if (v < g.a - 1 || v > g.b + 1) return; const stand = (key, home, place) => add('strut', key, 'strut_l', home, (l) => ({ ...place(l), turn: g.x ? 0 : 1, z: -82.02 * (up / 11.48), sz: (11.48 + up) / 11.48 }));
       const post = g.x ? at.Y.findIndex((y) => Math.abs(y - g.at) < 0.1) : at.X.findIndex((x) => Math.abs(x - g.at) < 0.1);
-      if (post >= 0) { const id = g.x ? `${i},${post}` : `${post},${i}`, o = posts.get(id); if (o) stand(0, 0, `p${id}`, o.home, (l) => ({ x: l.X[o.p[0]], y: l.Y[o.p[1]] })); return; }
+      if (post >= 0) { const id = g.x ? `${i},${post}` : `${post},${i}`, o = posts.get(id); if (o) stand(id, o.home, (l) => ({ x: l.X[o.p[0]], y: l.Y[o.p[1]] })); return; }
       const [x, y] = P(v), hit = all.find(([c, r]) => { const q = rect(at, c, r); return g.x ? (Math.abs(q[0] - v) < 0.1 || Math.abs(q[1] - v) < 0.1) && y > q[2] && y < q[3] : (Math.abs(q[2] - v) < 0.1 || Math.abs(q[3] - v) < 0.1) && x > q[0] && x < q[1]; }); if (!hit) return;
       const q = rect(at, ...hit), dir = g.x ? (Math.abs(q[1] - v) < 0.1 ? 1 : 3) : Math.abs(q[3] - v) < 0.1 ? 2 : 0, kind = sideOf(...hit, dir); if (kind === 'eave') return;
-      stand(x, y, `${g.x ? 'x' : 'y'}${i},${g.x ? hit[1] : hit[0]}`, hit, (l) => { const s = side(l, ...hit, dir); return { x: s.x, y: s.y }; });
+      stand(g.x ? `${i},${hit[1]},x` : `${hit[0]},${i},y`, hit, (l) => { const s = side(l, ...hit, dir); return { x: s.x, y: s.y }; });
     });
   });
   return { parts, sides, slopes: S };

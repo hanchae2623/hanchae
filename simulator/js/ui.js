@@ -4,12 +4,12 @@ import { pixels } from './model.js';
 
 const $ = (id) => document.getElementById(id);
 /** 짧게 쓰는 요소 만들기: h('p.lead', {hidden:true}, '글', 요소…) */
-const h = (tag, props, ...kids) => {
+export const h = (tag, props, ...kids) => {
   const [name, ...cls] = tag.split('.'), e = document.createElement(name); if (cls.length) e.className = cls.join(' ');
   for (const [k, v] of Object.entries(props ?? {})) { if (v == null) continue; if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k in e && k !== 'list') e[k] = v; else e.setAttribute(k, v); }
   e.append(...kids.flat().filter((k) => k != null && k !== false)); return e;
 };
-const icon = (id) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); s.setAttribute('class', 'ico'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); u.setAttribute('href', `#i-${id}`); s.append(u); return s; };
+export const icon = (id) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); s.setAttribute('class', 'ico'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); u.setAttribute('href', `#i-${id}`); s.append(u); return s; };
 const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 export class UI {
@@ -29,13 +29,16 @@ export class UI {
   posOf(t) { const s = this.seg.find((g) => t < g.t1) ?? this.seg.at(-1); return s.a + (s.b - s.a) * Math.min(1, Math.max(0, (t - s.t0) / (s.t1 - s.t0))); }
   timeAt(p) { const s = this.seg.find((g) => p < g.b) ?? this.seg.at(-1); return s.t0 + (s.t1 - s.t0) * Math.min(1, (p - s.a) / (s.b - s.a)); }
 
+  /** 단계의 번호와 이름 */
+  named(i) { return `${i ? `${i}단계 ` : ''}${this.kit.steps[i].title}`; }
+
   // ── 아래: 앞뒤 단계, 재생, 슬라이더 ──
   transport() {
     const { kit, act } = this, range = $('range'), marks = $('marks'), names = $('names'); this.range = range; this.play = $('play');
     this.seg.forEach((g, i) => {
       if (i) marks.append(h('i', { style: `left:${g.a * 100}%` }));
       kit.steps[i].parts?.slice(1).forEach((p) => marks.append(h('i.sub', { style: `left:${this.posOf(p.at[0]) * 100}%` })));
-      const s = kit.steps[i]; names.append(h('button', { type: 'button', style: `left:${g.a * 100}%;width:${(g.b - g.a) * 100}%`, onclick: () => act.step(i), 'aria-label': `${i ? `${i}단계 ` : ''}${s.title}` }, s.label));
+      const s = kit.steps[i]; names.append(h('button', { type: 'button', style: `left:${g.a * 100}%;width:${(g.b - g.a) * 100}%`, onclick: () => act.step(i), 'aria-label': this.named(i) }, s.label));
     });
     range.addEventListener('input', () => act.scrub(this.timeAt(range.value / 1000)));
     range.addEventListener('change', () => act.release());
@@ -72,7 +75,7 @@ export class UI {
   tabs() { this.tab = [...document.querySelectorAll('[data-tab]')]; for (const b of this.tab) b.addEventListener('click', () => this.act.tab(b.dataset.tab)); }
 
   // ── 왼쪽 글 ──
-  chips(list, sel) { return h('ul.uses', null, list.map(([id, n]) => h('li', null, h('button', { type: 'button', 'data-kind': id, 'aria-pressed': String(sel === id), onclick: () => this.act.select(id) }, this.kind[id].name, h('small', null, `${n}개`))))); }
+  chips(list, sel) { return h('ul.uses', null, list.map(([id, n]) => h('li', null, h('button', { type: 'button', 'data-kind': id, 'aria-pressed': String(sel === id), onclick: () => this.act.select(id) }, this.kind[id].name, n && h('small', null, `${n}개`))))); }
   video(at) { return h('a.link', { href: `${this.kit.video}?t=${at}`, target: '_blank', rel: 'noopener' }, icon('film'), '조립 영상 ', h('span.num', null, clock(at)), '부터 보기'); }
 
   stepPage(s, n, part, ended) {
@@ -90,12 +93,16 @@ export class UI {
       this.video(s.parts ? s.parts[part].video : s.video),
     ];
   }
-  explodePage(spread) {
+  /** 분해도를 얼마나 펼칠지 */
+  spreadBar(spread) {
     const out = h('output.num', null, `${Math.round(spread * 100)}%`), bar = h('input', { type: 'range', min: 0, max: 100, value: Math.round(spread * 100), id: 'spread', oninput: () => { out.textContent = `${bar.value}%`; bar.style.setProperty('--p', `${bar.value}%`); this.act.spread(bar.value / 100); } }); bar.style.setProperty('--p', `${bar.value}%`);
+    return h('div.spread', null, h('label', { htmlFor: 'spread' }, '펼침'), bar, out);
+  }
+  explodePage(spread) {
     return [
       h('p.count', null, `부재 ${this.kit.total}개, ${this.kit.kinds.length}종류`), h('h2', null, '분해도'),
       h('p.text', null, '어느 부재가 어디에 들어가는지 펼쳐서 보여 드려요. 이름을 누르면 그 부재가 밝아져요.'),
-      h('div.spread', null, h('label', { htmlFor: 'spread' }, '펼침'), bar, out),
+      this.spreadBar(spread),
       this.chips(this.kit.kinds.map((k) => [k.id, k.count]), this.sel),
       h('div.acts', null, h('button.btn.btn-line', { type: 'button', onclick: () => this.act.explode() }, '다시 모으기')),
     ];
@@ -119,7 +126,7 @@ export class UI {
         const now = !fresh && this.page.querySelector('.now'); if (now) this.page.scrollTo({ top: now.offsetTop - this.page.clientHeight / 3, behavior: 'smooth' });      // 낮은 화면에서 지금 하는 일이 보이게
         if (fresh) { this.page.classList.remove('in'); void this.page.offsetWidth; this.page.classList.add('in'); this.page.scrollTop = 0; if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'smooth' }); }
       }
-      if (!first) $('say').textContent = s.soon ? `볕채 ${s.soon.name}, 출시 예정` : s.look === 'explode' ? '분해도' : s.look === 'open' ? '지붕을 열었어요' : key === 'intro' ? '다 지은 모습' : `${s.step ? `${s.step}단계 ` : ''}${kit.steps[s.step].title}`;
+      if (!first) $('say').textContent = s.soon ? `볕채 ${s.soon.name}, 출시 예정` : s.look === 'explode' ? '분해도' : s.look === 'open' ? '지붕을 열었어요' : key === 'intro' ? '다 지은 모습' : this.named(s.step);
     }
     for (const b of this.page.querySelectorAll('[data-kind]')) b.setAttribute('aria-pressed', String(b.dataset.kind === s.sel));
     document.body.dataset.mode = s.soon ? 'soon' : s.look ?? s.mode;
@@ -127,13 +134,21 @@ export class UI {
     for (const [k, v] of Object.entries(on)) this.tool[k].setAttribute('aria-pressed', String(v));
     this.tool.home.disabled = !s.moved;
     for (const b of this.tab) b.setAttribute('aria-selected', String(b.dataset.tab === s.tab));
-    const l = kit.lattices.find((x) => x.id === s.lattice);
-    if (this.lat !== l.id) { this.lat = l.id; this.doors[l.id].input.checked = true; this.mean.replaceChildren(h('b', null, `${l.name}, ${l.theme}`), h('span', null, `${l.line}. ${l.shape}`)); }
-    [...$('names').children].forEach((b, i) => { const now = s.mode === 'build' && !s.look && i === s.step; if (now) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+    this.chosen(s.lattice);
+    this.dock(s, s.mode === 'build' && !s.look);
     $('prev').disabled = s.mode === 'intro' || s.step === 0; $('next').disabled = s.mode === 'build' && s.step === kit.steps.length - 1;
-    this.range.setAttribute('aria-valuetext', s.mode === 'intro' ? '시작 전' : `${s.step ? `${s.step}단계 ` : ''}${kit.steps[s.step].title}`);
-    if (this.playing !== s.playing) { this.playing = s.playing; this.play.setAttribute('aria-label', s.playing ? '멈춤' : '이어서 재생'); this.play.querySelector('use').setAttribute('href', s.playing ? '#i-pause' : '#i-play'); }
+    this.range.setAttribute('aria-valuetext', s.mode === 'intro' ? '시작 전' : this.named(s.step));
     this.tell(s);
+  }
+  /** 고른 문창살과 그 뜻 */
+  chosen(id) {
+    if (this.lat === id) return; const l = this.kit.lattices.find((x) => x.id === id); this.lat = id; this.doors[id].input.checked = true;
+    this.mean.replaceChildren(h('b', null, `${l.name}, ${l.theme}`), h('span', null, `${l.line}. ${l.shape}`));
+  }
+  /** 재생 막대 옆의 단추. building이면 지금 단계의 이름을 짚는다 */
+  dock(s, building) {
+    [...$('names').children].forEach((b, i) => { if (building && i === s.step) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+    if (this.playing !== s.playing) { this.playing = s.playing; this.play.setAttribute('aria-label', s.playing ? '멈춤' : '이어서 재생'); this.play.querySelector('use').setAttribute('href', s.playing ? '#i-pause' : '#i-play'); }
   }
 
   /** 짚은 부재의 설명, 없으면 조작 안내 */

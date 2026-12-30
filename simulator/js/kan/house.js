@@ -3,9 +3,10 @@
 
 import { clamp, lerp, ease, smooth } from '../math.js';
 import { Spring } from '../view.js';
-import { cells, lines, rect, SIDES } from './plan.js';
-import { frame, matrix, side, MESH } from './frame.js';
-import { plinth } from './base.js';
+import { BOARD, cells, lines, rect, align, SIDES } from './plan.js';
+import { frame, matrix, side, MESH, STONES } from './frame.js';
+import { plinth, OUT, TOP } from './base.js';
+import { EAVE, HALF } from './slopes.js';
 import { Roofer } from './roof.js';
 
 const WAIT = { stone: 0.08, post: 0.08, sill: 0.16, jamb: 0.16, wall: 0.24, window: 0.24, lintel: 0.32, nose: 0.36, beam: 0.36, purlin: 0.4, strut: 0.42, under: 0.44, ridge: 0.46, roof: 0.46 };      // 칸을 더할 때 부재가 들어오는 차례(초)
@@ -42,20 +43,34 @@ const hash = (s) => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 
 export class House {
   constructor(model) {
     this.model = model; this.roofer = new Roofer(model); this.parts = new Map(); this.roofs = new Map(); this.rooms = new Map(); this.leaving = []; this.stamp = 0; this.calm = false;
-    this.X = Array.from({ length: 6 }, () => new Spring(0, 0.4)); this.Y = Array.from({ length: 6 }, () => new Spring(0, 0.4)); this.tail = [new Spring(0, 0.5), new Spring(0, 0.5)];
+    this.X = Array.from({ length: BOARD + 1 }, () => new Spring(0, 0.34)); this.Y = Array.from({ length: BOARD + 1 }, () => new Spring(0, 0.34)); this.tail = [new Spring(0, 0.42), new Spring(0, 0.42)];
     this.size = Object.fromEntries([...Object.keys(MESH), 'switch'].map((id) => { const p = model.parts[id]; return [id, { c: p.center, r: Math.hypot(...[0, 1, 2].map((k) => (p.max[k] - p.min[k]) / 2)) }]; })); this.size.led = { c: [0, 0, 17], r: 26 }; this.size.cable = { c: [60, 18, 5], r: 112 };
   }
 
-  /** 집의 모양을 바꾼다. snap이면 움직임 없이 바로 */
-  set(bits, style, snap = false) {
+  /**
+   * 집의 모양을 바꾼다. snap이면 움직임 없이 바로.
+   * by: 새 모양이 판 위에서 옮겨 그려진 만큼. 모르면 가장 많이 겹치는 자리를 찾는다
+   */
+  set(bits, style, { snap = false, by = null } = {}) {
+    if (this.parts.size && !snap) this.move(...(by ?? align(this.bits, bits)));
     const at = lines(bits), F = frame(bits, at, style), fresh = !this.parts.size; snap ||= fresh; this.bits = bits; this.style = style; this.at = at; this.plan = F;
     at.X.forEach((v, i) => { this.X[i].to = v; if (snap) this.X[i].snap(v); }); at.Y.forEach((v, i) => { this.Y[i].to = v; if (snap) this.Y[i].snap(v); });
     const keep = new Set(F.parts.map((p) => p.key)); for (const [k, p] of this.parts) if (!keep.has(k)) { this.parts.delete(k); if (!snap) this.leaving.push({ ...p, go: 0 }); }
-    for (const p of F.parts) { const old = this.parts.get(p.key); this.parts.set(p.key, { ...p, grain: old?.grain ?? hash(p.key), v: old ? old.v : snap ? 1 : -WAIT[p.kind] / COME }); }
+    for (const p of F.parts) {
+      const old = this.parts.get(p.key), grain = old?.grain ?? hash(p.key), pick = (grain * 16) | 0, look = p.kind === 'stone' && { mesh: STONES[pick & 3], at: (l) => ({ ...p.at(l), turn: pick >> 2 }) };
+      this.parts.set(p.key, { ...p, ...look, grain, v: old ? old.v : snap ? 1 : -WAIT[p.kind] / COME });
+    }
     // 칸: 새 칸의 기단은 옆 칸 쪽에서 자라 나온다
     const now = new Set(cells(bits).map(String)); for (const [k, r] of this.rooms) if (!now.has(k)) { if (snap) this.rooms.delete(k); else { r.to = 0; r.from = this.next(r.cell, now); } }
     for (const cell of cells(bits)) { const k = String(cell), r = this.rooms.get(k); if (r) r.to = 1; else this.rooms.set(k, { cell, v: snap ? 1 : 0, to: 1, from: this.next(cell, new Set([...this.rooms.keys()])) }); }
     this.order(); this.lead(snap); this.job = this.roofer.build(bits, at, style); if (snap) this.cover(true); this.stamp++;
+  }
+  /** 판 위에서 집을 옮긴다. 눈에 보이는 집은 그대로 두고, 부재와 칸과 기둥 줄의 번호만 고쳐 적는다 */
+  move(dc, dr) {
+    if (!dc && !dr) return; const name = (k) => { const [kind, at] = k.includes('@') ? k.split('@') : ['', k], [c, r, ...rest] = at.split(','); return `${kind && `${kind}@`}${[+c + dc, +r + dr, ...rest]}`; }, to = ([c, r]) => [c + dc, r + dr];
+    const far = (v, i) => v[Math.max(0, Math.min(BOARD, i))], back = (at) => ({ X: at.X.map((_, i) => far(at.X, i + dc)), Y: at.Y.map((_, i) => far(at.Y, i + dr)) }), part = (p) => ({ ...p, key: name(p.key), home: to(p.home), ...(p.at && { at: (l) => p.at(back(l)) }) });
+    this.parts = new Map([...this.parts.values()].map(part).map((p) => [p.key, p])); this.leaving = this.leaving.map(part); this.roofs = new Map([...this.roofs].map(([k, r]) => [name(k), part(r)])); this.rooms = new Map([...this.rooms].map(([k, r]) => [name(k), { ...r, cell: to(r.cell) }]));
+    const line = (list, d) => list.map((_, i) => { const o = far(list, i - d), s = new Spring(o.v, o.time); s.to = o.to; s.s = o.s; return s; }); this.X = line(this.X, dc); this.Y = line(this.Y, dr);
   }
   /** 이 칸과 맞닿은 칸이 있는 쪽 */
   next(cell, set) { const i = SIDES.findIndex(([x, y]) => set.has(String([cell[0] + x, cell[1] - y]))); return i < 0 ? 0 : i; }
@@ -89,7 +104,7 @@ export class House {
   step(dt) {
     let on = false; if (this.calm) return this.finish();
     if (this.job) { this.cover(); on = true; }
-    for (const s of [...this.X, ...this.Y, ...this.tail]) if (s.step(dt)) on = true;
+    for (const s of [...this.X, ...this.Y, ...this.tail]) if (s.step(dt, 0.02)) on = true;
     for (const p of [...this.parts.values(), ...this.roofs.values()]) if (p.v < 1) { p.v = Math.min(1, p.v + dt / COME); on = true; }
     for (const p of this.leaving) { p.go += dt / GO; on = true; } this.leaving = this.leaving.filter((p) => p.go < 1);
     for (const [k, r] of this.rooms) if (r.v !== r.to) { r.v = clamp(r.v + ((r.to - 0.5) * 2 * dt) / 0.42); on = true; if (!r.v && !r.to) this.rooms.delete(k); }
@@ -119,7 +134,7 @@ export class House {
       if (!done) { const m = MOVES[p.kind], s = m[0] + (m[1] - m[2] - m[0]) * p.turn, u = clamp((t - s) / m[2]); if (u <= 0) return; const e = ease.seat(u); d[2] += (1 - e) * m[3] + (p.step < 3 ? gz : 0); if (m[4]) { d[0] += p.out[0] * (1 - e) * m[4]; d[1] += p.out[1] * (1 - e) * m[4]; } alpha *= clamp(u * 3.2); seat *= smooth((u - 0.7) / 0.3) * (p.step < 3 ? 1 - lifted : 1); }
       if (roof || p.withRoof) { d[2] += 92 * up; alpha *= gone; seat *= 1 - up; }
       if (ex) { const o = p.out ?? [0, 0]; d[0] += (q.x * SPREAD + o[0] * (p.away ?? 0)) * ex; d[1] += (q.y * SPREAD + o[1] * (p.away ?? 0)) * ex; d[2] += (roof ? 170 : p.up) * ex; seat *= apart; }
-      if (alpha <= 0.004) return; const m = new Float32Array(12), item = { key: p.key, kind: p.kind, home: p.home, mesh: roof ? 'roof' : p.mesh, piece: p.piece, m, seat: (p.seat ?? 1) * seat, near: roof ? 1 - 0.6 * clamp(ex * 2) : p.near * (0.35 + 0.65 * seat), grain: p.grain, alpha, glow: glow?.(p) ?? 0 };
+      if (alpha <= 0.004) return; const m = new Float32Array(12), item = { key: p.key, kind: p.kind, home: p.home, out: p.out, mesh: roof ? 'roof' : p.mesh, piece: p.piece, m, seat: (p.seat ?? 1) * seat, near: roof ? 1 - 0.6 * clamp(ex * 2) : p.near * (0.35 + 0.65 * seat), grain: p.grain, alpha, glow: glow?.(p) ?? 0 };
       if (roof) { m[0] = m[5] = m[10] = 1; m[3] = q.x + d[0]; m[7] = q.y + d[1]; m[11] = d[2]; const { min, max } = p.piece; item.c = [m[3] + (min[0] + max[0]) / 2, m[7] + (min[1] + max[1]) / 2, m[11] + (min[2] + max[2]) / 2]; item.r = Math.hypot(max[0] - min[0], max[1] - min[1], max[2] - min[2]) / 2; } else { matrix(p.mesh, q, d, m, 0); const { c, r } = this.size[p.mesh]; item.c = [0, 4, 8].map((k) => m[k] * c[0] + m[k + 1] * c[1] + m[k + 2] * c[2] + m[k + 3]); item.r = r * Math.max(1, q.sx ?? 1, q.sy ?? 1, q.sz ?? 1); }
       items.push(item); return item;
     };
@@ -128,7 +143,7 @@ export class House {
     const yards = this.yards(at), key = yards.flat().map((v) => v.toFixed(2)).join(); if (key !== this.laid) { this.laid = key; this.floor = plinth(yards); }
     const b = done ? 1 : smooth((t - BASE[0]) / 0.5), slide = done ? 0 : (1 - ease.inOut(clamp((t - BASE[0]) / (BASE[1] - BASE[0])))) * -70, base = (mesh, x, y, z, extra) => { if (b <= 0.004) return; const m = new Float32Array([1, 0, 0, x, 0, 1, 0, y + slide, 0, 0, 1, z]), { c, r } = this.size[mesh] ?? { c: [0, 0, 0], r: 0 }; items.push({ key: mesh, kind: 'base', mesh, m, seat: 1, near: 1, grain: 0, glow: 0, alpha: b, c: [x + c[0], y + slide + c[1], z + c[2]], r, ...extra }); };
     const half = [0, 2].map((k) => Math.max(...yards.map((q) => q[k + 1])) + 26); base('base', 0, 0, 0, { piece: this.floor, m: new Float32Array([2, 0, 0, 0, 0, 2, 0, slide, 0, 0, 2, 0]), c: [0, slide, 8], r: Math.hypot(...half) + 9 });
-    const leds = [...this.rooms.values()].map((r) => { const q = rect(at, ...r.cell), x = (q[0] + q[1]) / 2, y = (q[2] + q[3]) / 2, s = Math.max(0.01, smooth((r.v - 0.4) / 0.6)); if (s > 0.02) { base('led', x, y, 0); const m = items.at(-1); if (m?.mesh === 'led') { m.m[0] = m.m[5] = s; m.home = r.cell; } } return [x, y + slide, 0, s * b]; });
+    const leds = [...this.rooms.values()].map((r) => { const q = rect(at, ...r.cell), x = (q[0] + q[1]) / 2, y = (q[2] + q[3]) / 2, s = Math.max(0.01, smooth((r.v - 0.4) / 0.6)); if (s > 0.02) { base('led', x, y, 0, { key: `led@${r.cell}`, home: r.cell }); const m = items.at(-1); if (m?.mesh === 'led') m.m[0] = m.m[5] = s; } return [x, y + slide, 0, s * b]; });
     base('cable', this.tail[0].v, this.tail[1].v, 0); base('switch', this.tail[0].v, this.tail[1].v, 0);
     // 불빛이 새는 변: 창과 벽이 제자리에 있는 만큼
     const by = new Map(items.map((i) => [i.key, i])); let shut = 0; const sides = this.plan.sides.map((s) => { const q = side(at, s.c, s.r, s.dir), i = by.get(`${s.window ? 'window' : 'wall'}@${s.c},${s.r},${s.dir}`), on = (i ? i.alpha * i.seat : 0) * apart; shut += on; return { x: q.x, y: q.y, turn: (s.dir * Math.PI) / 2, half: (q.l / (s.window ? 75.06 : 55.08)) * 23.7, on }; });
@@ -137,15 +152,14 @@ export class House {
     return { items, by, sides, leds, rooms: yards, base: b, house: whole, roof: this.roofs.size ? roofs / this.roofs.size : 0 };
   }
 
-  /** 화면에 담을 점들: 다 지은 집의 기단과 처마, 용마루의 모서리. ex만큼 펼친 때의 것 */
+  /** 화면에 담을 점들: 다 지은 집의 기단과 처마, 용마루. ex만큼 펼친 때와 지붕을 연 때(open)의 것 */
   points(ex = 0, open = 0) {
-    const out = [], k = 1 + SPREAD * ex, put = (x, y, z) => out.push([x, y, z]);
-    for (const [c, r] of cells(this.bits)) {
-      const q = rect(this.at, c, r), R = this.roofs.get(`${c},${r}`)?.piece, mx = (q[0] + q[1]) / 2, my = (q[2] + q[3]) / 2; for (const x of [q[0] - 25.5, q[1] + 25.5]) for (const y of [q[2] - 24, q[3] + 24]) { put(x, y, 0); put(x, y, 17); }
-      if (R && open < 0.5) for (const x of [R.min[0], R.max[0]]) for (const y of [R.min[1], R.max[1]]) { put(mx * k + x, my * k + y, 84 + 170 * ex); put(mx * k + x * 0.35, my * k + y * 0.35, R.max[2] + 170 * ex); }
-      if (open >= 0.5) for (const x of [q[0] - 12, q[1] + 12]) for (const y of [q[2] - 12, q[3] + 12]) put(x, y, 100);
-      if (ex) for (const s of this.plan.sides) if (s.c === c && s.r === r) { const w = side(this.at, c, r, s.dir), o = SIDES[s.dir]; for (const z of [70, 124]) put(w.x * k + o[0] * 54 * ex, w.y * k + o[1] * 54 * ex, z); }
+    const out = [], k = 1 + SPREAD * ex, up = 170 * ex, shut = open < 0.5, box = (q, e, x, y, z) => { for (const a of [q[0] - e, q[1] + e]) for (const b of [q[2] - e, q[3] + e]) out.push([a + x, b + y, z]); };
+    for (const c of cells(this.bits)) {
+      const q = rect(this.at, ...c), x = ((q[0] + q[1]) / 2) * (k - 1), y = ((q[2] + q[3]) / 2) * (k - 1); box(q, OUT[0], 0, 0, 0); box(q, OUT[0], 0, 0, TOP); if (shut) { box(q, EAVE, x, y, 80 + up); box(q, EAVE, x, y, 89 + up); } else box(q, 14, 0, 0, 100);
+      if (ex) for (const s of this.plan.sides) if (s.c === c[0] && s.r === c[1]) { const w = side(this.at, ...c, s.dir), o = SIDES[s.dir]; for (const z of [70, 124]) out.push([w.x * k + o[0] * 54 * ex, w.y * k + o[1] * 54 * ex, z]); }
     }
+    if (shut) for (const g of this.plan.slopes.ridges) for (const v of [g.a, g.b]) out.push([...(g.x ? [v * k, g.at * k] : [g.at * k, v * k]), 121 + 0.63 * (g.h - HALF) + up]);
     return out;
   }
 }

@@ -308,23 +308,31 @@ export class Stage {
   /** 화면(css px)으로 옮긴 자리와 카메라에서의 거리 */
   project(p) { const q = mat.point(this.cam.vp, p); return [(q[0] * 0.5 + 0.5) * this.cssW, (0.5 - q[1] * 0.5) * this.cssH, q[3]]; }
 
-  /** 화면의 한 점이 가리키는 부재 */
-  pick(x, y, parts, lat) {
+  /** 화면의 한 점에서 나가는 빛줄기의 방향 */
+  ray(x, y) {
     const c = this.frame.camera, cam = this.cam, a = (x / this.cssW) * 2 - 1 - (c.shift?.[0] ?? 0), b = 1 - (y / this.cssH) * 2 - (c.shift?.[1] ?? 0), t = Math.tan(cam.fov / 2);
-    const z = cam.dir, r = vec.norm(vec.cross([0, 0, 1], z)), u = vec.cross(z, r), dir = vec.norm(vec.add(vec.add(vec.scale(r, a * t * (this.w / this.h)), vec.scale(u, b * t)), vec.scale(z, -1)));
-    let best = null, near = 1e9; const s = this.model.scale, { pos, idx } = this.model;
+    const z = cam.dir, r = vec.norm(vec.cross([0, 0, 1], z)), u = vec.cross(z, r); return vec.norm(vec.add(vec.add(vec.scale(r, a * t * (this.w / this.h)), vec.scale(u, b * t)), vec.scale(z, -1)));
+  }
+  /** O에서 D로 나간 빛줄기가 삼각형들과 만나는 가장 가까운 거리. near보다 가까운 것이 없으면 near. step: 정점 하나의 칸 수 */
+  hit(O, D, pos, step, s, idx, from, n, near) {
+    for (let i = from; i < from + n; i += 3) {
+      const A = idx[i] * step, B = idx[i + 1] * step, C = idx[i + 2] * step, ax = pos[A] * s, ay = pos[A + 1] * s, az = pos[A + 2] * s, e1x = pos[B] * s - ax, e1y = pos[B + 1] * s - ay, e1z = pos[B + 2] * s - az, e2x = pos[C] * s - ax, e2y = pos[C + 1] * s - ay, e2z = pos[C + 2] * s - az;
+      const px = D[1] * e2z - D[2] * e2y, py = D[2] * e2x - D[0] * e2z, pz = D[0] * e2y - D[1] * e2x, det = e1x * px + e1y * py + e1z * pz; if (Math.abs(det) < 1e-9) continue;
+      const inv = 1 / det, tx = O[0] - ax, ty = O[1] - ay, tz = O[2] - az, U = (tx * px + ty * py + tz * pz) * inv; if (U < 0 || U > 1) continue;
+      const qx = ty * e1z - tz * e1y, qy = tz * e1x - tx * e1z, qz = tx * e1y - ty * e1x, W = (D[0] * qx + D[1] * qy + D[2] * qz) * inv; if (W < 0 || U + W > 1) continue;
+      const d = (e2x * qx + e2y * qy + e2z * qz) * inv; if (d > 0 && d < near) near = d;
+    }
+    return near;
+  }
+
+  /** 화면의 한 점이 가리키는 부재 */
+  pick(x, y, parts) {
+    const dir = this.ray(x, y), cam = this.cam; let best = null, near = 1e9; const { pos, idx, scale } = this.model;
     for (const p of parts) {
       if (p.alpha < 0.4) continue;
       const M = p.m, o = vec.sub(cam.eye, [M[12], M[13], M[14]]), O = [0, 1, 2].map((k) => M[k * 4] * o[0] + M[k * 4 + 1] * o[1] + M[k * 4 + 2] * o[2]), D = [0, 1, 2].map((k) => M[k * 4] * dir[0] + M[k * 4 + 1] * dir[1] + M[k * 4 + 2] * dir[2]), m = this.model.parts[p.id];
       let lo = 0, hi = near; for (let k = 0; k < 3; k++) { const i = 1 / (D[k] || 1e-9), q = (m.min[k] - 0.4 - O[k]) * i, w = (m.max[k] + 0.4 - O[k]) * i; lo = Math.max(lo, Math.min(q, w)); hi = Math.min(hi, Math.max(q, w)); }
-      if (lo > hi) continue;
-      for (let i = m.start; i < m.start + m.count; i += 3) {
-        const A = idx[i] * 3, B = idx[i + 1] * 3, C = idx[i + 2] * 3, ax = pos[A] * s, ay = pos[A + 1] * s, az = pos[A + 2] * s, e1x = pos[B] * s - ax, e1y = pos[B + 1] * s - ay, e1z = pos[B + 2] * s - az, e2x = pos[C] * s - ax, e2y = pos[C + 1] * s - ay, e2z = pos[C + 2] * s - az;
-        const px = D[1] * e2z - D[2] * e2y, py = D[2] * e2x - D[0] * e2z, pz = D[0] * e2y - D[1] * e2x, det = e1x * px + e1y * py + e1z * pz; if (Math.abs(det) < 1e-9) continue;
-        const inv = 1 / det, tx = O[0] - ax, ty = O[1] - ay, tz = O[2] - az, U = (tx * px + ty * py + tz * pz) * inv; if (U < 0 || U > 1) continue;
-        const qx = ty * e1z - tz * e1y, qy = tz * e1x - tx * e1z, qz = tx * e1y - ty * e1x, W = (D[0] * qx + D[1] * qy + D[2] * qz) * inv; if (W < 0 || U + W > 1) continue;
-        const d = (e2x * qx + e2y * qy + e2z * qz) * inv; if (d > 0 && d < near) { near = d; best = p.id; }
-      }
+      if (lo > hi) continue; const d = this.hit(O, D, pos, 3, scale, idx, m.start, m.count, near); if (d < near) { near = d; best = p.id; }
     }
     return best;
   }

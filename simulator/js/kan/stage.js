@@ -58,7 +58,7 @@ export class KanStage extends Stage {
     // 기단 부재에서 조명과 전선만 따로 뽑아 차례 뒤에 붙인다. 벽돌은 js/kan/base.js가 새로 만든다
     const idx = Array.from(model.idx), base = model.parts.base, only = (mats) => { const start = idx.length; for (let i = base.start; i < base.start + base.count; i += 3) if (mats.includes(model.mat[model.idx[i]])) idx.push(model.idx[i], model.idx[i + 1], model.idx[i + 2]); return { start, count: idx.length - start }; };
     this.range = { ...model.parts, led: only([9, 11]), cable: only([10, 12]) };
-    this.house = this.instanced(this.mesh(this.pack(model.pos, model.nrm, model.uv, model.mat), new Uint16Array(idx)));
+    this.index = new Uint16Array(idx); this.house = this.instanced(this.mesh(this.pack(model.pos, model.nrm, model.uv, model.mat), this.index));
     this.lats = {}; model.meta.lattices.forEach((l, layer) => { const m = model.lattices[l.id]; this.lats[l.id] = { layer, count: m.count, vao: this.instanced(this.mesh(this.pack(m.pos, m.nrm, null, 13), m.idx)) }; });
   }
   /** 부재마다 따로 오는 값의 자리를 연다 */
@@ -151,6 +151,19 @@ export class KanStage extends Stage {
     this.rest();
   }
   rest() { const gl = this.gl; gl.bindSampler(0, null); gl.bindSampler(1, null); gl.bindVertexArray(null); }
+
+  /** 화면의 한 점에서 가장 앞에 보이는 부재 */
+  pick(x, y) {
+    const dir = this.ray(x, y), { eye } = this.cam, { pos, scale } = this.model; let best = null, near = 1e9;
+    for (const p of this.seenItems) {
+      const o = vec.sub(p.c, eye), along = vec.dot(o, dir); if (p.alpha < 0.4 || along - p.r > near || vec.dot(o, o) - along * along > p.r * p.r) continue;
+      const m = p.m, t = vec.sub(eye, [m[3], m[7], m[11]]), axis = [0, 1, 2].map((k) => [m[k], m[k + 4], m[k + 8]]), O = axis.map((a) => vec.dot(a, t) / vec.dot(a, a)), D = axis.map((a) => vec.dot(a, dir) / vec.dot(a, a)), q = p.piece, r = this.range[p.mesh];
+      const d = q ? this.hit(O, D, new Int16Array(q.data.buffer, q.data.byteOffset, q.data.byteLength / 2), 8, 1 / 200, q.idx, 0, q.idx.length, near) : this.hit(O, D, pos, 3, scale, this.index, r.start, r.count, near); if (d < near) { near = d; best = p; }
+    }
+    return best;
+  }
+  /** 화면의 한 점이 가리키는 바닥 자리 */
+  floorAt(x, y) { const d = this.ray(x, y), { eye } = this.cam; return d[2] < -1e-3 ? [eye[0] - (d[0] * eye[2]) / d[2], eye[1] - (d[1] * eye[2]) / d[2]] : null; }
 
   mark(f, cam) {
     const gl = this.gl, u = this.use('plot'), P = f.plots.slice(0, 25); gl.uniformMatrix4fv(u.uVP, false, cam.vp); gl.uniform4fv(u.uAt, P.flatMap((p) => [p.x, p.y, p.hx, p.hy])); gl.uniform2fv(u.uState, P.flatMap((p) => [p.on, p.hot])); gl.uniform3f(u.uColor, ...f.pen);

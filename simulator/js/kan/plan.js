@@ -35,6 +35,23 @@ export const canRemove = (bits, c, r) => has(bits, c, r) && count(bits) > 1 && j
 /** 지금 집에 이어 붙일 수 있는 빈자리들 */
 export const spots = (bits) => { const out = []; for (let r = 0; r < BOARD; r++) for (let c = 0; c < BOARD; c++) if (canAdd(bits, c, r)) out.push([c, r]); return out; };
 
+// ── 판 위에서 옮기기 ──
+/** 모양을 그대로 (dc, dr)만큼 옮긴다. 판 밖으로 나간 칸은 없어진다 */
+export function shift(bits, dc, dr) { let b = 0; for (const [c, r] of cells(bits)) if (inside(c + dc, r + dr)) b |= bit(c + dc, r + dr); return b; }
+/** 판의 한쪽 끝에 닿았는데 맞은편이 비어 있으면 옮길 만큼. 같은 쪽으로 계속 이어 지을 수 있게 한다 */
+export function nudge(bits) {
+  const all = cells(bits), off = (v) => { const lo = Math.min(...v), hi = Math.max(...v); return lo === 0 && hi < BOARD - 1 ? 1 : hi === BOARD - 1 && lo > 0 ? -1 : 0; };
+  return [off(all.map((a) => a[0])), off(all.map((a) => a[1]))];
+}
+/** 판 위의 자리는 따지지 않고 모양이 같은지 */
+export function alike(a, b) { const flat = (v) => { const all = cells(v); return shift(v, -Math.min(...all.map((p) => p[0])), -Math.min(...all.map((p) => p[1]))); }; return flat(a) === flat(b); }
+/** a를 얼마나 옮기면 b와 가장 많이 겹치는지. 모양이 바뀌어도 그대로 둘 수 있는 부재를 찾는 데 쓴다 */
+export function align(a, b) {
+  let best = [0, 0], most = -1;
+  for (let dr = 1 - BOARD; dr < BOARD; dr++) for (let dc = 1 - BOARD; dc < BOARD; dc++) { const n = count(shift(a, dc, dr) & b) - (Math.abs(dc) + Math.abs(dr)) * 0.01; if (n > most) { most = n; best = [dc, dr]; } }
+  return best;
+}
+
 /** 한 방향으로 이어진 칸의 수 */
 function run(bits, c, r, x, y) {
   let n = 1; for (const s of [-1, 1]) for (let k = 1; has(bits, c + x * k * s, r + y * k * s); k++) n++; return n;
