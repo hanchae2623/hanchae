@@ -1,7 +1,8 @@
 // 셰이더 모음.
 // 재질 번호: 0 긴 결(좌우) 1 긴 결(앞뒤) 2 물결(기둥·문얼굴) 3 창틀 4 종이 5 기와 6 서까래 7 기단 8 초석 9 LED 10 전선 11 검은 틈 12 금속 13 창살
+// 칸 더하기 화면(kan.html)은 같은 셰이더에 KAN을 켜서 쓴다(kan 함수). 부재마다 자리와 딸린 값이 정점과 함께 오고, 재질이 셋 는다: 14 벽돌을 그려 넣는 기단 15 새로 깎은 나무 16 옆으로 흐르는 서까래
 
-const HEAD = `#version 300 es
+export const HEAD = `#version 300 es
 precision highp float;
 precision highp int;
 precision highp sampler2D;
@@ -17,7 +18,14 @@ layout(location=2) in vec3 aNrm;
 layout(location=3) in vec2 aUV;
 layout(location=4) in vec4 aBake;
 uniform float uScale;
-uniform mat4 uVP, uM;
+uniform mat4 uVP;
+#ifdef KAN
+layout(location=5) in vec4 iA; layout(location=6) in vec4 iB; layout(location=7) in vec4 iC;    // 부재의 자리: 행렬의 세 줄
+layout(location=8) in vec4 iPart; layout(location=9) in float iAlpha;
+#define uM mat4(iA.x, iB.x, iC.x, 0., iA.y, iB.y, iC.y, 0., iA.z, iB.z, iC.z, 0., iA.w, iB.w, iC.w, 1.)
+#else
+uniform mat4 uM;
+#endif
 uniform vec4 uLat;          // x: 창살이면 1, y: 뒤쪽 창이면 1, z: 자란 정도, w: 안 씀
 uniform mat3x2 uUvMap;      // 창살이 빌려 쓰는 종이의 빛 지도 자리
 const float PAPER_Y = -27.46;
@@ -32,15 +40,26 @@ void part(out vec3 p, out vec3 n) {
 }`;
 
 export const depthVS = `${HEAD}${VERT_COMMON}
-void main() { vec3 p, n; part(p, n); gl_Position = uVP * (uM * vec4(p, 1.)); }`;
+#ifdef KAN
+uniform float uFull; flat out float uAlpha;           // uFull이 1이면 흐린 부재도 빈틈없이 찍는다
+#endif
+void main() { vec3 p, n; part(p, n); gl_Position = uVP * (uM * vec4(p, 1.));
+#ifdef KAN
+  uAlpha = max(iAlpha, uFull);
+#endif
+}`;
 
 export const depthFS = `${HEAD}
+#ifdef KAN
+flat in float uAlpha;
+#else
 uniform float uAlpha;
+#endif
 void main() {
   if (uAlpha < .999) { vec2 q = floor(gl_FragCoord.xy); if (fract(52.9829189 * fract(dot(q, vec2(.06711056, .00583715)))) >= uAlpha) discard; }
 }`;
 
-const SHADOW = `
+export const SHADOW = `
 uniform sampler2DShadow uShadow;
 uniform sampler2D uShadowRaw;
 uniform mat4 uSunVP;
@@ -59,7 +78,7 @@ float shadow(vec3 w, vec3 n) {
   return l / 16.;
 }`;
 
-const TONE = `
+export const TONE = `
 const vec3 LUM = vec3(.2126, .7152, .0722);
 vec3 tone(vec3 c) {                                   // Khronos PBR Neutral: 제품색을 되도록 그대로 둔다
   float x = min(c.r, min(c.g, c.b)), o = x < .024 ? x - 20.83 * x * x : .012; c -= o;
@@ -72,20 +91,34 @@ vec3 dec(vec3 c) { return mix(c / 12.92, pow((c + .055) / 1.055, vec3(2.4)), ste
 
 export const mainVS = `${HEAD}${VERT_COMMON}
 out vec3 vO, vN, vW, vWN; out vec2 vUV; out vec4 vB; flat out int vMat;
+#ifdef KAN
+flat out mat3 vR; flat out vec4 vPart; flat out float vAlpha;
+#endif
 void main() {
   vec3 p, n; part(p, n); vec4 w = uM * vec4(p, 1.);
-  vO = p; vN = n; vW = w.xyz; vWN = mat3(uM) * n; vUV = uLat.x > .5 ? uUvMap * vec3(p.x, p.z, 1.) : aUV; vB = aBake; vMat = int(aMat + .5);
+#ifdef KAN
+  mat3 M = mat3(uM); vR = mat3(M[0] / dot(M[0], M[0]), M[1] / dot(M[1], M[1]), M[2] / dot(M[2], M[2])); vPart = iPart; vAlpha = iAlpha; vWN = vR * n;      // 늘인 부재의 법선까지 맞는 행렬
+#else
+  vWN = mat3(uM) * n;
+#endif
+  vO = p; vN = n; vW = w.xyz; vUV = uLat.x > .5 ? uUvMap * vec3(p.x, p.z, 1.) : aUV; vB = aBake; vMat = int(aMat + .5);
   gl_Position = uVP * w;
 }`;
 
 export const mainFS = `${HEAD}${SHADOW}${TONE}
 in vec3 vO, vN, vW, vWN; in vec2 vUV; in vec4 vB; flat in int vMat;
 out vec4 frag;                                        // rgb: 화면색, a: 번질 빛
-uniform mat4 uM;
+#ifdef KAN
+flat in mat3 vR; flat in vec4 vPart; flat in float vAlpha;
+#define uPart vPart
+uniform vec3 uLeds[9]; uniform int uLedN;             // 칸마다 하나씩 있는 불빛
+uniform sampler2D uContact, uLight; uniform float uSpan, uHouse;      // 위에서 내려다본 그늘(r 바닥, g 기단 위)과 밤 빛(r 바닥, g 기단 위, b 벽 안쪽인지), 벽이 둘러진 정도
+#else
+uniform mat4 uM; uniform vec4 uPart;                  // x: 기단에 대해 제자리에 있는 정도, y: 강조, z: 결 어긋남, w: 이웃이 갖춰진 정도
+#endif
 uniform sampler2D uAO, uLed0, uLed1;
 uniform sampler2DArray uGrain, uSdf;
 uniform vec3 uEye, uSun, uSunCol, uSky, uBounce, uWash;
-uniform vec4 uPart;                                   // x: 기단에 대해 제자리에 있는 정도, y: 강조, z: 결 어긋남, w: 이웃이 갖춰진 정도
 uniform vec4 uLat;
 uniform vec4 uWin;                                    // x: 앞창 1 뒤창 -1, y: 이전 무늬, z: 새 무늬, w: 바뀐 정도
 uniform vec4 uBox;                                    // 창살 거리 지도가 덮는 범위
@@ -99,6 +132,14 @@ float grain(int layer, vec2 uv, float k, vec3 T, vec3 B, inout vec3 n) {
 }
 vec3 led(vec3 e) { return pow(e, vec3(2.4)) * uLedMax; }
 float sdf(vec2 q, float layer) { return texture(uSdf, vec3((q - uBox.xy) / (uBox.zw - uBox.xy), layer)).r * 5. - 1.; }
+#ifdef KAN
+/** 기단 옆면에 벽돌을 쌓는다. q: 변을 따라 간 거리와 높이, l: 변의 길이. 줄눈에 가까운 정도를 돌려주고 법선을 줄눈 쪽으로 눕힌다 */
+float brick(vec2 q, float l, vec3 T, inout vec3 n) {
+  float row = q.y < 5.55 ? 0. : q.y < 11.15 ? 1. : 2., w = l / max(round(l / 18.), 1.), x = q.x / w + (row == 1. ? .5 : 0.), k = fwidth(q.x) + fwidth(q.y);
+  vec2 d = vec2((fract(x + .5) - .5) * w, abs(q.y - 5.55) < abs(q.y - 11.15) ? q.y - 5.55 : q.y - 11.15); if (row == 1. ? false : min(q.x, l - q.x) < .5) d.x = 9.;      // 모서리에는 줄눈이 없다
+  vec2 g = smoothstep(.52, .16, abs(d)) * smoothstep(1.6, .4, k); n = normalize(n - .8 * (T * sign(d.x) * g.x * (1. - g.x) * 4. + vec3(0, 0, sign(d.y) * g.y * (1. - g.y) * 4.)) * .55); return max(g.x, g.y);
+}
+#endif
 vec3 glowRamp(float z) { float t = clamp((z - 27.) / 48., 0., 1.); return mix(vec3(.93, .495, .090), vec3(.78, .335, .054), smoothstep(0., 1., t)); }
 
 void main() {
@@ -130,13 +171,35 @@ void main() {
     if (a.z > .9) { float q = (p.x + p.y) / .52, w = fwidth(q), v = smoothstep(.8, .2, w); n = normalize(n + v * .055 * cos(6.2832 * q) * vec3(.707, .707, 0)); }
     else { float l = p.z / .4, v = smoothstep(.8, .2, fwidth(l)); n = normalize(n + vec3(0, 0, v * .05 * cos(6.2832 * l))); }
   } else if (m == 8) { alb = vec3(.186, .205, .228); rough = .52; vec2 c = p.xy - sign(p.xy) * vec2(37.53, 27.54); alb *= .90 + .18 * grain(1, vec2(atan(c.y, c.x) * 8., p.z * 1.6), .10, vec3(-normalize(c + 1e-4).y, normalize(c + 1e-4).x, 0), vec3(0,0,1), n); }
+#ifdef KAN
+  else if (m == 14) {
+    alb = vec3(.525, .496, .450); rough = .64; vec3 T = normalize(vec3(-N.y, N.x, 0.)); float g = texture(uGrain, vec3(a.z > .5 ? vW.xy / 61. : vec2(vUV.x * 655.35, vW.z) / 61., 1.)).b; alb *= .965 + .07 * g;
+    if (a.z > .9) { float q = (vW.x + vW.y) / .52, w = fwidth(q), v = smoothstep(.8, .2, w); n = normalize(n + v * .055 * cos(6.2832 * q) * vec3(.707, .707, 0)); }
+    else { float l = vW.z / .4, v = smoothstep(.8, .2, fwidth(l)); n = normalize(n + vec3(0, 0, v * .05 * cos(6.2832 * l))); alb *= 1. - .46 * brick(vec2(vUV.x * 655.35, p.z * 2.), vUV.y * 655.35, T, n); }
+  } else if (m == 15) { alb = vec3(.418, .296, .190); vec3 T = a.z > .7 ? vec3(1,0,0) : normalize(vec3(-N.y, N.x, 0.)), B = a.z > .7 ? vec3(0,1,0) : vec3(0,0,1); alb *= .87 + .25 * grain(0, vec2(dot(p, T), dot(p, B)), .20, T, B, n); }
+  else if (m == 16) { alb = vec3(.468, .340, .222); alb *= .92 + .14 * grain(0, vec2(p.x * 1.2, p.y), .07, vec3(.848,0,.53), vec3(0,1,0), n); }
+#endif
   else if (m == 9) { alb = vec3(.80, .81, .82); rough = .16; sheen = 1.2; }
   else if (m == 10) { alb = vec3(.80, .80, .79); rough = .34; }
   else if (m == 11) { alb = vec3(.012); rough = .4; }
   else { alb = vec3(.42, .42, .43); rough = .3; sheen = 6.; }
-  mat3 R = mat3(uM); vec3 nW = normalize(R * n), gW = normalize(back ? -vWN : vWN);
+#ifdef KAN
+  mat3 R = vR;
+#else
+  mat3 R = mat3(uM);
+#endif
+  vec3 nW = normalize(R * n), gW = normalize(back ? -vWN : vWN);
   // ── 구워 둔 그늘과 밤 빛 ──────────────────────────────
-  bool perVertex = m == 5 || (m >= 8 && m <= 12); vec3 ao3, l3; float aoSelf, aoAsm;
+  bool perVertex = m == 5 || (m >= 8 && m <= 12)
+#ifdef KAN
+    || m == 15
+#endif
+  ; vec3 ao3, l3; float aoSelf, aoAsm;
+#ifdef KAN
+  vec2 above = vW.xy / uSpan * .5 + .5;
+  if (m == 14) { aoSelf = aoAsm = a.z > .9 ? 1. - .62 * texture(uContact, above).g : 1.; l3 = vec3(1., .56, .22) * (a.z > .9 ? texture(uLight, above).g : 0.); }
+  else
+#endif
   if (perVertex) { aoSelf = vB.r; aoAsm = vB.g; l3 = mix(vec3(1., .54, .17), WARM, .35) * 1.35 * mix(led(vB.bbb), led(vB.aaa), uRoofOn); }
   else { ao3 = texture(uAO, vUV).rgb; aoSelf = ao3.r; aoAsm = mix(ao3.g, ao3.b, uRoofOn); l3 = mix(led(texture(uLed0, vUV).rgb), led(texture(uLed1, vUV).rgb), uRoofOn) * vec3(1., 1.12, .74); }
   float ao = mix(aoSelf, aoAsm, uPart.w);
@@ -158,17 +221,27 @@ void main() {
   vec3 r = reflect(-V, nW); spec += mix(uBounce * .6, uSky * 1.25, smoothstep(-.25, .6, r.z)) * (.035 + (1. - rough) * .30 * pow(1. - nv, 5.)) * ao * ao; spec *= sheen;
   if (m == 5) { float up = max(dot(nW, vec3(.44, .10, .89)), 0.); spec += vec3(.0245, .0250, .0261) * (1. - uDay) * up * up * ao; }      // 밤에도 기왓골이 보이게, 위에서 내리는 옅은 빛
   // ── 밤: 기단의 3500K 불빛 ─────────────────────────────
+#ifdef KAN
+  vec3 far_ = vec3(0.); float facing = 0.;
+  if (uLamp > 0.) for (int i = 0; i < uLedN; i++) { vec3 L = uLeds[i] - vW; float d2 = dot(L, L), c = dot(nW, L / sqrt(d2)); far_ += WARM * 2.1 * 1600. / (d2 + 900.) * max(c * .86 + .14, 0.); facing += 2100. / (d2 + 700.) * max(-c * .8 + .2, 0.); }
+  far_ *= smoothstep(-4., 10., vW.z - 14.) * mix(1., mix(texture(uLight, (vW.xy + nW.xy * 2.) / uSpan * .5 + .5).b, 1., .5 * smoothstep(76., 84., vW.z)), uHouse);      // 벽에 막혀 밖으로는 새지 않는다
+#else
   vec3 L = uLedPos - vW; float d2 = dot(L, L); vec3 far_ = WARM * 2.1 * 1600. / (d2 + 900.) * max(dot(nW, L / sqrt(d2)) * .86 + .14, 0.) * smoothstep(-4., 10., vW.z - 14.);
+#endif
   vec3 lamp = mix(far_, l3, seat) * uLamp;
   if (m == 4) {
     vec3 g = glowRamp(p.z) * (.88 + .15 * exp(-pow((p.z - 30.) / 30., 2.)));
+#ifdef KAN
+    float back = facing;
+#else
     float back = 2100. / (d2 + 700.) * max(dot(-nW, L / sqrt(d2)) * .8 + .2, 0.);
+#endif
     emit = g * uLamp * mix(clamp(back, 0., 1.), 1., seat) * outer; if (outer < .5) lamp *= .9;
   } else if (m == 13) {
     float t = clamp((abs(p.y) - 27.44) / .62, 0., 1.), side = 1. - a.y; emit = glowRamp(p.z) * uLamp * mix(.35, 1., seat) * (vec3(.40, .335, .30) + side * vec3(.42, .37, .30) * (1. - .7 * t)) * uLat.z;
   } else if (m == 9) emit = uLamp * vec3(2.6, 1.95, 1.2) * (.72 + .28 * nv);
   else if (m == 3) emit = glowRamp(p.z) * uLamp * seat * (vec3(.030, .022, .015) + (1. - max(a.x, a.y)) * .22 * (1. - a.z * .3));
-  vec3 c = alb * (day + lamp * (m == 7 ? .78 : .56)) + spec + emit;
+  vec3 c = alb * (day + lamp * (m == 7 || m == 14 ? .78 : .56)) + spec + emit;
   vec3 col = enc(tone(c));
   // ── 도면 보기: 종이에 먹선 ────────────────────────────
   if (uInk > 0.) { float w = .955 + .045 * dot(nW, normalize(vec3(-.35, -.5, .8))); vec3 wash = uWash * w * (m == 5 ? .93 : 1.); wash = mix(wash, wash * vec3(1.02, .80, .50), uLamp * .9 * (m == 4 && outer > .5 ? 1. : m == 9 ? 1. : 0.)); col = mix(col, wash, uInk); }
@@ -176,6 +249,9 @@ void main() {
   col += (ign(gl_FragCoord.xy + 17.3 + uSeed) - .5) / 255.;
   frag = vec4(col, clamp(dot(emit, LUM) * .72, 0., 1.) * (1. - .6 * uInk));
 }`;
+
+/** 칸 더하기 화면에서 쓰는 셰이더로 바꾼다 */
+export const kan = (source) => source.replace('#version 300 es\n', '#version 300 es\n#define KAN\n');
 
 export const groundVS = `${HEAD}
 uniform mat4 uVP; out vec3 vW;
@@ -191,18 +267,29 @@ void main() {
   float ct = in_ > .5 ? texture(uContact, q).r : 0.;
   float sh = shadow(vW, vec3(0, 0, 1)); vec3 c = uBg * mix(uShade, vec3(1.), mix(sh, 1., max(uInk * .55, uAir * .62))); c *= 1. - ct * mix(.40, .22, uInk) * vec3(.92, .97, 1.);
   // 밤에 창과 기단 틈에서 바닥으로 떨어지는 빛
+#ifdef KAN
+  vec3 l = vec3(1., .56, .22) * (in_ > .5 ? texture(uGroundLed, q).r : 0.);      // 칸마다 새는 빛을 그때그때 그린 그림 (js/kan/stage.js)
+#else
   vec2 g = vW.xy / 400. + .5, b = abs(vW.xy) - vec2(63., 51.5); vec3 l = vec3(0.);
   if (min(min(g.x, g.y), min(1. - g.x, 1. - g.y)) > 0.) { float x = clamp(g.x, .002, .998) * .5; l = pow(mix(texture(uGroundLed, vec2(x, g.y)).rgb, texture(uGroundLed, vec2(x + .5, g.y)).rgb, uRoofOn), vec3(2.4)) * .56 * (1. - smoothstep(12., 136., length(max(b, 0.)))); }   // 집에서 멀어질수록 스러진다
   l *= step(0., max(b.x, b.y));
   float d2 = dot(vW - uLedPos, vW - uLedPos); l = mix(vec3(1., .56, .22) * 40. / (d2 + 2600.) * step(0., max(b.x, b.y)), l, uHouse);
+#endif
   vec3 lin = dec(clamp(c, 0., 1.)) + l * uLamp * uLift * mix(.55, 1.25, 1. - uDay);
   c = enc(min(lin, vec3(1.))); c += (ign(gl_FragCoord.xy + uSeed) - .5) / 255.; frag = vec4(c, 0.);
 }`;
 
 /** 바닥에 닿은 자리의 그늘: 위에서 내려다본 모양을 높이에 따라 옅게 찍는다 */
 export const heightFS = `${HEAD}
-in vec3 vO, vN, vW, vWN; in vec2 vUV; in vec4 vB; flat in int vMat; uniform float uAlpha; out vec4 frag;
-void main() { float v = exp(-max(vW.z, 0.) / 7.) * uAlpha; frag = vec4(v, 0., 0., v); }`;
+in vec3 vO, vN, vW, vWN; in vec2 vUV; in vec4 vB; flat in int vMat; out vec4 frag;
+#ifdef KAN
+flat in mat3 vR; flat in vec4 vPart; flat in float vAlpha;
+void main() { float v = exp(-max(vW.z, 0.) / 7.) * vAlpha, up = vMat == 14 ? 0. : exp(-abs(vW.z - 17.) / 5.) * vAlpha; frag = vec4(v, up, 0., v); }
+#else
+uniform float uAlpha;
+void main() { float v = exp(-max(vW.z, 0.) / 7.) * uAlpha; frag = vec4(v, 0., 0., v); }
+#endif
+`;
 
 /** 특징선: 두 점을 잇는 굵기 있는 선 */
 export const lineVS = `${HEAD}

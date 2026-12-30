@@ -14,7 +14,7 @@ const lin = (hex) => [1, 3, 5].map((i) => { const c = parseInt(hex.slice(i, i + 
 const mix3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 
 /** 낮과 밤의 빛. 밤에는 해 대신 희미하고 차가운 빛만 남긴다. */
-const LIGHT = {
+export const LIGHT = {
   dir: vec.norm([-0.60, -0.62, 0.98]),
   sun: [[1.02, 0.985, 0.935], [0.115, 0.115, 0.118]],
   sky: [[0.56, 0.57, 0.58], [0.100, 0.099, 0.097]],
@@ -34,27 +34,41 @@ export class Stage {
   }
 
   build() {
-    const gl = this.gl, { model, images } = this;
+    const gl = this.gl;
     this.half = gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float');
-    const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-    this.prog = Object.fromEntries([['main', S.mainVS, S.mainFS], ['depth', S.depthVS, S.depthFS], ['height', S.mainVS, S.heightFS], ['ground', S.groundVS, S.groundFS], ['line', S.lineVS, S.lineFS], ['hull', S.hullVS, S.hullFS],
-      ['bright', S.quadVS, S.brightFS], ['blur', S.quadVS, S.blurFS], ['mix', S.quadVS, S.mixFS], ['copy', S.quadVS, S.copyFS], ['show', S.quadVS, S.showFS]].map(([n, v, f]) => [n, program(gl, v, f, n)]));
+    this.prog = Object.fromEntries(this.programs().map(([n, v, f]) => [n, program(gl, v, f, n)]));
+    this.vertices(); this.pictures(); this.shades();
+    this.empty = gl.createVertexArray(); this.buffers = null; this.dirty = true;
+  }
 
-    // ── 정점 ──
-    const upload = (pos, nrm, uv, m, idx) => {
-      const n = pos.length / 3, buf = new ArrayBuffer(n * 16), i16 = new Int16Array(buf), i8 = new Int8Array(buf), u8 = new Uint8Array(buf), u16 = new Uint16Array(buf);
-      for (let i = 0; i < n; i++) {
-        i16[i * 8] = pos[i * 3]; i16[i * 8 + 1] = pos[i * 3 + 1]; i16[i * 8 + 2] = pos[i * 3 + 2]; u8[i * 16 + 6] = typeof m === 'number' ? m : m[i];
-        i8[i * 16 + 8] = nrm[i * 3]; i8[i * 16 + 9] = nrm[i * 3 + 1]; i8[i * 16 + 10] = nrm[i * 3 + 2];
-        if (uv) { u16[i * 8 + 6] = uv[i * 2]; u16[i * 8 + 7] = uv[i * 2 + 1]; }
-      }
-      const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
-      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, buf, gl.STATIC_DRAW);
-      [[0, 3, gl.SHORT, false, 0], [1, 1, gl.UNSIGNED_BYTE, false, 6], [2, 3, gl.BYTE, true, 8], [3, 2, gl.UNSIGNED_SHORT, true, 12], [4, 4, gl.UNSIGNED_BYTE, true, 12]].forEach(([l, s, t, z, o]) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, s, t, z, 16, o); });
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
-      gl.bindVertexArray(null); return vao;
-    };
+  programs() {
+    return [['main', S.mainVS, S.mainFS], ['depth', S.depthVS, S.depthFS], ['height', S.mainVS, S.heightFS], ['ground', S.groundVS, S.groundFS], ['line', S.lineVS, S.lineFS], ['hull', S.hullVS, S.hullFS], ...this.finish()];
+  }
+  /** 본 그림을 다 그린 뒤 화면을 마무리하는 것들 */
+  finish() { return [['bright', S.quadVS, S.brightFS], ['blur', S.quadVS, S.blurFS], ['mix', S.quadVS, S.mixFS], ['copy', S.quadVS, S.copyFS], ['show', S.quadVS, S.showFS]]; }
+
+  /** 한 점에 16바이트씩 묶는다: 자리(i16×3), 재질(u8), 법선(i8×3), 그림 자리(u16×2)나 구운 그늘(u8×4) */
+  pack(pos, nrm, uv, m) {
+    const n = pos.length / 3, buf = new ArrayBuffer(n * 16), i16 = new Int16Array(buf), i8 = new Int8Array(buf), u8 = new Uint8Array(buf), u16 = new Uint16Array(buf);
+    for (let i = 0; i < n; i++) {
+      i16[i * 8] = pos[i * 3]; i16[i * 8 + 1] = pos[i * 3 + 1]; i16[i * 8 + 2] = pos[i * 3 + 2]; u8[i * 16 + 6] = typeof m === 'number' ? m : m[i];
+      i8[i * 16 + 8] = nrm[i * 3]; i8[i * 16 + 9] = nrm[i * 3 + 1]; i8[i * 16 + 10] = nrm[i * 3 + 2];
+      if (uv) { u16[i * 8 + 6] = uv[i * 2]; u16[i * 8 + 7] = uv[i * 2 + 1]; }
+    }
+    return buf;
+  }
+  /** 묶은 정점과 차례를 올리고 VAO를 돌려준다 */
+  mesh(buf, idx) {
+    const gl = this.gl, vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, buf, gl.STATIC_DRAW);
+    [[0, 3, gl.SHORT, false, 0], [1, 1, gl.UNSIGNED_BYTE, false, 6], [2, 3, gl.BYTE, true, 8], [3, 2, gl.UNSIGNED_SHORT, true, 12], [4, 4, gl.UNSIGNED_BYTE, true, 12]].forEach(([l, s, t, z, o]) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, s, t, z, 16, o); });
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+    gl.bindVertexArray(null); return vao;
+  }
+
+  vertices() {
+    const gl = this.gl, { model } = this, upload = (pos, nrm, uv, m, idx) => this.mesh(this.pack(pos, nrm, uv, m), idx);
     const segments = (a) => {
       const vao = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW);
       for (const l of [0, 1]) { gl.enableVertexAttribArray(l); gl.vertexAttribDivisor(l, 1); }
@@ -62,9 +76,10 @@ export class Stage {
     };
     this.house = upload(model.pos, model.nrm, model.uv, model.mat, model.idx); this.houseLines = segments(model.lines);
     this.lats = {}; model.meta.lattices.forEach((l, layer) => { const m = model.lattices[l.id]; this.lats[l.id] = { layer, count: m.count, vao: upload(m.pos, m.nrm, null, 13, m.idx), lines: segments(m.lines) }; });
+  }
 
-    // ── 그림 ──
-    const tex = (o) => texture(gl, o), im = images;
+  pictures() {
+    const gl = this.gl, { model, images: im } = this, aniso = gl.getExtension('EXT_texture_filter_anisotropic'), tex = (o) => texture(gl, o);
     const gray = (img, layers, mips, conv) => {           // 세로로 이은 회색 그림을 층으로 나눈다
       const { w, h, data } = pixels(img), lh = h / layers; return conv(w, lh, data, layers);
     };
@@ -84,15 +99,20 @@ export class Stage {
       const t = tex({ target: gl.TEXTURE_2D_ARRAY, internal: gl.RGBA8, format: gl.RGBA, w, h, d: 2, data: o, wrap: gl.REPEAT, mips: true, min: gl.LINEAR_MIPMAP_LINEAR });
       if (aniso) gl.texParameterf(gl.TEXTURE_2D_ARRAY, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 8); return t;
     });
+  }
 
-    // ── 그림자와 바닥 그늘 ──
+  /** 그림자와 바닥 그늘을 담을 그릇 */
+  shades() {
+    const gl = this.gl, tex = (o) => texture(gl, o), n = this.contactSize;
     this.tShadow = tex({ internal: gl.DEPTH_COMPONENT24, format: gl.DEPTH_COMPONENT, type: gl.UNSIGNED_INT, w: SHADOW, h: SHADOW, min: gl.NEAREST, mag: gl.NEAREST });
     this.fShadow = target(gl, null, this.tShadow);
     const sampler = (cmp) => { const s = gl.createSampler(), f = cmp ? gl.LINEAR : gl.NEAREST; gl.samplerParameteri(s, gl.TEXTURE_MIN_FILTER, f); gl.samplerParameteri(s, gl.TEXTURE_MAG_FILTER, f); gl.samplerParameteri(s, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.samplerParameteri(s, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); if (cmp) { gl.samplerParameteri(s, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE); gl.samplerParameteri(s, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL); } return s; };
     this.sCmp = sampler(true); this.sRaw = sampler(false);
-    this.contact = [0, 1, 2].map(() => { const t = tex({ internal: gl.RGBA8, format: gl.RGBA, w: CONTACT, h: CONTACT }); return { t, f: target(gl, t) }; });
-    this.empty = gl.createVertexArray(); this.buffers = null; this.dirty = true;
+    this.contact = [0, 1, 2].map(() => { const t = tex({ internal: gl.RGBA8, format: gl.RGBA, w: n, h: n }); return { t, f: target(gl, t) }; });
   }
+  /** 바닥 그늘 그림의 크기(px)와 그것이 덮는 범위(집 가운데에서 mm) */
+  get contactSize() { return CONTACT; }
+  get span() { return SPAN; }
 
   // ── 크기 ──
   resize(cssW, cssH, dpr) {
@@ -182,9 +202,7 @@ export class Stage {
 
   /** 해가 보는 깊이. 겹쳐 그릴 때는 해를 넓은 창처럼 조금씩 옮긴다. */
   shadow(f, i, refine) {
-    const gl = this.gl; let r = 0; const c = [0, 0, 40];
-    for (const p of f.parts) if (p.alpha > 0.02) { const m = this.model.parts[p.id]; r = Math.max(r, vec.len(vec.sub(p.world, c)) + vec.len(vec.sub(m.max, m.min)) / 2); }
-    const R = [112, 140, 170, 205, 250, 310].find((x) => x >= r) ?? 400;
+    const gl = this.gl, c = [0, 0, 40], r = this.extent(f, c), R = [112, 140, 170, 205, 250, 310].find((x) => x >= r) ?? (r > 400 ? Math.ceil(r / 60) * 60 : 400);
     let dir = LIGHT.dir; const spread = 0.062;
     if (refine && i > 0) { const t = vec.norm(vec.cross(dir, [0, 0, 1])), b = vec.cross(dir, t), q = Math.sqrt(halton(i, 5)) * spread, a = halton(i, 7) * 6.2832; dir = vec.norm(vec.add(dir, vec.add(vec.scale(t, Math.cos(a) * q), vec.scale(b, Math.sin(a) * q)))); }
     const deep = R * 4.4; this.sun = dir;
@@ -193,21 +211,24 @@ export class Stage {
     this.soft = refine && i > 0 ? [2.5 * uv, deep * 0.02 * uv, 0.30 * uv, 1.2 * uv] : [5.5 * uv, deep * spread * uv, 0.42 * uv, 8 * uv];
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.fShadow); gl.viewport(0, 0, SHADOW, SHADOW); gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
     gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 2);
-    const u = this.use('depth'); gl.uniform1f(u.uScale, this.model.scale); gl.uniformMatrix4fv(u.uVP, false, this.sunVP);
-    for (const p of f.parts) if (p.alpha > 0.02) { gl.uniform1f(u.uAlpha, p.alpha); this.drawPart(u, p, f, false); }
+    const u = this.use('depth'); gl.uniform1f(u.uScale, this.model.scale); gl.uniformMatrix4fv(u.uVP, false, this.sunVP); this.casters(u, f);
     gl.disable(gl.POLYGON_OFFSET_FILL);
   }
+  /** 그림자를 드리우는 부재가 c에서 가장 멀리 나온 거리 */
+  extent(f, c) { let r = 0; for (const p of f.parts) if (p.alpha > 0.02) { const m = this.model.parts[p.id]; r = Math.max(r, vec.len(vec.sub(p.world, c)) + vec.len(vec.sub(m.max, m.min)) / 2); } return r; }
+  casters(u, f) { for (const p of f.parts) if (p.alpha > 0.02) { this.gl.uniform1f(u.uAlpha, p.alpha); this.drawPart(u, p, f, false); } }
 
   /** 바닥에 가까운 부재의 모양을 위에서 찍어 흐리게 만든다 */
   touch(f) {
-    const gl = this.gl, [a, b, c] = this.contact; gl.viewport(0, 0, CONTACT, CONTACT); gl.bindFramebuffer(gl.FRAMEBUFFER, a.f); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.DEPTH_TEST);
+    const gl = this.gl, [a, b, c] = this.contact, n = this.contactSize, k = 1 / this.span; gl.viewport(0, 0, n, n); gl.bindFramebuffer(gl.FRAMEBUFFER, a.f); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.DEPTH_TEST);
     gl.enable(gl.BLEND); gl.blendEquation(gl.MAX); gl.blendFunc(gl.ONE, gl.ONE);
-    const u = this.use('height'); gl.uniform1f(u.uScale, this.model.scale); gl.uniformMatrix4fv(u.uVP, false, new Float32Array([1 / SPAN, 0, 0, 0, 0, 1 / SPAN, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]));
-    for (const p of f.parts) if (p.alpha > 0.02 && p.world[2] < 90) { gl.uniform1f(u.uAlpha, p.alpha); this.drawPart(u, p, f, false); }
+    const u = this.use('height'); gl.uniform1f(u.uScale, this.model.scale); gl.uniformMatrix4fv(u.uVP, false, new Float32Array([k, 0, 0, 0, 0, k, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1])); this.feet(u, f);
     gl.blendEquation(gl.FUNC_ADD); gl.disable(gl.BLEND); gl.bindVertexArray(this.empty);
-    const q = this.use('blur'), pass = (src, dst, x, y) => { gl.bindFramebuffer(gl.FRAMEBUFFER, dst.f); bind(gl, 0, src.t); gl.uniform1i(q.uTex, 0); gl.uniform2f(q.uStep, x / CONTACT, y / CONTACT); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+    const q = this.use('blur'), pass = (src, dst, x, y) => { gl.bindFramebuffer(gl.FRAMEBUFFER, dst.f); bind(gl, 0, src.t); gl.uniform1i(q.uTex, 0); gl.uniform2f(q.uStep, x / n, y / n); gl.drawArrays(gl.TRIANGLES, 0, 3); };
     pass(a, b, 1, 0); pass(b, c, 0, 1); pass(c, b, 2, 0); pass(b, c, 0, 2);
   }
+  /** 바닥에 닿을 만큼 낮은 부재 */
+  feet(u, f) { for (const p of f.parts) if (p.alpha > 0.02 && p.world[2] < 90) { this.gl.uniform1f(u.uAlpha, p.alpha); this.drawPart(u, p, f, false); } }
 
   shadowUniforms(u) {
     const gl = this.gl; bind(gl, 0, this.tShadow); gl.bindSampler(0, this.sCmp); bind(gl, 1, this.tShadow); gl.bindSampler(1, this.sRaw);
@@ -215,34 +236,40 @@ export class Stage {
   }
 
   scene(f, cam) {
-    const gl = this.gl, n = f.lamp, day = 1 - n; gl.bindFramebuffer(gl.FRAMEBUFFER, this.buffers.ms); gl.viewport(0, 0, this.w, this.h);
-    gl.clearColor(f.page[0], f.page[1], f.page[2], 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
-    // 바닥
-    let u = this.use('ground'); this.shadowUniforms(u); gl.uniformMatrix4fv(u.uVP, false, cam.vp); gl.uniform3f(u.uBg, ...f.page); gl.uniform3f(u.uShade, ...mix3(LIGHT.shade[0], LIGHT.shade[1], n)); gl.uniform3f(u.uLedPos, ...this.kit.led);
-    bind(gl, 2, this.contact[2].t); gl.uniform1i(u.uContact, 2); bind(gl, 3, this.tGround); gl.uniform1i(u.uGroundLed, 3);
-    gl.uniform1f(u.uDay, day); gl.uniform1f(u.uLamp, n * f.base); gl.uniform1f(u.uRoofOn, f.roof); gl.uniform1f(u.uHouse, f.house); gl.uniform1f(u.uInk, f.ink); gl.uniform1f(u.uSpan, SPAN); gl.uniform1f(u.uLift, 1); gl.uniform1f(u.uAir, f.air ?? 0);
-    gl.bindVertexArray(this.empty); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    const gl = this.gl; this.floor(f, cam);
     // 부재
     const solid = f.parts.filter((p) => p.alpha >= 0.999), fade = f.parts.filter((p) => p.alpha > 0.004 && p.alpha < 0.999);
-    const main = () => {
-      const v = this.use('main'); this.shadowUniforms(v); gl.uniform1f(v.uScale, this.model.scale); gl.uniformMatrix4fv(v.uVP, false, cam.vp); gl.uniform3f(v.uEye, ...cam.eye); gl.uniform3f(v.uSun, ...this.sun);
-      const dim = n * (1 - 0.09 * (f.air ?? 0));          // 밤에 펼쳐 놓으면 불빛이 닿지 않는 위쪽 부재도 보이도록 조금 밝힌다
-      [['uSunCol', 'sun'], ['uSky', 'sky'], ['uBounce', 'bounce']].forEach(([k, l]) => gl.uniform3f(v[k], ...mix3(LIGHT[l][0], LIGHT[l][1], dim)));
-      gl.uniform3f(v.uWash, ...f.wash); gl.uniform3f(v.uLedPos, ...f.led); gl.uniform1f(v.uLamp, n * f.base); gl.uniform1f(v.uRoofOn, f.roof); gl.uniform1f(v.uInk, f.ink); gl.uniform1f(v.uLedMax, this.model.meta.ledMax); gl.uniform1f(v.uDay, day); gl.uniform4f(v.uBox, ...this.model.meta.latticeBox);
-      [['uAO', this.tAO], ['uLed0', this.tLed0], ['uLed1', this.tLed1]].forEach(([k, t], i) => { bind(gl, 2 + i, t); gl.uniform1i(v[k], 2 + i); });
-      bind(gl, 5, this.tGrain, gl.TEXTURE_2D_ARRAY); gl.uniform1i(v.uGrain, 5); bind(gl, 6, this.tSdf, gl.TEXTURE_2D_ARRAY); gl.uniform1i(v.uSdf, 6); return v;
-    };
-    u = main(); for (const p of solid) this.drawPart(u, p, f, true);
+    let u = this.lit(f, cam); for (const p of solid) this.drawPart(u, p, f, true);
     this.overlay(f, cam, solid);
     if (fade.length) {                                    // 나타나거나 사라지는 부재: 깊이를 먼저 채워 속이 비치지 않게 한다
       fade.sort((a, b) => vec.dot(vec.sub(a.world, b.world), cam.dir));
       for (const p of fade) {
         const d = this.use('depth'); gl.uniform1f(d.uScale, this.model.scale); gl.uniformMatrix4fv(d.uVP, false, cam.vp); gl.uniform1f(d.uAlpha, 1); gl.colorMask(false, false, false, false); this.drawPart(d, p, f, false); gl.colorMask(true, true, true, true);
-        u = main(); gl.enable(gl.BLEND); gl.blendColor(0, 0, 0, p.alpha); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA); this.drawPart(u, p, f, true); gl.disable(gl.BLEND);
+        u = this.lit(f, cam); gl.enable(gl.BLEND); gl.blendColor(0, 0, 0, p.alpha); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA); this.drawPart(u, p, f, true); gl.disable(gl.BLEND);
       }
       this.overlay(f, cam, fade);
     }
     gl.bindSampler(0, null); gl.bindSampler(1, null); gl.bindVertexArray(null);
+  }
+
+  /** 화면을 비우고 바닥을 그린다 */
+  floor(f, cam) {
+    const gl = this.gl, n = f.lamp; gl.bindFramebuffer(gl.FRAMEBUFFER, this.buffers.ms); gl.viewport(0, 0, this.w, this.h);
+    gl.clearColor(f.page[0], f.page[1], f.page[2], 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
+    const u = this.use('ground'); this.shadowUniforms(u); gl.uniformMatrix4fv(u.uVP, false, cam.vp); gl.uniform3f(u.uBg, ...f.page); gl.uniform3f(u.uShade, ...mix3(LIGHT.shade[0], LIGHT.shade[1], n)); gl.uniform3f(u.uLedPos, ...this.kit.led);
+    bind(gl, 2, this.contact[2].t); gl.uniform1i(u.uContact, 2); bind(gl, 3, this.tGround); gl.uniform1i(u.uGroundLed, 3);
+    gl.uniform1f(u.uDay, 1 - n); gl.uniform1f(u.uLamp, n * f.base); gl.uniform1f(u.uRoofOn, f.roof); gl.uniform1f(u.uHouse, f.house); gl.uniform1f(u.uInk, f.ink); gl.uniform1f(u.uSpan, this.span); gl.uniform1f(u.uLift, 1); gl.uniform1f(u.uAir, f.air ?? 0);
+    gl.bindVertexArray(this.empty); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+
+  /** 부재를 그릴 준비: 빛과 그림들을 셰이더에 건넨다 */
+  lit(f, cam) {
+    const gl = this.gl, n = f.lamp, v = this.use('main'); this.shadowUniforms(v); gl.uniform1f(v.uScale, this.model.scale); gl.uniformMatrix4fv(v.uVP, false, cam.vp); gl.uniform3f(v.uEye, ...cam.eye); gl.uniform3f(v.uSun, ...this.sun);
+    const dim = n * (1 - 0.09 * (f.air ?? 0));            // 밤에 펼쳐 놓으면 불빛이 닿지 않는 위쪽 부재도 보이도록 조금 밝힌다
+    [['uSunCol', 'sun'], ['uSky', 'sky'], ['uBounce', 'bounce']].forEach(([k, l]) => gl.uniform3f(v[k], ...mix3(LIGHT[l][0], LIGHT[l][1], dim)));
+    gl.uniform3f(v.uWash, ...f.wash); gl.uniform3f(v.uLedPos, ...f.led); gl.uniform1f(v.uLamp, n * f.base); gl.uniform1f(v.uRoofOn, f.roof); gl.uniform1f(v.uInk, f.ink); gl.uniform1f(v.uLedMax, this.model.meta.ledMax); gl.uniform1f(v.uDay, 1 - n); gl.uniform4f(v.uBox, ...this.model.meta.latticeBox);
+    [['uAO', this.tAO], ['uLed0', this.tLed0], ['uLed1', this.tLed1]].forEach(([k, t], i) => { bind(gl, 2 + i, t); gl.uniform1i(v[k], 2 + i); });
+    bind(gl, 5, this.tGrain, gl.TEXTURE_2D_ARRAY); gl.uniform1i(v.uGrain, 5); bind(gl, 6, this.tSdf, gl.TEXTURE_2D_ARRAY); gl.uniform1i(v.uSdf, 6); return v;
   }
 
   /** 도면 보기의 먹선과, 고른 부재의 테두리 */
