@@ -3,7 +3,7 @@
 // 부재마다 이름표(key)가 있다. 칸을 더하거나 빼도 같은 자리의 부재는 같은 이름표를 가지므로, 그대로 있는 것과 새로 생긴 것을 가릴 수 있다.
 
 import { SIDES, WIDE, DEEP, beside, has, cells, rect } from './plan.js';
-import { slopes, EAVE, HALF } from './slopes.js';
+import { slopes, EAVE, HALF, LIP } from './slopes.js';
 
 const PX = WIDE / 2, PY = DEEP / 2, LONG = 65;            // 한칸 기둥의 자리, 이보다 긴 변에는 문창살을 단다
 /** 쓰는 부재: 한칸 모형에서 가져올 이름과, 돌리고 늘일 때의 기준점 */
@@ -47,9 +47,9 @@ export function frame(bits, at, style) {
       if (dir === 0 || dir === 3) continue; if (long) add('lintel', key, 'lintel_f', home, face(0, -7.46), { out: [0, 0], seat: 0.25, near: 0.4 }); else add('beam', key, 'beam_l', home, flank(-7.48), { seat: 0.25, near: 0.5 }); continue;
     }
     sides.push({ c, r, dir, window: long });
-    if (long) { add('jamb', key, 'jamb_f', home, face(0, -7.46), { out: n }); add('window', key, 'window_f', home, face(), { out: n }); } else { add('sill', key, 'sill_l', home, flank(-7.48), { out: n }); add('wall', key, 'wall_l', home, flank(-7.48), { out: n }); }
-    const E = [back, next].map((e) => ({ e, type: corner(c, r, dir, e), p: postOf(c, r, dir, e) }));
-    if (kind === 'gable') { add('beam', key, 'beam_l', home, flank(-7.48), { out: n }); for (const { p } of E) add('nose', `${p},${dir}`, 'nose_fr', home, (l) => ({ x: l.X[p[0]], y: l.Y[p[1]], turn: [3, 0, 1, 2][dir] }), { out: n }); continue; }
+    const E = [back, next].map((e) => ({ e, type: corner(c, r, dir, e), p: postOf(c, r, dir, e) })), near = E.some((o) => o.type === 'inner'), out = (kind) => ({ out: n, ...(near && { away: APART[kind][1] * 0.32 }) });      // 안으로 꺾인 자리에서는 마주 보는 벽과 부딪치지 않게 덜 벌린다
+    if (long) { add('jamb', key, 'jamb_f', home, face(0, -7.46), out('jamb')); add('window', key, 'window_f', home, face(), out('window')); } else { add('sill', key, 'sill_l', home, flank(-7.48), out('sill')); add('wall', key, 'wall_l', home, flank(-7.48), out('wall')); }
+        if (kind === 'gable') { add('beam', key, 'beam_l', home, flank(-7.48), { out: n }); for (const { p } of E) add('nose', `${p},${dir}`, 'nose_fr', home, (l) => ({ x: l.X[p[0]], y: l.Y[p[1]], turn: [3, 0, 1, 2][dir] }), { out: n }); continue; }
     add('lintel', key, 'lintel_f', home, face(0, -7.46), { out: n });
     const reach = E.map(({ e, type }) => (type === 'straight' ? 0 : type === 'inner' ? 3.2 : gable(c, r, e) ? 18.47 : 7.6)), span = reach[0] + reach[1];
     add('purlin', key, 'purlin_f', home, (l) => { const s = side(l, c, r, dir), o = (reach[1] - reach[0]) / 2; return { x: s.x + SIDES[next][0] * o, y: s.y + SIDES[next][1] * o, z: dir % 2 ? -0.12 : 0, turn: dir, sx: (s.l + span) / 112 }; }, { out: n });
@@ -68,7 +68,7 @@ export function frame(bits, at, style) {
   // 종도리·종장여와 그것을 받치는 대공. 지붕과 함께 정해지므로 칸의 가운데에서 잰 자리로 둔다
   const lines = [at.X, at.Y];
   S.ridges.forEach((g) => {
-    const along = lines[g.x ? 0 : 1], up = 0.601 * (g.h - HALF), a = g.a + (g.free[0] && style === 'gable' ? 7.22 : 0), b = g.b - (g.free[1] && style === 'gable' ? 7.22 : 0), P = (v) => (g.x ? [v, g.at] : [g.at, v]);
+    const along = lines[g.x ? 0 : 1], up = 0.601 * (g.h - HALF), tip = style === 'gable' ? 7.22 : LIP + 1.4, a = g.a + (g.free[0] ? tip : 0), b = g.b - (g.free[1] ? tip : 0), P = (v) => (g.x ? [v, g.at] : [g.at, v]);
     const inCell = (x, y) => all.reduce((m, c) => { const q = rect(at, ...c), d = Math.max(q[0] - x, x - q[1], 0) + Math.max(q[2] - y, y - q[3], 0); return d < m[0] - 1e-6 ? [d, c] : m; }, [1e9, null])[1];
     const marks = [a, ...along.filter((v) => v > a + 26 && v < b - 26), b].sort((p, q) => p - q);
     for (let i = 0; i + 1 < marks.length; i++) {

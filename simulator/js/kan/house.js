@@ -33,7 +33,10 @@ const HOIST = [[0, -22], [2.9, -22], [3.4, 30], [5.5, 30], [6.0, -17], [6.3, 16]
 function hoist(t) { for (let i = 1; i < HOIST.length; i++) if (t < HOIST[i][0]) { const [a, b] = [HOIST[i - 1], HOIST[i]]; return lerp(a[1], b[1], ease.inOut(clamp((t - a[0]) / (b[0] - a[0])))); } return 0; }
 const BASE = [9.3, 10.7];                                 // 기단이 골조 밑으로 들어오는 때
 
-const same = (a, b) => a.idx.length === b.idx.length && a.data.length === b.data.length && a.idx.every((v, i) => v === b.idx[i]) && a.data.every((v, i) => v === b.data[i]);
+const SLICE = 6;                                          // 지붕을 짜는 데 한 장면에서 쓸 시간(ms)
+
+const equal = (a, b) => { if (a.length !== b.length) return false; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; };
+const same = (a, b) => equal(a.idx, b.idx) && equal(a.data, b.data);
 const hash = (s) => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 9973; return (h * 0.618) % 1; };
 
 export class House {
@@ -52,7 +55,7 @@ export class House {
     // 칸: 새 칸의 기단은 옆 칸 쪽에서 자라 나온다
     const now = new Set(cells(bits).map(String)); for (const [k, r] of this.rooms) if (!now.has(k)) { if (snap) this.rooms.delete(k); else { r.to = 0; r.from = this.next(r.cell, now); } }
     for (const cell of cells(bits)) { const k = String(cell), r = this.rooms.get(k); if (r) r.to = 1; else this.rooms.set(k, { cell, v: snap ? 1 : 0, to: 1, from: this.next(cell, new Set([...this.rooms.keys()])) }); }
-    this.order(); this.lead(snap); this.covered = false; if (snap) this.cover(true); this.stamp++;
+    this.order(); this.lead(snap); this.job = this.roofer.build(bits, at, style); if (snap) this.cover(true); this.stamp++;
   }
   /** 이 칸과 맞닿은 칸이 있는 쪽 */
   next(cell, set) { const i = SIDES.findIndex(([x, y]) => set.has(String([cell[0] + x, cell[1] - y]))); return i < 0 ? 0 : i; }
@@ -63,9 +66,10 @@ export class House {
     [q[1] - 37.53, q[3] - 27.54].forEach((v, i) => { this.tail[i].to = v; if (snap) this.tail[i].snap(v); });
   }
 
-  /** 지붕을 새로 짜서 달라진 조각만 바꾼다 */
-  cover(snap = false) {
-    const pieces = this.roofer.build(this.bits, this.at, this.style); this.covered = true;
+  /** 지붕을 새로 짜서 달라진 조각만 바꾼다. 짜는 일이 길어 여러 장면에 나누어 하고, all이면 한 번에 마친다 */
+  cover(all = false) {
+    const end = performance.now() + SLICE; let r; do r = this.job.next(); while (!r.done && (all || performance.now() < end)); if (!r.done) return;
+    const pieces = r.value, snap = all; this.job = null;
     for (const [k, r] of this.roofs) if (!pieces.has(k)) { this.roofs.delete(k); if (!snap) this.leaving.push({ ...r, go: 0 }); }
     for (const [k, piece] of pieces) {
       const old = this.roofs.get(k); if (old && same(old.piece, piece)) continue; if (old && !snap) this.leaving.push({ ...old, go: 0 });
@@ -84,7 +88,7 @@ export class House {
   /** 움직임을 dt초 보낸다. 아직 움직이고 있으면 참 */
   step(dt) {
     let on = false; if (this.calm) return this.finish();
-    if (!this.covered) { this.cover(); on = true; }
+    if (this.job) { this.cover(); on = true; }
     for (const s of [...this.X, ...this.Y, ...this.tail]) if (s.step(dt)) on = true;
     for (const p of [...this.parts.values(), ...this.roofs.values()]) if (p.v < 1) { p.v = Math.min(1, p.v + dt / COME); on = true; }
     for (const p of this.leaving) { p.go += dt / GO; on = true; } this.leaving = this.leaving.filter((p) => p.go < 1);
@@ -92,11 +96,11 @@ export class House {
     if (on) this.stamp++; return on;
   }
   finish() {
-    let on = !this.covered || this.leaving.length > 0; if (!this.covered) this.cover(true); for (const s of [...this.X, ...this.Y, ...this.tail]) if (s.v !== s.to) { s.snap(); on = true; }
+    let on = !!this.job || this.leaving.length > 0; if (this.job) this.cover(true); for (const s of [...this.X, ...this.Y, ...this.tail]) if (s.v !== s.to) { s.snap(); on = true; }
     for (const p of [...this.parts.values(), ...this.roofs.values()]) if (p.v < 1) { p.v = 1; on = true; } this.leaving = []; for (const [k, r] of this.rooms) if (r.v !== r.to) { r.v = r.to; on = true; if (!r.to) this.rooms.delete(k); }
     if (on) this.stamp++; return on;
   }
-  get still() { return this.covered && !this.leaving.length && [...this.X, ...this.Y, ...this.tail].every((s) => s.v === s.to) && [...this.parts.values(), ...this.roofs.values()].every((p) => p.v === 1) && [...this.rooms.values()].every((r) => r.v === r.to); }
+  get still() { return !this.job && !this.leaving.length && [...this.X, ...this.Y, ...this.tail].every((s) => s.v === s.to) && [...this.parts.values(), ...this.roofs.values()].every((p) => p.v === 1) && [...this.rooms.values()].every((r) => r.v === r.to); }
 
   /** 칸마다 네 변. 자라거나 줄어드는 칸은 옆 칸에 붙은 변만 남기고 좁힌다 */
   yards(at) {

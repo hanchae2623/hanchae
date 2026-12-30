@@ -67,12 +67,14 @@ export class Roofer {
     };
   }
 
-  /** @returns {Map<string, object>} 'c,r' → 그 칸의 지붕 조각 { data, idx, solid(기와까지의 개수), min, max, at(칸의 가운데) } */
-  build(bits, at, style) {
-    const S = slopes(bits, at, style), out = new Map();
-    this.sheet = (cell) => { const key = cell.join(); let s = out.get(key); if (!s) { const r = rect(at, ...cell); s = { at: [(r[0] + r[1]) / 2, (r[2] + r[3]) / 2], tile: new Sheet(), wood: new Sheet() }; out.set(key, s); } return s; };
-    for (const f of S.faces) this.face(f, modules(bits, at, f), style);
-    this.ridges(S, bits, at, style);
+  /**
+   * 지붕을 짠다. 한 면을 마칠 때마다 쉬어 가므로, 부르는 쪽이 화면이 끊기지 않게 나누어 돌릴 수 있다.
+   * @returns {Generator<void, Map<string, object>>} 'c,r' → 그 칸의 지붕 조각 { data, idx, solid(기와까지의 개수), min, max, at(칸의 가운데) }
+   */
+  *build(bits, at, style) {
+    const S = slopes(bits, at, style), out = new Map(), sheet = (cell) => { const key = cell.join(); let s = out.get(key); if (!s) { const r = rect(at, ...cell); s = { at: [(r[0] + r[1]) / 2, (r[2] + r[3]) / 2], tile: new Sheet(), wood: new Sheet() }; out.set(key, s); } return s; };
+    for (const f of S.faces) { this.sheet = sheet; this.face(f, modules(bits, at, f), style); yield; }
+    this.sheet = sheet; this.ridges(S, bits, at, style); yield;
     const done = new Map(); for (const [k, s] of out) done.set(k, { ...join(s.tile, s.wood), at: s.at }); return done;
   }
 
@@ -100,7 +102,7 @@ export class Roofer {
 
   /** 한 재질을 줄마다 늘어놓는다. from: 양 끝에서 비워 둘 너비 */
   rows(F, unit, mat, pitch, from, { valley, ridge, wall }) {
-    const a = from[0], b = F.len - from[1], n = Math.max(1, Math.round((b - a) / pitch)), w = (b - a) / n, lo = Math.min(...F.parts.map((q) => q.t0)), hi = Math.max(...F.parts.map((q) => q.t1));
+    const a = from[0], b = F.len - from[1], n = Math.max(1, Math.round((b - a) / pitch)), w = (b - a) / n, lo = Math.min(...F.parts.map((q) => q.t0)), hi = Math.max(...F.parts.map((q) => q.t1)); if (mat === 5) F.grid = { a, w };
     for (let i = from[0] ? 0 : Math.floor((lo - a) / w + 1e-6); i < (from[1] ? n : Math.ceil((hi - a) / w - 1e-6)); i++) {
       const t0 = a + i * w, t1 = t0 + w, mid = (t0 + t1) / 2, cell = F.cell(mid);
       for (const q of F.parts) {
@@ -172,8 +174,7 @@ export class Roofer {
       for (let i = 0; i + 1 < marks.length; i++) {
         const [p, q] = [marks[i], marks[i + 1]], s = this.sheet(home(...P((p + q) / 2))), n = Math.max(1, Math.ceil((q - p) / 9)), path = [];
         for (let k = 0; k <= n; k++) { const v = p + ((q - p) * k) / n; path.push([...P(v), up + rise(v)]); }
-        const shape = this.box(3, 0, 118.45, 0.25, 0.5).map(([w, h, g2]) => [w, h, g2]);
-        this.beam(s.tile, s.at, path.map((o) => [o[0], o[1], o[2]]), g.x ? [0, -1] : [1, 0], shape.map(([w, h, g2]) => [w, h || 103.4, g2]), 5);
+        this.beam(s.tile, s.at, path, g.x ? [0, -1] : [1, 0], this.box(3, 103.4, 118.45, 0.25, 0.5), 5);
       }
     }
     // 추녀마루와 추녀
@@ -187,12 +188,17 @@ export class Roofer {
 
   /** 회첨: 골에 까는 기와 물길의 한쪽과, 그 밑을 받치는 추녀 */
   valley(F, q) {
-    const S = this.sheet(F.cell((q.t0 + q.t1) / 2)), w = 3.6, z = (d) => TILE[0] + TILE[1] * d, ends = [[q.t0, q.l0], [q.t1, q.l1]], [ox, oy] = S.at, n = [0, -TILE[1], 1];
-    // 골바닥 한 겹과, 잘린 수키와 밑으로 속이 들여다보이지 않게 기와 아래에 까는 한 겹
-    for (const [from, to, up, a, b] of [[0, w, 0.25, 150, 190], [0, w + 15, -0.4, 70, 40]]) {
-      const id = ends.flatMap(([t, d]) => [[from, a], [to, b]].map(([e, g]) => { const h = Math.min(d + e, Math.max(d, F.deep - 1)), p = F.point(t, h, z(h) + up); return S.tile.point(p[0] - ox, p[1] - oy, p[2], F.I[0] * n[1], F.I[1] * n[1], n[2], 5, [g, g, 0, 0], false); }));
-      if ((q.t1 - q.t0) * (F.T[0] * F.I[1] - F.T[1] * F.I[0]) > 0) { S.tile.tri(id[0], id[2], id[1]); S.tile.tri(id[1], id[2], id[3]); } else { S.tile.tri(id[0], id[1], id[2]); S.tile.tri(id[1], id[3], id[2]); }
+    const w = 3.6, z = (d) => TILE[0] + TILE[1] * d, ends = [[q.t0, q.l0], [q.t1, q.l1]], n = [0, -TILE[1], 1], wide = F.grid, joints = F.mods.slice(1).map((m) => wide.a + Math.round((m.t0 - wide.a) / wide.w) * wide.w).filter((t) => t > q.t0 + 0.1 && t < q.t1 - 0.1);
+    // 골바닥 한 겹과, 잘린 수키와 밑으로 속이 들여다보이지 않게 기와 아래에 까는 한 겹. 기와 줄과 같은 자리에서 칸마다 나눈다
+    const marks = [q.t0, ...joints, q.t1], low = (t) => q.l0 + q.ls * (t - q.t0);
+    for (let i = 0; i + 1 < marks.length; i++) {
+      const [t0, t1] = [marks[i], marks[i + 1]], S = this.sheet(F.cell((t0 + t1) / 2)), [ox, oy] = S.at;
+      for (const [from, to, up, a, b] of [[0, w, 0.25, 150, 190], [0, w + 15, -0.4, 70, 40]]) {
+        const id = [t0, t1].flatMap((t) => [[from, a], [to, b]].map(([e, g]) => { const d = low(t), h = Math.min(d + e, Math.max(d, F.deep - 1)), p = F.point(t, h, z(h) + up); return S.tile.point(p[0] - ox, p[1] - oy, p[2], F.I[0] * n[1], F.I[1] * n[1], n[2], 5, [g, g, 0, 0], false); }));
+        if (F.T[0] * F.I[1] - F.T[1] * F.I[0] > 0) { S.tile.tri(id[0], id[2], id[1]); S.tile.tri(id[1], id[2], id[3]); } else { S.tile.tri(id[0], id[1], id[2]); S.tile.tri(id[1], id[3], id[2]); }
+      }
     }
+    const S = this.sheet(F.cell((q.t0 + q.t1) / 2));
     if (!F.T[0]) return; const [lo, hi] = q.l0 < q.l1 ? ends : [ends[1], ends[0]], a = F.point(...lo, 0), b = F.point(...hi, 0), D = [Math.sign(b[0] - a[0]), Math.sign(b[1] - a[1])];
     this.beam(S.wood, S.at, [[a[0] + D[0] * 2.4, a[1] + D[1] * 2.4, WOOD[0] + WOOD[1] * (lo[1] + 2.4)], [b[0], b[1], WOOD[0] + WOOD[1] * hi[1]]], [D[1] / Math.SQRT2, -D[0] / Math.SQRT2], this.box(2.3, -4.4, 1), CARVED, [true, false]);
   }
@@ -208,10 +214,10 @@ export class Roofer {
   verge(F, i) {
     const t = i ? F.len - (PALJAK - LIP) : PALJAK - LIP, s = i ? -1 : 1, S = this.sheet(F.cell(t)), low = PALJAK - LIP, n = 6, across = [F.T[0] * s, F.T[1] * s], L = (d) => F.lift(t, d)[0];
     const go = (o, from, to, z) => Array.from({ length: n + 1 }, (_, k) => { const d = from + ((to - from) * k) / n; return F.point(t + o * s, d, z(d) + L(d)); });
-    const dir = i ? across.map((v) => -v) : across, flip = (shape) => shape;
-    this.beam(S.tile, S.at, go(2.5, low + 1, HALF - 1, (d) => TILE[0] + TILE[1] * d), dir, flip(this.box(2.5, -1, COVER + 1.9, 0.5)), 5, [true, false]);
-    this.beam(S.tile, S.at, go(0.4, low - 0.5, HALF, (d) => TILE[0] + TILE[1] * d), dir, flip(this.box(0.7, -1.6, COVER)), 5, [true, false]);
-    this.beam(S.wood, S.at, go(0.9, low - 0.5, HALF, (d) => WOOD[0] + WOOD[1] * d), dir, flip(this.box(0.6, -3.4, 2.6)), CARVED, [true, false]);
+    const dir = i ? across.map((v) => -v) : across;
+    this.beam(S.tile, S.at, go(2.5, low + 1, HALF - 1, (d) => TILE[0] + TILE[1] * d), dir, this.box(2.5, -1, COVER + 1.9, 0.5), 5, [true, false]);
+    this.beam(S.tile, S.at, go(0.4, low - 0.5, HALF, (d) => TILE[0] + TILE[1] * d), dir, this.box(0.7, -1.6, COVER), 5, [true, false]);
+    this.beam(S.wood, S.at, go(0.9, low - 0.5, HALF, (d) => WOOD[0] + WOOD[1] * d), dir, this.box(0.6, -3.4, 2.6), CARVED, [true, false]);
   }
 }
 
