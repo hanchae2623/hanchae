@@ -733,6 +733,7 @@ section { padding: 140px 0; }
 .notice .tag { font-family: var(--font-latin); font-size: 13px; letter-spacing: .2em; border: 1px solid currentColor; padding: 2px 8px; }
 @media (max-width: 560px) { .notice .detail, .notice .tag { display: none; } .notice .wrap { gap: 10px; } }
 .notice a { text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
+.notice .wrap[hidden] { display: none; }
 
 .renewal { margin-top: 72px; display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(28px, 4vw, 56px); align-items: center; }
 @media (max-width: 900px) { .renewal { grid-template-columns: 1fr; } }
@@ -1103,8 +1104,14 @@ img, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-drag: n
 
 <main id="top">
 
+  <!-- 행사 동안에는 첫 줄(행사 공지), 끝나면 둘째 줄이 보입니다. 이름, 값, 날짜는 js/common.js 의 SHOP 을 따릅니다 -->
   <div class="notice" role="note">
-    <div class="wrap">
+    <div class="wrap" data-event-only>
+      <span class="tag">EVENT</span>
+      <span><span class="detail">볕채 한칸 </span><span data-price="eventName">신년 행사가 (1월 31일까지)</span> <b data-price="event">34,000원</b><span class="detail">. <span data-price="after">행사가 끝나면 39,000원입니다.</span></span></span>
+      <a href="byeotchae-hankan/">볕채 한칸 보기</a>
+    </div>
+    <div class="wrap" data-no-event hidden>
       <span class="tag">NEW</span>
       <span>12월 1일, 볕채 한칸을 다시 지었습니다.<span class="detail"> USB 전원, 기단 줄눈, QR 설명서.</span></span>
       <a href="#renewal">달라진 점 보기</a>

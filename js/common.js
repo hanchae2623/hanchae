@@ -31,6 +31,7 @@
   };
   for (const el of document.querySelectorAll('[data-price]')) { const t = text[el.dataset.price]; if (t) el.textContent = t; else el.hidden = true; }
   for (const el of document.querySelectorAll('[data-event-only]')) el.hidden = !today;
+  for (const el of document.querySelectorAll('[data-no-event]')) el.hidden = !!today;
   document.documentElement.classList.toggle('no-event', !today);
 
   /* 검색엔진이 읽는 가격도 같이 맞춥니다 */
