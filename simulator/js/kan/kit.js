@@ -10,8 +10,8 @@ const TEXT = {
   base: { text: '칸 모양대로 만든 기단 위에 골조를 올려요.', off: '기단에서 들어내기', undo: '골조를 통째로 들어 기단과 나눠요.', uses: ['base'], view: { az: -34, el: 30 } },
   wall: { text: '긴 변에는 문창살을, 짧은 변에는 벽체를 위에서 밀어 넣어요. 칸과 칸 사이는 비워 두어 안이 하나로 이어져요.', off: '벽체와 창살 빼기', undo: '벽체와 문창살을 위로 밀어 올려 빼요.', uses: ['wall', 'window'], view: { az: -33, el: 30 } },
   lintel: { text: '기둥 머리를 창방으로 잇고, 모서리 바깥쪽에 창방 뺄목을 끼워 고정해요.', off: '창방 풀기', undo: '창방 뺄목을 먼저 빼고 창방을 들어 올려요.', uses: ['lintel', 'nose'], view: { az: -26, el: 34 } },
-  beam: { text: '보를 먼저 걸고, 그 위에 도리를 얹어요. 보는 칸과 칸 사이에도 건너질러요.', off: '도리와 보 내리기', undo: '걸 때와 반대로 도리부터 들어내고 보를 내려요.', uses: ['beam', 'purlin'], view: { az: -36, el: 36 } },
-  roof: { text: '대공과 종장여, 종도리를 차례로 올리고 칸마다 지붕을 얹어요.', corner: '꺾이는 칸에서는 두 지붕면이 골을 이루며 만나요.', off: '지붕 내리기', undo: '칸마다 지붕을 들어낸 다음 종도리와 종장여, 대공을 내려요.', uses: ['strut', 'under', 'ridge', 'roof'], view: { az: -34, el: 28 } },
+  beam: { text: '보를 먼저 걸고, 그 위에 도리를 얹어요. 보는 칸과 칸 사이에도 건너질러요.', more: { spur: '옆쪽도 기운 지붕이면 옆벽 가운데에서 안쪽 기둥으로 충량을 걸어요.' }, off: '도리와 보 내리기', undo: '걸 때와 반대로 도리부터 들어내고 보를 내려요.', uses: ['beam', 'spur', 'purlin'], view: { az: -36, el: 36 } },
+  roof: { text: '대공과 종장여, 종도리를 차례로 올리고 칸마다 지붕을 얹어요.', more: { tie: '높이 선 대공끼리는 뜬창방으로 이어요.' }, corner: '꺾이는 칸에서는 두 지붕면이 골을 이루며 만나요.', off: '지붕 내리기', undo: '칸마다 지붕을 들어낸 다음 종도리와 종장여, 대공을 내려요.', uses: ['strut', 'tie', 'under', 'ridge', 'roof'], view: { az: -34, el: 28 } },
   lamp: { text: '기단에 든 조명을 켜면 창살 무늬가 바깥으로 비쳐요.', off: '불 끄기', undo: '분해하기 전에 불부터 꺼요.', uses: [], view: { az: -31, el: 15 } },
 };
 
@@ -39,14 +39,16 @@ export default {
     { id: 'window', name: '문창살', about: '집의 얼굴이 되는 창이에요. 바깥으로 난 긴 변에 들어가요.' },
     { id: 'lintel', name: '창방', about: '기둥의 머리를 가로로 이어 줘요.' },
     { id: 'nose', name: '창방 뺄목', about: '창방이 기둥 밖으로 빠져나온 머리예요. 기둥 바깥쪽에 끼워 고정해요.' },
-    { id: 'beam', name: '보', about: '기둥 위에 걸쳐 지붕의 무게를 받아요. 칸과 칸 사이에도 건너질러요.' },
+    { id: 'beam', name: '보', about: '지붕의 무게를 받아 기둥으로 넘겨 줘요. 칸과 칸 사이에도 건너질러요.' },
+    { id: 'spur', name: '충량', about: '옆벽 가운데 기둥에서 안쪽 기둥으로 건너질러 지붕의 옆쪽을 받쳐요.' },
     { id: 'purlin', name: '도리', about: '기둥 줄을 따라 길게 얹어 지붕을 받쳐요.' },
-    { id: 'strut', name: '대공', about: '보 가운데에 서서 종장여와 종도리를 받쳐요.' },
+    { id: 'strut', name: '대공', about: '보나 기둥 위에 서서 종장여와 종도리를 받쳐요.' },
+    { id: 'tie', name: '뜬창방', about: '대공과 대공을 가로로 이어 줘요. 기둥머리가 아니라 종장여 밑에 떠 있어요.' },
     { id: 'under', name: '종장여', about: '대공 위에 얹는 긴 부재예요. 종도리가 이 위에 맞물려요.' },
     { id: 'ridge', name: '종도리', about: '지붕 가장 높은 곳을 받치는 도리예요.' },
     { id: 'roof', name: '지붕', about: '분해하면 칸마다 한 조각씩 나뉘어요.' },
   ],
-  open: ['under', 'strut', 'beam', 'purlin', 'base'],       // 지붕을 열었을 때 이름을 붙일 부재
+  open: ['under', 'strut', 'tie', 'spur', 'beam', 'purlin', 'base'],       // 지붕을 열었을 때 이름을 붙일 부재
 
   view: { edit: { az: -28, el: 48 }, house: { az: -32, el: 19 }, explode: { az: -34, el: 24 }, open: { az: -27, el: 56 } },
 };

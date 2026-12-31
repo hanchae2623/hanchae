@@ -1,6 +1,7 @@
 // 화면의 글과 단추. 상태를 받아 보여 주기만 하고, 누르면 act의 함수를 부른다.
 
 import { pixels } from './model.js';
+import { clamp } from './math.js';
 
 const $ = (id) => document.getElementById(id);
 /** 짧게 쓰는 요소 만들기: h('p.lead', {hidden:true}, '글', 요소…) */
@@ -10,6 +11,7 @@ export const h = (tag, props, ...kids) => {
   e.append(...kids.flat().filter((k) => k != null && k !== false)); return e;
 };
 export const icon = (id) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); s.setAttribute('class', 'ico'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); u.setAttribute('href', `#i-${id}`); s.append(u); return s; };
+const LEAF = [17.41, 41.97, 2.46, 2.03, 0.6], PICTURE = [47.8, 50, 3.83, 4.06];      // 문 한 짝(mm): 문틀 안쪽의 너비·높이, 문틀의 옆·위아래 두께(옆에는 문틀에 붙은 살의 반쪽까지), 안쪽 모서리의 둥글기. 창살 그림이 담은 너비·높이와, 거기서 왼쪽 문짝 안쪽까지의 거리
 const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 export class UI {
@@ -57,15 +59,15 @@ export class UI {
     }
     this.mean = $('mean');
   }
-  /** 창살 그림(거리 지도)에서 문 한 짝씩 잘라 단추 그림을 만든다 */
+  /** 창살 그림(거리 지도)에서 문 한 짝씩 잘라 단추 그림을 만든다. 실제 문짝처럼 살이 문틀에 바로 닿게, 문틀 안쪽에 꼭 맞춰 자르고 둘레에 문틀을 두른다 */
   thumbs(img) {
-    const { w, h: H, data } = pixels(img), n = this.kit.lattices.length, rows = H / n, k = 2, x0 = 12, y0 = 14, cw = 110, ch = 230;
+    const { w, h: H, data } = pixels(img), n = this.kit.lattices.length, rows = H / n, k = 10, [W, T, FX, FY, R] = LEAF, c = document.createElement('canvas'), g = c.getContext('2d'); c.width = Math.round((W + FX * 2) * k); c.height = Math.round((T + FY * 2) * k);
     this.kit.lattices.forEach((l, i) => {
-      const c = document.createElement('canvas'); c.width = cw * k; c.height = ch * k; const g = c.getContext('2d'), out = g.createImageData(c.width, c.height), cut = l.thumb ?? 53;
-      const at = (x, y) => data[(i * rows + Math.min(rows - 1, y)) * w + Math.min(w - 1, x)];
+      const out = g.createImageData(c.width, c.height), cut = l.thumb ?? 53, at = (x, y) => data[(i * rows + Math.max(0, Math.min(rows - 1, y))) * w + Math.max(0, Math.min(w - 1, x))];
       for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) {
-        const fx = x0 + x / k, fy = y0 + y / k, ix = fx | 0, iy = fy | 0, u = fx - ix, v = fy - iy, d = (at(ix, iy) * (1 - u) + at(ix + 1, iy) * u) * (1 - v) + (at(ix, iy + 1) * (1 - u) + at(ix + 1, iy + 1) * u) * v;
-        out.data[(y * c.width + x) * 4 + 3] = Math.max(0, Math.min(1, (cut + 6 - d) / 12)) * 255;
+        const mx = (x + 0.5) / k - FX, my = (y + 0.5) / k - FY, qx = Math.abs(mx - W / 2) - W / 2 + R, qy = Math.abs(my - T / 2) - T / 2 + R, frame = (Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - R) * k + 0.5;      // 문틀 안쪽 모서리까지의 거리(px)
+        const fx = ((mx + PICTURE[2]) / PICTURE[0]) * w - 0.5, fy = ((my + PICTURE[3]) / PICTURE[1]) * rows - 0.5, ix = Math.floor(fx), iy = Math.floor(fy), u = fx - ix, v = fy - iy, d = (at(ix, iy) * (1 - u) + at(ix + 1, iy) * u) * (1 - v) + (at(ix, iy + 1) * (1 - u) + at(ix + 1, iy + 1) * u) * v;
+        out.data[(y * c.width + x) * 4 + 3] = clamp(Math.max(frame, (cut + 6 - d) / 12)) * 255;
       }
       g.putImageData(out, 0, 0); const url = `url(${c.toDataURL()})`, s = this.doors[l.id].bars.style; s.webkitMaskImage = url; s.maskImage = url;
     });

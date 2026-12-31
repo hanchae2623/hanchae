@@ -30,7 +30,9 @@ export class KanUI extends UI {
   reach(i) { this.cells[this.at].b.tabIndex = -1; this.at = i; const { b } = this.cells[i]; b.tabIndex = 0; b.focus(); }
 
   // ── 왼쪽 글 ──
-  kindsOf(ids) { return this.chips(ids.map((id) => [id]), this.sel); }
+  /** 부재 이름 단추. 지금 집에 없는 부재(뜬창방, 충량 따위)는 뺀다 */
+  kindsOf(ids) { return this.chips(ids.filter((id) => this.has(id)).map((id) => [id]), this.sel); }
+  has(kind) { return !this.kinds || this.kinds.split(',').includes(kind); }
   button(text, run, line) { return h(`button.btn.btn-${line ? 'line' : 'fill'}`, { type: 'button', onclick: run }, text); }
   stepPage(s) {
     const { kit, act } = this, last = s.step === kit.steps.length - 1, o = kit.steps[s.step], next = kit.steps[s.step + 1];
@@ -42,7 +44,7 @@ export class KanUI extends UI {
     }
     return [
       h('p.count', null, h('b.num', null, String(s.step + 1)), h('span.num', null, ` / ${kit.steps.length}`)), h('h2', null, o.title),
-      h('p.text', null, o.corner && s.corner ? `${o.text} ${o.corner}` : o.text), o.uses.length > 0 && this.kindsOf(o.uses),
+      h('p.text', null, [o.text, ...Object.entries(o.more ?? {}).flatMap(([k, v]) => (this.kinds && this.has(k) ? [v] : [])), ...(o.corner && s.corner ? [o.corner] : [])].join(' ')), o.uses.length > 0 && this.kindsOf(o.uses),
       last && s.ended && h('p.text.fin', null, `${s.many}칸 집이 다 지어졌어요. 칸을 더 더하거나 다시 분해해 보세요.`),
       h('div.acts', null, last ? [this.button('칸 더하기', act.edit), this.button('분해하기', act.apart, true)] : h('button.btn.btn-fill', { type: 'button', onclick: () => act.move(1) }, '다음 단계', h('span.to', null, next.title))),
     ];
@@ -63,7 +65,7 @@ export class KanUI extends UI {
 
   /** 상태가 바뀔 때마다 부른다 */
   update(s) {
-    const { kit } = this, building = s.mode === 'build' && !s.look, key = building ? `step.${s.apart}.${s.step}.${s.ended}.${s.bare}.${s.apart && s.playing}` : ['explode', 'open'].includes(s.look) ? `${s.look}.${s.many}` : 'plan'; this.sel = s.sel;
+    const { kit } = this, building = s.mode === 'build' && !s.look, key = building ? `step.${s.apart}.${s.step}.${s.ended}.${s.bare}.${s.apart && s.playing}.${s.kinds}` : ['explode', 'open'].includes(s.look) ? `${s.look}.${s.many}.${s.kinds}` : 'plan'; this.sel = s.sel; this.kinds = s.kinds;
     if (this.bits !== s.bits || this.style !== s.style) this.plan(s);
     if (key !== this.key) {
       const first = !this.key, group = (k) => k.split('.')[0], fresh = group(key) !== group(this.key ?? ''), look = group(key); this.key = key;

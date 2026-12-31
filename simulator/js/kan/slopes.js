@@ -126,7 +126,9 @@ export function slopes(bits, at, style) {
   let ridges = ridge; for (let n = -1; n !== ridges.length; ) { n = ridges.length; ridges = chain(ridges); }
   // 용마루의 양 끝: 박공이면 끝이 드러나고, 아니면 다른 용마루나 등성이에 닿는다
   for (const g of ridges) g.free = [g.a, g.b].map((v, i) => { const p = g.x ? [v, g.at] : [g.at, v]; return style !== 'hip' && ends.some((n) => { const q = point(n, n.len / 2, 0), w = i ? 1 : -1; return (g.x ? n.I[0] : n.I[1]) === -w && Math.hypot(p[0] - q[0], p[1] - q[1]) < (style === 'gable' ? 2 : PALJAK + 1); }); });
-  return { faces, ridges: ridges.filter((g) => g.b - g.a > 0.5 || g.free.some(Boolean)), hips, valleys, ends: ends.map((e) => ({ ...e, high: undefined, mid: point(e, e.len / 2, 0) })) };
+  /** 한 점이 처마에서 들어간 깊이 d와, 거기서 지붕면이 좌우로 흐르는지(앞뒤로 흐르면 거짓). 끝을 박공으로 바꾸기 전, 네 면이 모두 기운 지붕으로 잰다 */
+  const depth = (x, y) => { let d = FAR, side = false; for (const [x0, x1, y0, y1] of base.out) { const a = Math.max(x0 - x, x - x1), b = Math.max(y0 - y, y - y1), m = Math.max(a, b); if (m < d) { d = m; side = a > b; } } return { d, side }; };
+  return { faces, ridges: ridges.filter((g) => g.b - g.a > 0.5 || g.free.some(Boolean)), hips, valleys, depth, ends: ends.map((e) => ({ ...e, high: undefined, mid: point(e, e.len / 2, 0) })) };
 }
 /** 지붕면을 높이 d에서 자른다 */
 function cap(q, d) {

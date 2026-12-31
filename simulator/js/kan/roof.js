@@ -8,8 +8,10 @@ import { slopes, modules, EAVE, HALF, PALJAK, LIP } from './slopes.js';
 
 // 처마 끝에서 d만큼 들어간 자리의 높이 = 처마 높이 + 기울기 × d
 const TILE = [80.7, 0.6285], COVER = 2.7, WOOD = [77.055, 0.601];                          // 암키와 골과, 거기서 수키와 등까지의 두께. 서까래 위 널판의 밑면
-const ROW = 13.25, RAFTER = 11.11, ENDS = { tile: [13.54, 15.99], wood: [14.75, 14.75] };   // 기와 줄과 서까래의 사이, 박공 끝 조각의 너비
-const RUN = 38.4, CUT = 45.6;                             // 깊은 지붕: CUT부터는 같은 줄을 RUN만큼 올려 되풀이한다
+const ROW = 13.25, RAFTER = 11.11, ENDS = { tile: [13.54, 15.99], wood: [14.75, 14.75] };   // 기와 줄과 서까래의 사이, 박공 끝에 비워 둘 너비
+const RUN = 34.91, CUT = 43.9;                            // 깊은 지붕: CUT부터는 같은 줄을 RUN만큼 올려 되풀이한다. 암키와 열 장의 길이만큼, 기와의 앞턱 바로 밑에서 잘라야 이음매가 보이지 않는다
+const EDGE = { cut: 38.5, run: 28.35, thin: 0.795 };      // 박공 끝을 따라 오르는 굵은 수키와와 그 옆을 덮은 기와는 옆 기와 세 장마다 잇는다. 굵은 수키와는 위로 갈수록 가늘므로, 이을 때마다 thin만큼 줄여 매끈하게 잇는다
+const LAP = 0.3;                                          // 이은 자리에서 속이 비치지 않게 아래위를 겹치는 길이
 const LIFT = 5, BEND = 46;                                // 추녀가 들리는 높이와, 그 때문에 처마가 휘는 길이
 const SIDEWOOD = 16, CARVED = 15;                         // 재질 번호: 옆으로 흐르는 지붕면의 서까래, 새로 깎은 나무
 
@@ -61,10 +63,10 @@ const bow = (s) => (s < BEND ? (1 - s / BEND) ** 2 : 0), slope = (s) => (s < BEN
 
 export class Roofer {
   constructor(model) {
-    this.unit = {
-      row: take(model, 5, 5.4, 18.65), tileA: take(model, 5, -62.6, -47.6), tileB: take(model, 5, 45.15, 62.6),
-      rafter: take(model, 6, -13.06, -1.95), woodA: take(model, 6, -55.32, -46.39), woodB: take(model, 6, -55.32, -46.39, true),
-    };
+    this.unit = { row: take(model, 5, 5.4, 18.65), rafter: take(model, 6, -13.06, -1.95) };
+    // 박공의 왼쪽 끝과 오른쪽 끝. out과 inn은 집 가운데에서 잰 바깥쪽과 안쪽의 자리, reach는 지붕면의 끝에서 떨어진 만큼
+    const end = (left, mat, out, inn, more) => ({ ...take(model, mat, left || mat === 6 ? -out : inn, left || mat === 6 ? -inn : out, !left && mat === 6), mat, reach: EAVE + 37.53 - out, ...more });
+    this.ends = [[50.65, 47.6], [50.52, 45.15]].map(([edge, inn], i) => [end(!i, 5, 62.6, edge, EDGE), end(!i, 5, edge + LAP, inn), end(!i, 6, 55.32, 46.39)]);
   }
 
   /**
@@ -91,9 +93,10 @@ export class Roofer {
     const U = this.unit, wall = f.end && style === 'paljak';
     this.rows(F, U.row, 5, ROW, gable.map((g, i) => (g ? ENDS.tile[i] : 0)), { valley: 3.4, ridge: 2.6, wall });
     this.rows(F, U.rafter, side ? SIDEWOOD : 6, RAFTER, gable.map((g, i) => (g ? ENDS.wood[i] : 0)), { valley: 1.4, ridge: 3, wall });
-    // 박공 끝: 한칸의 끝 조각을 그대로 붙인다
+    // 박공 끝: 한칸의 끝 조각을 그 끝의 용마루까지 붙인다. 같은 면이라도 뒤에 칸이 겹친 자리는 더 높으므로 면에서 가장 깊은 곳(deep)을 쓰면 용마루를 넘어간다
     gable.forEach((g, i) => {
-      if (!g) return; for (const [u, mat, reach] of [[i ? U.tileB : U.tileA, 5, 61.14 - 62.6], [i ? U.woodB : U.woodA, side ? SIDEWOOD : 6, 61.14 - 55.32]]) { const t = i ? f.len - reach - u.width / 2 : reach + u.width / 2; this.climb(F, u, mat, t, 1, F.cell(i ? f.len : 0), f.deep - 2.6, []); }
+      if (!g) return; const top = f.near[i].len / 2 - 2.6;
+      for (const u of this.ends[i]) { const t = u.reach + u.width / 2; this.climb(F, u, side && u.mat === 6 ? SIDEWOOD : u.mat, i ? f.len - t : t, 1, F.cell(i ? f.len : 0), top, [[0, -1, top]]); }
     });
     if (wall) this.gableWall(F);
     for (const q of f.parts) if (q.ls !== 0) this.valley(F, q);
@@ -117,8 +120,8 @@ export class Roofer {
 
   /** 줄 하나를 처마에서 꼭대기까지. 한칸보다 깊은 지붕은 같은 줄을 이어 올린다 */
   climb(F, unit, mat, t, k, cell, top, cuts, low = 0) {
-    if (top <= HALF + 0.2) return this.lay(F, unit, mat, t, k, 0, cell, cuts);
-    for (let j = 0; CUT + (j - 1) * RUN < top; j++) { const a = j ? CUT + (j - 1) * RUN : -9, b = CUT + j * RUN; if (b < low) continue; this.lay(F, unit, mat, t, k, j * RUN, cell, [...cuts, ...(j ? [[0, 1, -a]] : []), [0, -1, b]]); }
+    if (top <= HALF + 0.2) return this.lay(F, unit, mat, t, k, 0, cell, cuts); const { cut = CUT, run = RUN } = unit;
+    for (let j = 0; cut + (j - 1) * run < top; j++) { const a = j ? cut + (j - 1) * run - LAP : -9, b = cut + j * run + LAP; if (b < low) continue; this.lay(F, unit, mat, t, k, j * run, cell, [...cuts, ...(j ? [[0, 1, -a]] : []), [0, -1, b]]); }
   }
 
   /** 떼어 둔 조각을 (t, shift)에 놓고 cuts 안쪽만 남긴다 */
@@ -128,10 +131,10 @@ export class Roofer {
       let lo = 1e9, hi = -1e9; for (const x of [box[0], box[1]]) for (const y of [box[2], box[3]]) { const e = c[0] * (t + x * k) + c[1] * (y + shift) + c[2]; if (e < lo) lo = e; if (e > hi) hi = e; }
       if (hi <= 1e-3) return; if (lo < -1e-3) live.push(c);
     }
-    const n = v.length / WIDTH, map = new Int32Array(n).fill(-1), up = shift * unit.rise;
+    const n = v.length / WIDTH, map = new Int32Array(n).fill(-1), up = shift * unit.rise, thin = shift && unit.thin ? unit.thin ** (shift / unit.run) : 1, fat = TILE[0] + 1.5;
     const put = (p, o) => {
-      const s = t + p[o] * k, d = p[o + 1] + shift, [z, a, b] = F.lift(s, d), nt = p[o + 3] - a * p[o + 5], nd = p[o + 4] - b * p[o + 5];
-      return sheet.point(F.p[0] + F.T[0] * s + F.I[0] * d - ox, F.p[1] + F.T[1] * s + F.I[1] * d - oy, p[o + 2] + up + z, F.T[0] * nt + F.I[0] * nd, F.T[1] * nt + F.I[1] * nd, p[o + 5], mat, [p[o + 6], p[o + 7], p[o + 8], p[o + 9]], unit.wide);
+      const s = t + p[o] * k, d = p[o + 1] + shift, [z, a, b] = F.lift(s, d), h = p[o + 2] - fat - unit.rise * p[o + 1], g = h > 0 ? thin : 1, nz = p[o + 5] / g, nt = p[o + 3] - a * nz, nd = p[o + 4] - b * nz - (1 - g) * unit.rise * nz;      // h: 수키와에서 가늘게 할 윗부분의 높이
+      return sheet.point(F.p[0] + F.T[0] * s + F.I[0] * d - ox, F.p[1] + F.T[1] * s + F.I[1] * d - oy, p[o + 2] + up + z - h * (1 - g), F.T[0] * nt + F.I[0] * nd, F.T[1] * nt + F.I[1] * nd, nz, mat, [p[o + 6], p[o + 7], p[o + 8], p[o + 9]], unit.wide);
     };
     const at = (i) => (map[i] >= 0 ? map[i] : (map[i] = put(v, i * WIDTH)));
     if (!live.length) { for (let i = 0; i < idx.length; i += 3) sheet.tri(at(idx[i]), at(idx[i + 1]), at(idx[i + 2])); return; }
@@ -188,13 +191,15 @@ export class Roofer {
 
   /** 회첨: 골에 까는 기와 물길의 한쪽과, 그 밑을 받치는 추녀 */
   valley(F, q) {
-    const w = 3.6, z = (d) => TILE[0] + TILE[1] * d, ends = [[q.t0, q.l0], [q.t1, q.l1]], n = [0, -TILE[1], 1], wide = F.grid, joints = F.mods.slice(1).map((m) => wide.a + Math.round((m.t0 - wide.a) / wide.w) * wide.w).filter((t) => t > q.t0 + 0.1 && t < q.t1 - 0.1);
-    // 골바닥 한 겹과, 잘린 수키와 밑으로 속이 들여다보이지 않게 기와 아래에 까는 한 겹. 기와 줄과 같은 자리에서 칸마다 나눈다
-    const marks = [q.t0, ...joints, q.t1], low = (t) => q.l0 + q.ls * (t - q.t0);
-    for (let i = 0; i + 1 < marks.length; i++) {
-      const [t0, t1] = [marks[i], marks[i + 1]], S = this.sheet(F.cell((t0 + t1) / 2)), [ox, oy] = S.at;
-      for (const [from, to, up, a, b] of [[0, w, 0.25, 150, 190], [0, w + 15, -0.4, 70, 40]]) {
-        const id = [t0, t1].flatMap((t) => [[from, a], [to, b]].map(([e, g]) => { const d = low(t), h = Math.min(d + e, Math.max(d, F.deep - 1)), p = F.point(t, h, z(h) + up); return S.tile.point(p[0] - ox, p[1] - oy, p[2], F.I[0] * n[1], F.I[1] * n[1], n[2], 5, [g, g, 0, 0], false); }));
+    const w = 3.6, z = (d) => TILE[0] + TILE[1] * d, ends = [[q.t0, q.l0], [q.t1, q.l1]], n = [0, -TILE[1], 1], wide = F.grid, joints = F.mods.slice(1).map((m) => wide.a + Math.round((m.t0 - wide.a) / wide.w) * wide.w);
+    // 골바닥 한 겹과, 잘린 수키와 밑으로 속이 들여다보이지 않게 기와 아래에 까는 한 겹. 기와 줄과 같은 자리에서 칸마다 나눈다.
+    // 골이 끝나는 꼭대기에서는 면이 뾰족해지므로, 면의 윗선(top)을 넘어 뒤쪽 지붕으로 비어져 나오지 않게 폭을 줄인다
+    const low = (t) => q.l0 + q.ls * (t - q.t0), top = (t) => Math.max(low(t), q.h0 + q.hs * (t - q.t0) - 1);
+    for (const [to, up, a, b] of [[w, 0.25, 150, 190], [w + 15, -0.4, 70, 40]]) {
+      const marks = [q.t0, ...[...joints, q.t0 + (to + 1 + q.l0 - q.h0) / (q.hs - q.ls)].filter((t) => t > q.t0 + 0.1 && t < q.t1 - 0.1).sort((x, y) => x - y), q.t1];
+      for (let i = 0; i + 1 < marks.length; i++) {
+        const [t0, t1] = [marks[i], marks[i + 1]], S = this.sheet(F.cell((t0 + t1) / 2)), [ox, oy] = S.at;
+        const id = [t0, t1].flatMap((t) => [[low(t), a], [Math.min(low(t) + to, top(t)), b]].map(([d, g]) => { const p = F.point(t, d, z(d) + up); return S.tile.point(p[0] - ox, p[1] - oy, p[2], F.I[0] * n[1], F.I[1] * n[1], n[2], 5, [g, g, 0, 0], false); }));
         if (F.T[0] * F.I[1] - F.T[1] * F.I[0] > 0) { S.tile.tri(id[0], id[2], id[1]); S.tile.tri(id[1], id[2], id[3]); } else { S.tile.tri(id[0], id[1], id[2]); S.tile.tri(id[1], id[3], id[2]); }
       }
     }
@@ -210,14 +215,14 @@ export class Roofer {
     let was = null; for (let i = 0; i <= N; i++) { const t = foot + ((F.len - 2 * foot) * i) / N, id = [put(t, base, 170), put(t, Math.max(base, top(t)), 95)]; if (was) { S.wood.tri(was[0], id[0], was[1]); S.wood.tri(was[1], id[0], id[1]); } was = id; }
   }
 
-  /** 팔작지붕: 합각의 가장자리를 따라 내려오는 내림마루와 그 바깥의 박공널. i는 이 면의 어느 끝인지 */
+  /** 팔작지붕: 합각의 가장자리를 따라 그 끝의 용마루에서 내려오는 내림마루와 그 바깥의 박공널. i는 이 면의 어느 끝인지 */
   verge(F, i) {
-    const t = i ? F.len - (PALJAK - LIP) : PALJAK - LIP, s = i ? -1 : 1, S = this.sheet(F.cell(t)), low = PALJAK - LIP, n = 6, across = [F.T[0] * s, F.T[1] * s], L = (d) => F.lift(t, d)[0];
+    const t = i ? F.len - (PALJAK - LIP) : PALJAK - LIP, top = F.near[i].len / 2, s = i ? -1 : 1, S = this.sheet(F.cell(t)), low = PALJAK - LIP, n = 6, across = [F.T[0] * s, F.T[1] * s], L = (d) => F.lift(t, d)[0];
     const go = (o, from, to, z) => Array.from({ length: n + 1 }, (_, k) => { const d = from + ((to - from) * k) / n; return F.point(t + o * s, d, z(d) + L(d)); });
     const dir = i ? across.map((v) => -v) : across;
-    this.beam(S.tile, S.at, go(2.5, low + 1, HALF - 1, (d) => TILE[0] + TILE[1] * d), dir, this.box(2.5, -1, COVER + 1.9, 0.5), 5, [true, false]);
-    this.beam(S.tile, S.at, go(0.4, low - 0.5, HALF, (d) => TILE[0] + TILE[1] * d), dir, this.box(0.7, -1.6, COVER), 5, [true, false]);
-    this.beam(S.wood, S.at, go(0.9, low - 0.5, HALF, (d) => WOOD[0] + WOOD[1] * d), dir, this.box(0.6, -3.4, 2.6), CARVED, [true, false]);
+    this.beam(S.tile, S.at, go(2.5, low + 1, top - 1, (d) => TILE[0] + TILE[1] * d), dir, this.box(2.5, -1, COVER + 1.9, 0.5), 5, [true, false]);
+    this.beam(S.tile, S.at, go(0.4, low - 0.5, top, (d) => TILE[0] + TILE[1] * d), dir, this.box(0.7, -1.6, COVER), 5, [true, false]);
+    this.beam(S.wood, S.at, go(0.9, low - 0.5, top, (d) => WOOD[0] + WOOD[1] * d), dir, this.box(0.6, -3.4, 2.6), CARVED, [true, false]);
   }
 }
 

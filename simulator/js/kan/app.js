@@ -33,7 +33,7 @@ const aim = () => S.glide?.to ?? S.scrub ?? S.t;
 const stepAt = (t) => { const i = kit.steps.findIndex((s) => t < s.at[1]); return i < 0 ? kit.steps.length - 1 : i; };
 const lampOn = () => S.lampBy ?? (S.mode === 'build' && Math.min(S.t, S.glide?.to ?? END) >= LAMP);      // 처음으로 되감는 동안에는 켜지 않는다
 const shot = () => ({
-  bits: S.bits, style: S.style, many: count(S.bits), corner: (house?.plan.slopes.valleys.length ?? 1) > 0, closed: house ? house.plan.slopes.ends.length === 0 : false, look: S.look, mode: S.mode, step: stepAt(aim()), ended: aim() >= END - 0.02, apart: S.apart, bare: S.apart && !S.play && !S.glide && S.t <= BARE + 0.05,
+  bits: S.bits, style: S.style, many: count(S.bits), corner: (house?.plan.slopes.valleys.length ?? 1) > 0, closed: house ? house.plan.slopes.ends.length === 0 : false, kinds: house?.kinds, look: S.look, mode: S.mode, step: stepAt(aim()), ended: aim() >= END - 0.02, apart: S.apart, bare: S.apart && !S.play && !S.glide && S.t <= BARE + 0.05,
   playing: S.play !== 0 || !!S.glide?.then, lamp: lampOn(), moved: orbit?.moved ?? false, sel: S.sel, hover: S.hover, lattice: S.lat.id, spread: S.spread, touched: S.touched, added: S.added, picked: S.picked, opening: !!S.opening, note: S.note, undo: S.past.length > 0, t: S.t, dragging: S.scrub !== null,
 });
 
@@ -49,7 +49,7 @@ function note(text) { S.note = text; clearTimeout(noted); ui.say(text); noted = 
 /** 집의 모양을 바꾼다. by: 새 모양이 판 위에서 옮겨 그려진 만큼, keep: 되돌릴 수 있게 적어 둘지 */
 function change(bits, style, by = align(S.bits, bits), keep = true) {
   if (keep) { S.past.push([S.bits, S.style, by]); if (S.past.length > UNDO) S.past.shift(); }
-  S.bits = bits; S.style = style; S.cell = null; S.opening = null; hot = null; if (house) { house.set(bits, style, { by, snap: calm.matches }); pinned(by); } keepAddress(); changed();
+  S.bits = bits; S.style = style; S.cell = null; S.opening = null; hot = null; if (house) { house.set(bits, style, { by, snap: calm.matches }); pinned(by); if (S.sel && !house.kinds.split(',').includes(S.sel)) S.sel = null; } keepAddress(); changed();
 }
 /** 할 수 없는 까닭을 알린다 */
 function refuse(text) { note(text); changed(); }

@@ -165,11 +165,11 @@ h1 + .text { margin-top: 18px; color: var(--soft); font-size: 17px; }
 .doors { clear: both; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; padding-top: 10px; }
 .doors label { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; }
 .doors input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.door { display: block; width: 100%; max-width: 54px; aspect-ratio: 110 / 230; padding: 3px; background: #fbf8f1; box-shadow: inset 0 0 0 2px #96754f; color: #8b6a45; transition: background .45s, box-shadow .45s, color .45s; }
+.door { display: block; width: 100%; max-width: 54px; aspect-ratio: 22.33 / 46.03; background: #fbf8f1; color: #8b6a45; transition: background .45s, box-shadow .45s, color .45s; }
 .door i { display: block; width: 100%; height: 100%; background: currentColor; -webkit-mask: center / 100% 100% no-repeat; mask: center / 100% 100% no-repeat; }
-.doors input:checked + .door { background: linear-gradient(#f3bd62, #fbdc93); box-shadow: inset 0 0 0 2px #7a4d1f, 0 0 0 0 transparent; color: #6d431a; }
-:root[data-lamp=on] .door { background: #b9b2a3; color: #5b452d; box-shadow: inset 0 0 0 2px #5b452d; }
-:root[data-lamp=on] .doors input:checked + .door { background: linear-gradient(#efaf4b, #ffdf97); box-shadow: inset 0 0 0 2px #7a4d1f, 0 0 26px 2px rgb(240 176 82 / .42); color: #75471a; }
+.doors input:checked + .door { background: linear-gradient(#f3bd62, #fbdc93); color: #6d431a; }
+:root[data-lamp=on] .door { background: #b9b2a3; color: #5b452d; }
+:root[data-lamp=on] .doors input:checked + .door { background: linear-gradient(#efaf4b, #ffdf97); box-shadow: 0 0 26px 2px rgb(240 176 82 / .42); color: #75471a; }
 .doors input:focus-visible + .door { outline: 2px solid var(--ink); outline-offset: 4px; }
 .nm { font-size: 14px; line-height: 1.4; color: var(--soft); white-space: nowrap; transition: color .2s; }
 .doors input:checked ~ .nm { color: var(--ink); font-weight: 600; }
